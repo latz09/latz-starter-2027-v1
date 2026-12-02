@@ -130,7 +130,7 @@
 		<li><strong>Style guide done</strong> (colors, fonts, buttons, spacing), ready to drop in <code>docs/style-guide/</code>.</li>
 		<li><strong>Client name</strong> and <strong>live domain</strong>, if you have them.</li>
 		<li><strong>Optional background:</strong> overview, wireframe, content draft, design brief. If any of these disagree with Figma, Figma wins.</li>
-		<li><strong>Machine check:</strong> Node 22.12 or newer (<code>node -v</code>), latest starter pulled (<code>git checkout main</code> then <code>git pull</code>), logged in to Sanity.</li>
+		<li><strong>Machine check:</strong> Node 22.12 or newer installed system-wide, not only through nvm (<code>node -v</code> in PowerShell: Claude Code's hooks use that Node), latest starter pulled (<code>git checkout main</code> then <code>git pull</code>), logged in to Sanity.</li>
 	</ul>
 </div>
 
@@ -296,10 +296,11 @@
 			<tr><td><code>/theme</code></td><td>Step 3, once per client</td></tr>
 			<tr><td><code>/schema</code></td><td>Step 4, once per client (three approval phases)</td></tr>
 			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>Step 6, once per section</td></tr>
+			<tr><td><code>/retro</code></td><td>End of a session. Turns your corrections into lasting rules: design taste stays with this client, a house rule (said twice, or "always") is applied here and listed for <code>/promote</code>. Proposes first, writes only what you approve.</td></tr>
 			<tr><td><code>/promote</code></td><td>A fix in this client should go back into the starter. Needs the starter added as a second folder through <code>.claude/settings.local.json</code>. Never commits or pushes: review the starter's <code>git diff</code> and push yourself.</td></tr>
 		</tbody>
 	</table>
-	<p style="margin-top:12px"><code>/theme</code>, <code>/schema</code> and <code>/section</code> refuse to run inside the starter itself.</p>
+	<p style="margin-top:12px"><code>/theme</code>, <code>/schema</code>, <code>/section</code> and <code>/retro</code> refuse to run inside the starter itself.</p>
 </div>
 
 <h2>If something breaks</h2>

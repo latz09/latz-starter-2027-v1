@@ -15,3 +15,5 @@ on its own, not picked up by accident.
 **Consequences:** No `^` or `~` ranges. No new dependency without asking Jordan.
 Upgrades are deliberate: bump, test, note it in `CHANGELOG.md`. On every
 next-sanity upgrade re-check `VisualEditingClient.js` and draft mode.
+Node 22.12+ must be installed system-wide: Claude Code runs hooks with the Node
+on the Windows PATH, not nvm's, so nvm alone leaves the lint hook silently dead.

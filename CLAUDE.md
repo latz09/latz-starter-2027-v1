@@ -92,17 +92,38 @@ the page, the section name becomes the schema group (`landingHero`) and componen
   commit in the starter in a normal session, even to fix an obvious bug: that is
   what `/promote` is for (it ports the fix generically and bumps the version).
   The only exception is a release build on Jordan's explicit instruction
-  (`docs/decisions/0010`). `/theme`, `/schema`, `/section` and `npm run seed`
-  refuse to run here.
+  (`docs/decisions/0010`). `/theme`, `/schema`, `/section`, `/retro` and
+  `npm run seed` refuse to run here.
 - **Read `docs/decisions/` before changing anything structural.** When a decision
   needs to change, propose a new record that supersedes the old one instead of
   quietly working around it.
-- `/theme`, `/schema`, `/section`, `/promote` live in `.claude/skills/`.
-  Per-client source material is in `docs/`.
+- `/theme`, `/schema`, `/section`, `/review`, `/retro`, `/promote` live in
+  `.claude/skills/`. Per-client source material is in `docs/`.
 - **`/review`** (typed by Jordan, never run on your own) hands the change, the
   quoted request and the raw build/lint/report/diff output to the read-only
   `reviewer` subagent (`.claude/agents/reviewer.md`) and shows its findings.
   It fixes nothing; Jordan picks what to fix.
+- **`/retro`** (typed by Jordan at the end of a session, never run on your own)
+  turns Jordan's corrections into lasting rules. Design taste stays with this
+  client; only a house rule (said twice, or "always") becomes a starter
+  candidate, applied here and listed for `/promote`. It writes only what Jordan
+  approves, and never edits the starter.
+
+## Working habits
+
+How a session goes, for Jordan and for Claude.
+
+- **Plan first** for anything bigger than a small fix: `/plan`, or switch the
+  mode indicator to plan mode.
+- **One session per task:** `/theme`, `/schema`, or a few sections. Start a fresh
+  session when the context indicator shows the window filling up.
+- **Rewind** by hovering a message. Rewind doesn't restore files changed by
+  scripts or Bash (`npm run theme`, `new-page`, `new-section`), so commit before
+  big steps.
+- **Effort** is set in the model picker. Default medium; raise it for debugging
+  or hard problems.
+- **After each section:** `/section`, check it on localhost, `/review`, fix what
+  matters. At the end of the session, `/retro`.
 
 ## Where things live
 

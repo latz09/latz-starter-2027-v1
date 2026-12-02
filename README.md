@@ -21,6 +21,7 @@ Every dependency is pinned to an exact version (`.npmrc` has `save-exact=true`).
 
 - **Node.js 22.12 or newer**, locally and on Vercel. Sanity 6 won't install on anything older. `package.json` declares `"engines": { "node": ">=22.12" }`.
   - Check yours: `node -v`
+  - **Install it system-wide, not only through nvm.** Claude Code runs its hooks (the lint hook) with the Node on the Windows PATH, not the one nvm selects in Git Bash. With an old system Node the hook silently does nothing. Check in PowerShell or cmd: `node -v`.
   - **Vercel note:** Vercel reads `engines.node` and, for an open range like `>=22.12`, builds on the **newest** Node it offers (Node 26 as of Nov 2026), not the version you have locally. To make Vercel match a local Node 22 exactly, change it to `"22.x"` in that client's `package.json`.
 - **git**
 - **Windows:** works from Git Bash or PowerShell. If `npm ci` / `npm install` prints lots of "tarball data ... seems to be corrupted" or `TAR_ENTRY_ERROR` warnings, your npm cache is corrupted, not the project: run `npm cache clean --force`, delete `node_modules`, and run `npm ci` again.
@@ -189,6 +190,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | `npm run seed` | Puts `docs/seed/*.json` into Sanity as published content: fill-empty only, never overwrites Studio edits. Start with `npm run seed -- --dry-run`. You run it, after `/schema` Phase 3. See `docs/README.md`. |
 | `/section home landing-hero` | Builds one section from the screenshot against the page's real query. Ends with what to check on localhost. |
 | `/review` | After `/schema` or `/section` (or any change, or `/review main..HEAD`): runs build, lint, `npm run report` and `git diff`, quotes your request, and hands it all to the read-only `reviewer` subagent (`.claude/agents/reviewer.md`), which checks the change against what you asked, `CLAUDE.md` and `docs/decisions/`. Shows the findings and a merge-danger line; fixes nothing until you say which. |
+| `/retro` | At the end of a session: collects your corrections (quoted), classifies each as design taste (this client only, never the starter), client decision (a `docs/decisions/0100+` record), house rule (said twice or "always": a lint rule, script check, reviewer item, `CLAUDE.md` line or decision record, in that order of preference) or one-off. Proposes a table and writes only what you approve, only in the client. House rules are listed for `/promote`. Asks when it can't tell taste from a house rule. |
 | Lint hook | After Claude edits a `.js`/`.mjs`/`.jsx` file, `scripts/hooks/lint-edited.mjs` runs `eslint --fix` on that file and hands any remaining errors back to Claude to fix. Warnings are ignored; it never blocks. Set in `.claude/settings.json`, visible under Customize > Hooks. |
 | `/promote` | Takes a fix from this client and applies a generic version to the starter. Add the starter as a second folder with a personal `.claude/settings.local.json` (`permissions.additionalDirectories: ["../latz-starter-2027-v1"]`), Reload Window, then run it. It never commits or pushes: review the starter's `git diff`, then commit and push yourself. Remove the settings file afterwards. |
 
@@ -196,7 +198,7 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 
 `.claude/settings.json` allows build, lint, read-only git and `npm run seed -- --dry-run` (never a real seed), asks before `npm install` and `git commit`, and denies `git push`, `vercel` and reading `.env.local` and the other real env files. These are guardrails, not a vault. Check them with `/permissions`.
 
-`/theme`, `/schema` and `/section` refuse to run in the starter itself. `/page`, `/site` and `/legal` are not built yet.
+`/theme`, `/schema`, `/section` and `/retro` refuse to run in the starter itself. `/page`, `/site` and `/legal` are not built yet.
 
 ---
 
