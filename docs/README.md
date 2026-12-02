@@ -1,8 +1,12 @@
 # docs/
 
 Per-client source material. Claude Code commands read from here, so nothing
-gets pasted into chat. This folder is empty in the starter. Fill it at the start
-of each client build.
+gets pasted into chat. In the starter it holds only this file, `style-guide/`
+and `decisions/`. Fill it at the start of each client build.
+
+`decisions/` is not source material: it is the decision records (why the build
+is the way it is), shipped with the starter. Add this client's own records from
+`0100` up. See `decisions/README.md`.
 
 Run `npm run docs` any time to see exactly what `/schema` and `/section` will
 read: the Figma design, the optional background docs found, every page and

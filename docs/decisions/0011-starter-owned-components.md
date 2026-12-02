@@ -1,0 +1,15 @@
+# 0011. Starter-owned components
+
+**Status:** Accepted (starter 1.1.0)
+
+**Decision:** `components/layout/Section.js`, `components/ui/ButtonLink.js` (apart
+from choosing a button kit), `components/ui/SanityImage.js`, the CMS utilities in
+`utils/`, and the regions `npm run theme` generates are starter code. Client builds
+use them; they don't edit them.
+
+**Why:** Every client shares the same building blocks, so a fix in one place helps
+all of them, and Claude can rely on their props.
+
+**Consequences:** Need a change? Make it in the client, then `/promote` it so the
+starter gets the generic version. Don't fork `Section` per client; use its props
+(`as`, `id`, `bg`, `py`, `className`).

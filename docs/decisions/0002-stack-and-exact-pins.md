@@ -1,0 +1,17 @@
+# 0002. Stack and exact version pins
+
+**Status:** Accepted (starter 1.0.0)
+
+**Decision:** Next 16 (App Router, Turbopack), React 19, next-sanity 13, Sanity 6,
+Tailwind 3.4, Framer Motion 12. Every dependency is pinned to an exact version and
+`.npmrc` has `save-exact=true`. `engines.node` is `>=22.12` (Sanity 6 needs it).
+Deliberately **not** bumped: Tailwind 4, framer-motion 14, eslint 10,
+@vercel/analytics 2.
+
+**Why:** A client site must build the same way months later. Each major bump
+changes conventions (Tailwind 4's config, next-sanity's draft mode) and is tested
+on its own, not picked up by accident.
+
+**Consequences:** No `^` or `~` ranges. No new dependency without asking Jordan.
+Upgrades are deliberate: bump, test, note it in `CHANGELOG.md`. On every
+next-sanity upgrade re-check `VisualEditingClient.js` and draft mode.

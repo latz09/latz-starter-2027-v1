@@ -148,8 +148,10 @@ With no `NEXT_PUBLIC_SANITY_PROJECT_ID`, the site builds and runs on placeholder
 | Normal page reads | none | Published content (public dataset) |
 | Draft mode | `SANITY_VIEWER_TOKEN` (viewer) | Presentation tool previews |
 | Contact form API | `SANITY_API_TOKEN` (editor) | Writing submissions |
+| `npm run seed` | `SANITY_API_TOKEN` (editor), read from `.env.local` by the script | Writing `docs/seed/` copy |
 
-Both tokens are server-only (no `NEXT_PUBLIC_`).
+Both tokens are server-only (no `NEXT_PUBLIC_`). Why, and the other standing
+decisions: `docs/decisions/`.
 
 ### Presentation tool (live preview)
 

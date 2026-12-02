@@ -87,7 +87,12 @@ the page, the section name becomes the schema group (`landingHero`) and componen
   `latz-starter`, you are in the starter, not a client project. Never edit or
   commit in the starter in a normal session, even to fix an obvious bug: that is
   what `/promote` is for (it ports the fix generically and bumps the version).
-  `/theme`, `/schema`, `/section` and `npm run seed` refuse to run here.
+  The only exception is a release build on Jordan's explicit instruction
+  (`docs/decisions/0010`). `/theme`, `/schema`, `/section` and `npm run seed`
+  refuse to run here.
+- **Read `docs/decisions/` before changing anything structural.** When a decision
+  needs to change, propose a new record that supersedes the old one instead of
+  quietly working around it.
 - `/theme`, `/schema`, `/section`, `/promote` live in `.claude/skills/`.
   Per-client source material is in `docs/`.
 
@@ -105,6 +110,7 @@ utils/seo/                buildPageMetadata (BPM).
 components/layout/Section.js, components/ui/{ButtonLink,SanityImage}.js, components/forms/
 components/sections/<Page>/   section components (new-section scaffolds them).
 scripts/                  the build scripts above. scripts/lib/ = shared helpers.
+docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
 ```
 
 ## Tailwind guardrails
