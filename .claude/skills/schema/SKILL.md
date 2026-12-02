@@ -119,7 +119,7 @@ After approval:
 - Resolve images `image{ asset->{url}, hotspot }` (arrays: `heroImages[]{ alt, image{ ... } }`), files `"fileUrl": file.asset->url`, references with `->{...}`, the standard `seo{...}` block.
 - Dynamic routes also get `FETCH_<X>_SLUGS_QUERY.js` returning `{ "slug": slug.current }`.
 - New `FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings`. Never regenerate `FETCH_SEO_SETTINGS_QUERY.js`.
-- `FETCH_NAVIGATION_QUERY.js`: project `label, url, isButton` (plus `buttonStyle`, `isExternal`, `children[]{label,url}` if the schema has them). Remove the `logo` projection: the navigation schema has no `logo` field.
+- `FETCH_NAVIGATION_QUERY.js`: project `label, url, isButton` (plus `buttonStyle`, `isExternal`, `children[]{label,url}` if the schema has them).
 
 Run `npm run build` and `npm run lint`. Then: "Phase 2 done: <files>. Ready for page files?" **Stop.**
 
