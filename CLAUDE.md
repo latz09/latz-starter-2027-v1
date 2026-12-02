@@ -32,7 +32,8 @@ it when Claude is doing the work:
    Sanity as published content (fill-empty only, never overwrites Studio edits).
    Jordan runs the real one, after `/schema`'s Phase 3.
 6. **`/section home landing-hero`** — build each section component, one at a
-   time, against the real data (now with real content to look at).
+   time, against the real data (now with real content to look at). Check it on
+   localhost, `/review`, fix what matters; `/retro` at the end of the session.
 7. **`npm run check`** before launch, then the off-machine steps it lists.
 
 Anything mechanical in there is a **script**, so you can run the same steps

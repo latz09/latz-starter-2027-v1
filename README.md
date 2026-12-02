@@ -104,6 +104,7 @@ The setup checklist lives at `/design/checklist` (remove it at launch). The shor
 
 - `/theme` (or `npm run theme`): the style guide → `tailwind.config.js`, `globals.css`, fonts in `app/layout.js`. Check `/design`.
 - `/schema`, then `npm run seed -- --dry-run` and `npm run seed`: schemas, queries and page files from the Figma design, then the copy into Sanity as published content.
+- Each section: `/section <page> <section>` → check it on localhost → `/review` → fix what matters. At the end of the session, `/retro`. `npm run report` shows what is built at any point.
 - `sanity/branding.js`: Studio logo (`logoUrl`) and CMS guide URL
 - `public/cms-guide.html`: replace the placeholder with the client's editing guide (keep its `noindex` meta tag)
 - `data/config/contact.js`: form fields, colors, email copy
@@ -184,6 +185,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | | |
 |---|---|
 | `CLAUDE.md` | Rules Claude follows in every session (Tailwind guardrails, data conventions, Section/ButtonLink/SanityImage, schema conventions, gotchas). Add the client's notes to its "Client project" section. |
+| `docs/decisions/` | Why the build is the way it is: one short record per decision (`0001`–`0099` from the starter, `0100+` for this client). Read before changing anything structural; supersede a record instead of working around it. |
 | `docs/` | Put the Figma design here (page screenshots, one per section: the only required input). The overview, wireframe, content draft and design brief are optional background; Figma wins where they disagree. See `docs/README.md`. The style guide goes in `docs/style-guide/`. |
 | `/theme` | Reads the style guide in `docs/style-guide/`, writes `tokens.json`, pauses for review, then runs `npm run theme` to build the design system. Step one for every client. |
 | `/schema` | Reads the Figma design in `docs/`, shows an analysis (including where optional docs disagree with Figma) and behavior questions, then builds schemas, queries and page files in three phases, and writes the page copy to `docs/seed/`. Approve each phase before it moves on. |
@@ -194,7 +196,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | Lint hook | After Claude edits a `.js`/`.mjs`/`.jsx` file, `scripts/hooks/lint-edited.mjs` runs `eslint --fix` on that file and hands any remaining errors back to Claude to fix. Warnings are ignored; it never blocks. Set in `.claude/settings.json`, visible under Customize > Hooks. |
 | `/promote` | Takes a fix from this client and applies a generic version to the starter. Add the starter as a second folder with a personal `.claude/settings.local.json` (`permissions.additionalDirectories: ["../latz-starter-2027-v1"]`), Reload Window, then run it. It never commits or pushes: review the starter's `git diff`, then commit and push yourself. Remove the settings file afterwards. |
 
-Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy.
+Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy. Per section: `/section` → localhost → `/review` → fix → and `/retro` at the end of the session. Working habits (plan mode, one session per task, rewind, effort) are in `CLAUDE.md`.
 
 `.claude/settings.json` allows build, lint, read-only git and `npm run seed -- --dry-run` (never a real seed), asks before `npm install` and `git commit`, and denies `git push`, `vercel` and reading `.env.local` and the other real env files. These are guardrails, not a vault. Check them with `/permissions`.
 

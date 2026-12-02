@@ -215,7 +215,13 @@
 		<h3>6. Build each section <span class="tag claude">Claude</span> <span class="tag you">You review on localhost</span></h3>
 		<p>One section at a time, from its screenshot, against the page's real query:</p>
 		<div class="cmd"><span>/section home landing-hero</span><button type="button">Copy</button></div>
-		<p>It ends with what to check on localhost. Review, then do the next one. Claude runs build and lint after each.</p>
+		<p>It ends with what to check on localhost. Claude runs build and lint after each, and a hook lints every file Claude edits. Then, per section:</p>
+		<ol>
+			<li>Check it on localhost against the screenshot.</li>
+			<li>Run <code>/review</code>: a read-only reviewer checks the change against what you asked and the house rules.</li>
+			<li>Tell Claude which findings to fix.</li>
+		</ol>
+		<p>At the end of the session run <code>/retro</code> to turn your corrections into lasting rules. <code>npm run report</code> shows what is built at any point. Start a fresh session every few sections.</p>
 	</div>
 </div>
 
@@ -296,6 +302,7 @@
 			<tr><td><code>/theme</code></td><td>Step 3, once per client</td></tr>
 			<tr><td><code>/schema</code></td><td>Step 4, once per client (three approval phases)</td></tr>
 			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>Step 6, once per section</td></tr>
+			<tr><td><code>/review [range]</code></td><td>After <code>/schema</code>, after each <code>/section</code>, or any change. Runs build, lint, report and git diff, quotes your request, and hands it to the read-only <code>reviewer</code> subagent. Shows its findings; fixes nothing until you pick.</td></tr>
 			<tr><td><code>/retro</code></td><td>End of a session. Turns your corrections into lasting rules: design taste stays with this client, a house rule (said twice, or "always") is applied here and listed for <code>/promote</code>. Proposes first, writes only what you approve.</td></tr>
 			<tr><td><code>/promote</code></td><td>A fix in this client should go back into the starter. Needs the starter added as a second folder through <code>.claude/settings.local.json</code>. Never commits or pushes: review the starter's <code>git diff</code> and push yourself.</td></tr>
 		</tbody>
@@ -309,6 +316,8 @@
 		<li><strong>Lots of "tarball corrupted" or <code>TAR_ENTRY_ERROR</code> during install:</strong> bad npm cache. Run <code>npm cache clean --force</code>, delete <code>node_modules</code>, run <code>npm ci</code>.</li>
 		<li><strong>Live preview only updates on publish:</strong> check <code>components/ui/VisualEditingClient.js</code> (the debounced refresh handler).</li>
 		<li><strong>Studio won't load on the live domain:</strong> the domain is missing from Sanity CORS, or Allow credentials is off.</li>
+		<li><strong>The lint hook never reports anything:</strong> the system Node is too old. Run <code>node -v</code> in PowerShell (not Git Bash); install Node 22.12+ system-wide.</li>
+		<li><strong>About to change something structural:</strong> read <code>docs/decisions/</code> first. To change a decision, write a new record that supersedes it.</li>
 		<li><strong>A <code>.text-*</code> class does nothing:</strong> it isn't defined in <code>app/globals.css</code>. Font sizes only come from there.</li>
 		<li>Anything else: the README has the full reference.</li>
 	</ul>

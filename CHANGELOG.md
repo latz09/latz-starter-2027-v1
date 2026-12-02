@@ -6,6 +6,34 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.4.0 (2026-12-02)
+
+The rules and the checks live in the repo now: why things are the way they are (decision records), what actually got built (a report read from the files), lint errors caught right after each edit, a separate read-only reviewer, and an end-of-session retro that turns corrections into rules. No change to the site, Studio or dependencies.
+
+### Added
+- `docs/decisions/`: decision records `0001`–`0015` (stack and pins, one repo per client, tokens, CORS, push/deploy, skills, scripts-first, `/promote`, starter-owned components, Figma as source of truth, screenshot naming, fill-empty seeding, contact API) and a README with the format, the supersede rule and the index. Client records start at `0100`. Ships with every client.
+- `npm run report` (`scripts/report.mjs`, `scripts/lib/report.mjs`): what is actually built, from the real files. Per page and section: schema group, query projection, component (stub or real), rendered in the page, props spread; status done / stubbed / needs wiring / missing; copy state (seed file, open `_todo` notes); traps (a compound query read as `data?.title`, or `data?.page` on a standalone query). `-- <slug>`, `-- --json`. Read-only, always exits 0.
+- `new-section` stubs start with a `// @stub new-section` marker line, which `report` reads. Older stubs are still recognized by their TODO text.
+- Post-edit lint hook (`scripts/hooks/lint-edited.mjs`, `PostToolUse` on Edit/Write in `.claude/settings.json`): runs `eslint --fix` on the edited `.js`/`.mjs`/`.jsx` file and hands any remaining errors back to Claude as context. Warnings ignored, never blocks, silent on any failure. Runs ESLint with `process.execPath` (no shell, no npx).
+- `reviewer` subagent (`.claude/agents/reviewer.md`): read-only (Read, Grep, Glob; no Bash). Reviews a change against the quoted request (Spec: over/under scope) and against `CLAUDE.md` and `docs/decisions/` (Standards checklist). Findings as `file:line — problem — fix`, most serious first, plus a merge-danger line.
+- `/review`: runs build, lint, `npm run report`, `git status` and `git diff` (or a commit range), quotes Jordan's request verbatim, hands the raw output to `reviewer` and shows its findings unedited. Fixes nothing.
+- `/retro`: at the end of a client session, collects Jordan's corrections (quoted) and classifies each: design taste (this client only, never the starter), client decision (a `0100+` record), house rule (said twice, or "always": a lint rule, script check, reviewer item, `CLAUDE.md` line or decision record, strongest first) or one-off. Asks when it can't tell taste from a house rule. Proposes a table, writes only what Jordan approves, only in the client, and lists house rules for `/promote`.
+- `CLAUDE.md` "Working habits": plan mode for anything bigger than a small fix, one session per task, rewind doesn't restore script/Bash changes (commit first), effort in the model picker, and the `/section` → localhost → `/review` → fix → `/retro` loop.
+
+### Changed
+- `/section` deletes the stub marker once the component is real and ends by running `npm run report -- <slug>`; `/section` and `/schema` end by suggesting `/review`.
+- `npm run check` shares its seed-note counter with `report` (`countSeedNotes()` in `scripts/lib/seed.mjs`).
+- `.claude/settings.json` allows `npm run report` and `git status *`, and wires the lint hook.
+- `CLAUDE.md`: read `docs/decisions/` before structural changes and supersede a record instead of working around it; the release-build exception to "only through `/promote`" (decision 0010); `/review` and `/retro` in Working rules. `/retro` refuses to run in the starter.
+- **Node must be installed system-wide** (README Requirements, decision 0002). Claude Code runs hooks with the Node on the Windows PATH, not nvm's; with an old system Node the lint hook silently did nothing.
+- `.gitignore` ignores `.claude/settings.local.json` (used for `/promote`, never committed).
+- README, START-HERE.html and `docs/README.md` updated to match: Claude Code table, commands table, per-client flow.
+
+### Fixed
+- The navigation query no longer projects `logo`. 1.1.0 said it had been removed, but it was still there. `/schema` no longer has a step to remove it.
+- `report` no longer flags a compound query's own collection keys (`data?.testimonials`) as a trap. It reads the query's top-level keys and only flags other `data?.<x>` reads.
+- README "Sanity access" table lists the seed script's token.
+
 ## 1.3.0 (2026-11-13)
 
 Figma is the source of truth, and the copy now goes into Sanity as real content. No change to the site, Studio or dependencies.
