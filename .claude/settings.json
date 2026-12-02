@@ -46,5 +46,19 @@
 			"Read(./.env.production)",
 			"Read(./.env.development)"
 		]
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/lint-edited.mjs\"",
+						"timeout": 30
+					}
+				]
+			}
+		]
 	}
 }
