@@ -50,6 +50,7 @@ judgment (reading designs, choosing fields, building sections).
 | `npm run new-section -- <page> <section>` | Component stub with the Section wrapper, imported and placed in the page. | `/section` |
 | `npm run seed -- --dry-run` | Shows what the copy in `docs/seed/*.json` would write into Sanity, and which Studio drafts it would touch. Reads Sanity, writes nothing. `-- --dry-run --offline` checks the files only (no network, no token). | `/schema` (offline only) |
 | `npm run seed` | Writes `docs/seed/*.json` into Sanity as **published** documents. Fill-empty only: never overwrites a Studio edit. `-- <slug>` seeds one file, `-- --force` overwrites (Jordan's call), `-- --init <slug>` writes a skeleton. Reads `.env.local` itself. | by hand (Jordan) |
+| `npm run report` | What is actually built, from the real files: per page, each section's schema group, query projection, component (stub or real), page wiring, copy state, and traps (a compound query read as `data?.title`). `-- <slug>` for one page, `-- --json`. Read-only. | `/section`, `/review` |
 | `npm run check` | Pre-launch check (see below). | by hand |
 | `node scripts/check-icon.mjs <names>` | Confirms `@sanity/icons` names exist before you import them. | `/schema` |
 | `npm run bump -- <patch\|minor\|major> "<line>"` | **Starter only.** Version bump + CHANGELOG entry. | `/promote` |

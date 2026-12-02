@@ -40,7 +40,9 @@ Do all of this first, silently:
 - **Scaffold first:** `npm run new-section -- <slug> <section>` creates
   `components/sections/<Page>/<Comp>.js` (Section wrapper stub), imports it into
   the page file and places `<Comp />` in screenshot order. Idempotent. Then build
-  the real component in that file. `.js` only, default export.
+  the real component in that file. `.js` only, default export. **Delete the
+  `// @stub new-section` first line** once it is real: `npm run report` reads it
+  to tell a stub from a built section.
 - **Spread props:** the page spreads the schema group (`<Hero {...hero} />`) and
   the component destructures named props. `new-section` places a bare `<Comp />`;
   you add the spread and destructure the group from the query data (`const { hero }
@@ -58,6 +60,10 @@ Do all of this first, silently:
 ## 3. Verify and hand off
 
 Run `npm run build` and `npm run lint`. Fix what breaks. Never run `npm run dev`.
+
+Then run `npm run report -- <slug>` and show its output for this page as-is.
+This section should read `done`. If it doesn't, or the page shows a trap, fix
+it or say why not. The report, not your own summary, is what says what got built.
 
 Finish with a short note:
 

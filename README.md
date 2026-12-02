@@ -211,6 +211,7 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 | `npm run remove-page -- <slug>` | Remove a page (files + registration) |
 | `npm run new-section -- <page> <section>` | Scaffold a section component and wire it in |
 | `npm run seed` | Write `docs/seed/*.json` into Sanity as published content (fill-empty only). `-- --dry-run` previews, `-- --dry-run --offline` checks the files, `-- <slug>` seeds one file, `-- --force` overwrites, `-- --init <slug>` writes a skeleton |
+| `npm run report` | What is actually built, read from the files: per page and section, schema / query / component (stub or real) / page wiring, copy state, traps. `-- home` for one page, `-- --json` |
 | `npm run check` | Pre-launch check |
 | `npm run email:dev` | React Email preview on :3001 |
 | `npm run bump -- <type> "<line>"` | Starter only: version bump + CHANGELOG (used by `/promote`) |

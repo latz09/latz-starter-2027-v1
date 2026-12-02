@@ -18,6 +18,7 @@ import { parseArgs, c, step, ok, warn, info, fail } from './lib/args.mjs';
 import { readText, writeText, insertAfterLast, insertBeforeFirst } from './lib/text.mjs';
 import { slugify, toPascal, sectionGroup, sectionComponent, RESERVED_SECTIONS } from './lib/names.mjs';
 import { readDocs, findSection } from './lib/docs.mjs';
+import { STUB_MARKER } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
@@ -106,7 +107,8 @@ console.log('');
 
 function componentStub() {
 	const isHero = /hero/.test(section);
-	return `import Section from '@/components/layout/Section';
+	return `${STUB_MARKER}
+import Section from '@/components/layout/Section';
 
 // Stub created by new-section. /section builds the real markup from the
 // screenshot and the page's query. When wired for real the page spreads the

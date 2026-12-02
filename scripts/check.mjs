@@ -14,6 +14,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { c } from './lib/args.mjs';
+import { countSeedNotes } from './lib/seed.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
@@ -124,13 +125,8 @@ function checkSeedFiles() {
 	const have = new Set(safeFiles('docs/seed').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')));
 	for (const slug of slugs) warn(have.has(slug), have.has(slug) ? `docs/seed/${slug}.json exists` : `no docs/seed/${slug}.json (that page's copy is not seeded: npm run seed -- --init ${slug})`);
 	let open = 0;
-	const SYSTEM = new Set(['_type', '_id', '_key', '_ref', '_weak']);
-	const count = (v) => {
-		if (Array.isArray(v)) return v.forEach(count);
-		if (v && typeof v === 'object') for (const [k, val] of Object.entries(v)) k.startsWith('_') && !SYSTEM.has(k) ? (typeof val === 'string' && val.trim() && open++) : count(val);
-	};
 	for (const f of have) {
-		try { count(JSON.parse(read(`docs/seed/${f}.json`))); } catch { warn(false, `docs/seed/${f}.json is not valid JSON`); }
+		try { open += countSeedNotes(JSON.parse(read(`docs/seed/${f}.json`))); } catch { warn(false, `docs/seed/${f}.json is not valid JSON`); }
 	}
 	if (have.size) warn(open === 0, open ? `${open} open _todo/_note in docs/seed/ (npm run seed -- --dry-run --offline lists them)` : 'no open _todo/_note in docs/seed/');
 	if (have.size) hint = 'Is the copy in Sanity yet? npm run seed -- --dry-run says "nothing to do" once it is.';
