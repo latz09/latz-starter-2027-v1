@@ -153,3 +153,5 @@ Run `npm run build` and `npm run lint`. Fix what breaks. Then finish with: what 
 3. Then `/section` for the first section, built against real data.
 
 Do not run a real seed or `npm run dev`.
+
+Last line: "Run `/review` for a read-only check against your answers and the house rules." Don't run it yourself.

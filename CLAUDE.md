@@ -99,6 +99,10 @@ the page, the section name becomes the schema group (`landingHero`) and componen
   quietly working around it.
 - `/theme`, `/schema`, `/section`, `/promote` live in `.claude/skills/`.
   Per-client source material is in `docs/`.
+- **`/review`** (typed by Jordan, never run on your own) hands the change, the
+  quoted request and the raw build/lint/report/diff output to the read-only
+  `reviewer` subagent (`.claude/agents/reviewer.md`) and shows its findings.
+  It fixes nothing; Jordan picks what to fix.
 
 ## Where things live
 

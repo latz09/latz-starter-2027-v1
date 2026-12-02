@@ -70,3 +70,5 @@ Finish with a short note:
 - Files created or changed.
 - Anything flagged (provisional button, missing field, a preset you added, a class you avoided because it is not defined).
 - **What to check on localhost:** the route to open, what should match the screenshot (layout, spacing, type, image crops), the breakpoints that matter for this section (mobile and the widest design width), and the hover or motion states. If the section is editable, check it in the Presentation tool.
+
+Last line: "Run `/review` for a read-only check against your request and the house rules." Don't run it yourself.
