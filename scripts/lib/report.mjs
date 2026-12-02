@@ -35,12 +35,40 @@ const typeToSlug = (t) => t.replace(/Page$/, '').replace(/([A-Z])/g, '-$1').toLo
 // A compound query returns { "page": ..., "<collection>": ... }.
 export const isCompound = (queryText) => /"page"\s*:/.test(queryText || '');
 
-// Page-file reads that don't match the query's shape.
-export function findTraps(pageText, compound) {
+// The keys at the top level of a compound query's projection: { "page": ..., "testimonials": ... }
+// -> ['page', 'testimonials']. Scans from the template literal's first brace, tracking {[( depth,
+// so keys inside nested projections ("ogImage": ...) are not counted.
+export function topLevelKeys(queryText) {
+	const text = queryText || '';
+	const start = text.indexOf('{', Math.max(0, text.indexOf('`')));
+	const keys = [];
+	if (start < 0) return keys;
+	let depth = 0;
+	for (let i = start; i < text.length; i++) {
+		const ch = text[i];
+		if (ch === '{' || ch === '[' || ch === '(') depth++;
+		else if (ch === '}' || ch === ']' || ch === ')') {
+			if (--depth === 0) break;
+		} else if (ch === '"') {
+			const end = text.indexOf('"', i + 1);
+			if (end < 0) break;
+			if (depth === 1 && /^\s*:/.test(text.slice(end + 1))) keys.push(text.slice(i + 1, end));
+			i = end;
+		}
+	}
+	return keys;
+}
+
+// Page-file reads that don't match the query's shape. On a compound query the
+// collection keys (data?.testimonials) are read from data directly and are fine;
+// anything else read from data (data?.title, data?.hero) belongs under data?.page.
+export function findTraps(pageText, compound, queryText) {
 	const traps = [];
 	if (!pageText) return traps;
 	if (compound) {
-		const direct = [...new Set([...pageText.matchAll(/data\?\.(?!page\b)([A-Za-z_]\w*)/g)].map((m) => `data?.${m[1]}`))];
+		const ok = new Set(topLevelKeys(queryText));
+		ok.add('page');
+		const direct = [...new Set([...pageText.matchAll(/data\?\.([A-Za-z_]\w*)/g)].map((m) => m[1]).filter((k) => !ok.has(k)))].map((k) => `data?.${k}`);
 		if (direct.length) traps.push(`compound query, but the page reads ${direct.join(', ')} (should be data?.page?.…): it silently falls back to the placeholder`);
 		if (/=\s*data\s*(\|\||\?\?)/.test(pageText)) traps.push('compound query, but the page destructures groups from data itself (should be data?.page || {})');
 	} else if (/data\?\.page\?\./.test(pageText)) {
@@ -112,7 +140,7 @@ export function buildReport(root, { only = [] } = {}) {
 			screenshots: !!shots,
 			compound,
 			seed,
-			traps: findTraps(pageText, compound),
+			traps: findTraps(pageText, compound, queryText),
 			sections,
 		});
 	}
