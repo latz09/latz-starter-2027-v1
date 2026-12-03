@@ -7,7 +7,8 @@
 //   3. npm ci
 //   4. Sanity: creates the client's own organization + project + dataset,
 //      adds CORS origins, creates the viewer and editor API tokens
-//   5. Writes .env.local
+//   5. Writes .env.local (Sanity values + a fresh FORM_TOKEN_SECRET for the
+//      contact form's spam guard)
 //   6. git init + first commit (nothing is pushed)
 //
 // Run from your local clone of the starter:
@@ -30,6 +31,7 @@
 // `sanity login` for you if you're logged out).
 
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -332,8 +334,10 @@ const env = readFileSync(path.join(targetDir, '.env.example'), 'utf8')
 	.replace(/^SANITY_VIEWER_TOKEN=.*$/m, `SANITY_VIEWER_TOKEN=${viewerToken}`)
 	.replace(/^SANITY_API_TOKEN=.*$/m, `SANITY_API_TOKEN=${editorToken}`)
 	.replace(/^NEXT_PUBLIC_SITE_URL=.*$/m, `NEXT_PUBLIC_SITE_URL=${domain ? `https://www.${domain}` : ''}`)
+	.replace(/^FORM_TOKEN_SECRET=.*$/m, `FORM_TOKEN_SECRET=${randomBytes(32).toString('hex')}`)
 	.replace(/^# \.env\.example\n/, '# .env.local (written by new-client.mjs). Never commit this file.\n');
 writeFileSync(path.join(targetDir, '.env.local'), env);
+ok('FORM_TOKEN_SECRET generated (contact form spam guard)');
 ok(projectId ? 'Sanity values filled in. Add RESEND_API_KEY and CLIENT_EMAIL.' : 'Template copied, Sanity values empty.');
 
 // ── 6. git ─────────────────────────────────────────────────────────────────
@@ -354,7 +358,7 @@ const rel = path.relative(process.cwd(), targetDir) || '.';
 const nextSteps = [
 	'Add RESEND_API_KEY and CLIENT_EMAIL to .env.local',
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
-	"Import it in Vercel and copy every .env.local value into Vercel's env vars",
+	"Import it in Vercel and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET included)",
 ];
 if (skipSanity) {
 	// No project yet, so CORS and inviting the client don't apply.

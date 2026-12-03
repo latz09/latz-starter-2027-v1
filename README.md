@@ -86,6 +86,11 @@ npm run dev
 - `RESEND_API_KEY`: the Latz Resend key
 - `CLIENT_EMAIL`: the inbox that gets new-inquiry emails
 
+`FORM_TOKEN_SECRET` is already filled in: new-client generates a fresh one per
+client for the contact form's spam guard (decision 0017). Copy it to Vercel with
+the rest. When you test the form, wait a few seconds after the page loads: a
+submit under 2 seconds counts as a bot.
+
 ### 4. GitHub + Vercel
 
 1. Create the client's GitHub repo, then `git remote add origin <url> && git push -u origin main`

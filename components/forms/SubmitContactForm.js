@@ -3,23 +3,68 @@
 // components/forms/SubmitContactForm.js
 // Client component that owns all form state. Drop it anywhere: <SubmitContactForm />
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ContactForm from './ContactForm';
 import { contactConfig } from '@/data/config/contact';
+
+const { honeypotField } = contactConfig.spam;
+
+// Spam guard timing (decision 0017). The API rejects a token under 2 seconds
+// old and over 2 hours old, so: wait 2 s after a token fetched at submit time,
+// and refresh it in the background every hour while the form is open.
+const MIN_TOKEN_AGE_MS = 2000;
+const TOKEN_REFRESH_MS = 60 * 60 * 1000;
 
 // Derives initial (and reset) state straight from the field config, so a
 // field rename in contact.js can never leave a stale key behind here —
 // the class of bug that bit the message/description rename on Classic Log Homes.
+// The honeypot key is included so it's sent (empty) like any other field.
 const buildInitialFormData = () => {
 	const initial = {};
 	contactConfig.formFields.forEach((field) => {
 		initial[field.name] = '';
 	});
+	initial[honeypotField] = '';
 	return initial;
 };
 
+// { ok: true, token } on success. `token` is null when the site has no
+// FORM_TOKEN_SECRET (the API then skips the timer check). { ok: false } when
+// the request failed.
+const fetchFormToken = async () => {
+	try {
+		const res = await fetch('/api/formToken', { cache: 'no-store' });
+		if (!res.ok) return { ok: false, token: null };
+		const { token } = await res.json();
+		return { ok: true, token: token ?? null };
+	} catch {
+		return { ok: false, token: null };
+	}
+};
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const SubmitContactForm = () => {
 	const [formData, setFormData] = useState(buildInitialFormData);
+	// A ref, not state: the token never affects what renders.
+	const tokenRef = useRef({ ok: false, token: null });
+
+	// Token on mount, then refreshed hourly so an open tab never holds one
+	// older than about an hour. `active` stops a late response from landing
+	// after unmount.
+	useEffect(() => {
+		let active = true;
+		const refresh = async () => {
+			const result = await fetchFormToken();
+			if (active) tokenRef.current = result;
+		};
+		refresh();
+		const interval = setInterval(refresh, TOKEN_REFRESH_MS);
+		return () => {
+			active = false;
+			clearInterval(interval);
+		};
+	}, []);
 
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState('');
@@ -46,13 +91,26 @@ const SubmitContactForm = () => {
 		setError('');
 		setSuccess('');
 
+		// The mount fetch failed: retry once. A fresh token is too young for the
+		// API, so wait out the 2 seconds (the button stays on "Sending...").
+		if (!tokenRef.current.ok) {
+			const retry = await fetchFormToken();
+			if (!retry.ok) {
+				setError('Please wait a moment and try again.');
+				setIsLoading(false);
+				return;
+			}
+			tokenRef.current = retry;
+			await wait(MIN_TOKEN_AGE_MS);
+		}
+
 		try {
 			const response = await fetch('/api/submitContactForm', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 				},
-				body: JSON.stringify(formData),
+				body: JSON.stringify({ ...formData, formToken: tokenRef.current.token }),
 			});
 
 			const result = await response.json();
@@ -67,12 +125,18 @@ const SubmitContactForm = () => {
 			setError('Failed to send message. Please try again.');
 		} finally {
 			setIsLoading(false);
+			// Never reuse a token: fetch a fresh one for the next submit. It is at
+			// least 2 seconds old by the time anyone can fill the form again.
+			fetchFormToken().then((result) => {
+				tokenRef.current = result;
+			});
 		}
 	};
 
 	return (
 		<ContactForm
 			fields={contactConfig.formFields}
+			honeypotField={honeypotField}
 			formData={formData}
 			handleInputChange={handleInputChange}
 			handleSubmit={handleSubmit}

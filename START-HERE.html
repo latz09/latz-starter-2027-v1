@@ -236,10 +236,10 @@
 			<li><code>public/cms-guide.html</code>: replace the placeholder with the client's editing guide. Keep its <code>noindex</code> meta tag.</li>
 			<li><code>data/config/contact.js</code>: form fields, colors, email copy.</li>
 			<li><code>data/config/redirects.mjs</code>: old URLs, for rebuilds.</li>
-			<li><code>.env.local</code>: add <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code>.</li>
+			<li><code>.env.local</code>: add <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code>. <code>FORM_TOKEN_SECRET</code> (the form's spam guard) is already filled in: copy it to Vercel with the rest.</li>
 			<li>Studio, SEO Settings: fill in everything, including Site URL (must match <code>NEXT_PUBLIC_SITE_URL</code>) and Email Logo.</li>
 			<li>Test the Presentation tool (live preview and click to edit).</li>
-			<li>Test the contact form end to end.</li>
+			<li>Test the contact form end to end. Wait a few seconds after the page loads before you submit: a submit under 2 seconds counts as a bot.</li>
 		</ul>
 	</div>
 </div>

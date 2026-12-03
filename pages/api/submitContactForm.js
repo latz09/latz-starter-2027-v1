@@ -1,20 +1,38 @@
 // pages/api/submitContactForm.js
 // POST target for components/forms/SubmitContactForm.js.
-// Validates required fields, emails the client via Resend, and stores the
-// submission as a `contactForm` document in Sanity.
+// Runs the spam guard (decision 0017: honeypot, signed timer token, field
+// cleaning, score), emails the client via Resend, and stores the submission
+// as a `contactForm` document in Sanity.
 //
 // Per-client config lives in data/config/contact.js, not here.
-// Env: RESEND_API_KEY, CLIENT_EMAIL, SANITY_API_TOKEN (editor role).
+// Env: RESEND_API_KEY, CLIENT_EMAIL, SANITY_API_TOKEN (editor role),
+// FORM_TOKEN_SECRET (without it the timer check is skipped).
 
 import { Resend } from 'resend';
 import { sanityClient } from '@/utils/cms/sanityConnection';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
 import { contactConfig } from '@/data/config/contact';
+import { hasTokenSecret, checkToken, cleanSubmission, scoreSubmission } from '@/utils/spam/formGuard';
 import ClientNotificationEmail from '@/emails/ClientNotificationEmail';
 import AutoResponseEmail from '@/emails/AutoResponseEmail';
 
 // Must match the `from` domain verified in Resend.
 const FROM_DOMAIN = 'mail.latzwebdesign.com';
+
+// A contact form never needs more; anything bigger is not a person.
+export const config = { api: { bodyParser: { sizeLimit: '20kb' } } };
+
+// One line per block, searchable in the Vercel logs as [form-guard].
+const logBlock = (req, reason, extra = {}) =>
+	console.warn(
+		'[form-guard]',
+		JSON.stringify({
+			reason,
+			ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress,
+			ua: req.headers['user-agent'],
+			...extra,
+		}),
+	);
 
 export default async function handler(req, res) {
 	if (req.method !== 'POST') {
@@ -22,19 +40,49 @@ export default async function handler(req, res) {
 		return res.status(405).end(`Method ${req.method} Not Allowed`);
 	}
 
-	const { formFields, messaging, features } = contactConfig;
+	const { formFields, messaging, features, spam } = contactConfig;
+	const body = req.body && typeof req.body === 'object' ? req.body : {};
 
-	const missingFields = formFields.filter((f) => f.required && !req.body?.[f.name]);
-	if (missingFields.length > 0) {
+	// ── Spam guard ──────────────────────────────────────────────────────────
+	// 1. Honeypot: hidden from people, filled by bots. Fake success, so the bot
+	//    moves on; nothing is sent or stored.
+	if (body[spam.honeypotField]) {
+		logBlock(req, 'honeypot');
+		return res.status(200).json({ success: true, message: 'Form submitted successfully' });
+	}
+
+	// 2. Timer token: signed on page load, must be 2 s to 2 h old.
+	if (hasTokenSecret()) {
+		const token = checkToken(body.formToken);
+		if (!token.ok) {
+			logBlock(req, `token-${token.reason}`, token.age !== undefined ? { ageMs: token.age } : {});
+			return res.status(400).json({ success: false, message: 'Please refresh the page and try again.' });
+		}
+	} else {
+		console.warn('[form-guard] FORM_TOKEN_SECRET not set: timer check skipped.');
+	}
+
+	// 3. Clean and validate every configured field.
+	const { values, errors } = cleanSubmission(body, formFields);
+	if (errors.length > 0) {
+		logBlock(req, 'invalid', { errors });
+		return res.status(400).json({ success: false, message: errors.join('. ') });
+	}
+
+	// 4. Score. A real error, not fake success, so a false positive knows to call.
+	const { score, reasons, blocked } = scoreSubmission(values, formFields, spam);
+	if (blocked) {
+		logBlock(req, 'score', { score, reasons });
 		return res.status(400).json({
 			success: false,
-			message: `Missing required fields: ${missingFields.map((f) => f.label).join(', ')}`,
+			message: "We couldn't send your message. Please contact us directly by phone or email.",
 		});
 	}
+	if (score > 0) console.info('[form-guard]', JSON.stringify({ reason: 'score-passed', score, reasons }));
 
 	const formData = {};
 	formFields.forEach((field) => {
-		formData[field.name] = req.body[field.name] || 'Not provided';
+		formData[field.name] = values[field.name] || 'Not provided';
 	});
 
 	// Live name/phone/email/logo from seoSettings, so the client edits them in
