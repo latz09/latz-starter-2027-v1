@@ -24,7 +24,7 @@ const Footer = async ({ businessName }) => {
 
 				<nav className='flex flex-wrap items-center justify-center gap-2'>
 					{navLinks.map((link, index) => (
-						<Link key={index} href={link.url} className='text-overline'>
+						<Link key={index} href={link.url} className='text-button'>
 							{link.label}
 						</Link>
 					))}

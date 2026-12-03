@@ -111,7 +111,7 @@ module.exports = {
 		borderRadius: {
 			/* @gen:borderRadius start */
 			none: '0',
-			DEFAULT: '0.5rem',
+			DEFAULT: '0.35rem',
 			sm: '0.35rem',
 			lg: '1rem',
 			'2xl': '1rem',

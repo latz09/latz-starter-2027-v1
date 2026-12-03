@@ -11,11 +11,11 @@
 // and keep className={fontVars}.
 
 /* @gen:fontImport start */
-import { Fustat } from 'next/font/google';
+import { Inter } from 'next/font/google';
 
-const headingFont = Fustat({
+const headingFont = Inter({
 	subsets: ['latin'],
-	weight: ['400', '500', '600', '700'],
+	weight: ['100', '300','400', '500', '600', '700'],
 	display: 'swap',
 	variable: '--font-heading',
 });

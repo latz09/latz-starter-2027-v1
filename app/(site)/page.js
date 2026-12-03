@@ -20,7 +20,7 @@ const Home = async () => {
 				<h1>{data?.title ?? 'Home'}</h1>
 				{process.env.NODE_ENV === 'development' && (
 					<p className='flex gap-1'>
-						<a href='/start-here' className='underline'>
+						<a href='/start-here' className='underline animate-pulse'>
 							Start here
 						</a>
 						<a href='/handbook' className='underline'>
