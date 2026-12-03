@@ -155,7 +155,7 @@ A small client component in the site layout (`app/(site)/layout.js`), e.g. `comp
 
 - On every page load, read `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, plus `gclid` / `fbclid` if present, `document.referrer` (external only) and the landing path.
 - **First touch:** saved to `localStorage` once, with a timestamp. Expires after 90 days, then the next visit replaces it.
-- **Last touch:** saved to `sessionStorage`, replaced whenever a visit arrives with UTMs or an external referrer.
+- **Last touch:** saved to `sessionStorage`, replaced whenever a visit arrives with UTMs or an external referrer. (1.6.1: a different campaign in an open tab also starts a new session, and so do 30 minutes without a page view. Referrers from the site itself, its `*.vercel.app` URLs, localhost and `data/config/insights.js` `ignoredReferrers` are ignored. Decision 0018.)
 - **Session path:** append each page path (and time) to a list in `sessionStorage`, capped at 30 entries. Works on client-side navigations (App Router: listen to pathname changes, not just full loads).
 - No cookies. Wrap every storage read and write in try/catch (storage can be blocked).
 - No referrer or UTMs = "direct".
@@ -203,7 +203,7 @@ If a site uses a booking embed (Calendly etc.), also record its "booked" event a
 First-party, cookieless. Records every session's path so non-converting visits can be analysed. Stored in the client's Neon Postgres (decision 12), batched to stay on the free plan (see "Journey store cost").
 
 **Browser (same component as step 1):**
-- Session ID: random ID in `sessionStorage`, new per tab session. Never stored in `localStorage`, never linked across visits, no fingerprinting.
+- Session ID: random ID in `sessionStorage`, new per visit (a tab session, or a new campaign / 30 idle minutes in the same tab, from 1.6.1). Never stored in `localStorage`, never linked across visits, no fingerprinting.
 - Keep the visit's events in a `sessionStorage` buffer: `page` (path, time), `click` (label, location), `form_start`, `not_found`, `lead`. Plus device class (mobile/tablet/desktop from viewport width) and last-touch `source`/`medium` once per visit.
 - **Send in batches** with `navigator.sendBeacon` (fallback `fetch` with `keepalive`) to `/api/insights/collect`: when the page becomes hidden (`visibilitychange`), on `pagehide`, and on form submit. Clear what was sent. Include time on the last page.
 - Cap the buffer (e.g. 100 events); if it's full, send early.

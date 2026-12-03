@@ -167,6 +167,7 @@ if (major < 22 || (major === 22 && minor < 12)) {
 console.log(c.bold(`\nNew Latz client: ${clientName}`));
 console.log(c.dim(`  folder: ${targetDir} (${targetSource})`));
 if (domain) console.log(c.dim(`  domain: ${domain}`));
+else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (sitemap and metadata fall back to example.com). Set it by hand later.'));
 if (skipSanity) console.log(c.dim('  Sanity: skipped'));
 
 // ── 1. copy ────────────────────────────────────────────────────────────────
@@ -226,9 +227,18 @@ if (existsSync(lockPath)) {
 replaceInFile(path.join(targetDir, 'sanity/branding.js'), [
 	["studioTitle: 'CLIENT_NAME'", `studioTitle: ${jsString(clientName)}`],
 ]);
+// Spam honeypot name (decision 0017): random per client, so bots can't learn
+// it, and never a word browser autofill recognizes (Chrome filled the old
+// `company_website` and real leads were dropped).
+const AUTOFILL_WORDS = /company|name|email|mail|phone|tel|address|website|url|org|fax|zip/i;
+let honeypotField;
+do {
+	honeypotField = `f_${[...randomBytes(6)].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('')}`;
+} while (AUTOFILL_WORDS.test(honeypotField));
 replaceInFile(path.join(targetDir, 'data/config/contact.js'), [
 	["name: 'CLIENT_NAME'", `name: ${jsString(clientName)}`],
 	["autoResponseClosing: 'CLIENT_NAME'", `autoResponseClosing: ${jsString(clientName)}`],
+	["honeypotField: 'f_starter'", `honeypotField: '${honeypotField}'`],
 ]);
 
 // Starter-only scripts: the client repo doesn't need them.
@@ -237,6 +247,7 @@ for (const f of ['scripts/new-client.mjs', 'scripts/bump-version.mjs']) {
 	if (existsSync(fp)) rmSync(fp);
 }
 ok('package.json, sanity/branding.js, data/config/contact.js');
+ok(`Spam honeypot field: ${honeypotField}`);
 
 // ── 3. install ─────────────────────────────────────────────────────────────
 
@@ -360,8 +371,10 @@ const rel = path.relative(process.cwd(), targetDir) || '.';
 const nextSteps = [
 	'Add RESEND_API_KEY and CLIENT_EMAIL to .env.local',
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
-	"Import it in Vercel and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included)",
+	"Import it in Vercel and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     DATABASE_URL is not in .env.local on purpose: Neon's Vercel integration creates it (Optional Integrations: Neon Add, Sanity Skip, Resend Skip)",
+	'Full setup and launch steps: START-HERE.html, or docs/specs/09-client-setup-runbook.md',
 ];
+if (!domain) nextSteps.push('No --domain given: set NEXT_PUBLIC_SITE_URL in .env.local and Vercel once the live URL is known (npm run check flags it)');
 if (skipSanity) {
 	// No project yet, so CORS and inviting the client don't apply.
 	nextSteps.push('Sanity was skipped: the site runs on placeholder content. To connect it, create a project\n     (sanity.io/manage), put its ID in .env.local, then add CORS origins and invite the client (README)');

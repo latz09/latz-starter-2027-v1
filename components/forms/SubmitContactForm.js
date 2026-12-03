@@ -121,8 +121,13 @@ const SubmitContactForm = () => {
 			const result = await response.json();
 
 			if (result.success) {
-				pushJourneyEvent('lead', { label: 'contact' });
-				flushJourney();
+				// A lead event only for a lead that was actually saved. The honeypot's
+				// fake success has no _id, so a blocked submit never marks the visit
+				// converted (and looks the same to a bot).
+				if (result.data?._id) {
+					pushJourneyEvent('lead', { label: 'contact' });
+					flushJourney();
+				}
 				setFormData(buildInitialFormData());
 				setSuccess('Message sent successfully!');
 			} else {

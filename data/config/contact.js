@@ -67,11 +67,15 @@ export const contactConfig = {
 	],
 
 	// Spam guard (utils/spam/formGuard.js, decision 0017). If you rename the
-	// name or message field above, rename it here too. honeypotField must not
-	// match any real field name (npm run check blocks if it does), which is why
-	// it isn't `website`: a client form could have a real Website field.
+	// name or message field above, rename it here too.
+	// honeypotField: a random name per client (`f_` + 6 random characters),
+	// written by new-client. Never a word browser autofill recognizes (company,
+	// name, email, phone, address, website, url, org, fax, zip): Chrome once
+	// filled `company_website` from a saved address and real leads were
+	// silently dropped. It must not match a real field either. npm run check
+	// flags the starter placeholder and blocks on either mistake.
 	spam: {
-		honeypotField: 'company_website',
+		honeypotField: 'f_starter',
 		nameField: 'name',
 		messageField: 'message',
 	},

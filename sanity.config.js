@@ -20,6 +20,7 @@ import {
 import { locations, mainDocuments } from './sanity/presentation';
 import CustomLayout from './sanity/components/CustomLayout';
 import ClientLogo from './sanity/components/ClientLogo';
+import { formFieldSuspense } from './sanity/components/FormFieldSuspense';
 
 const { colors } = branding;
 
@@ -59,6 +60,10 @@ export default defineConfig({
 	releases: { enabled: false },
 
 	plugins: [
+		// MUST stay first: the outermost wrapper around every field, so the
+		// built-in comments plugin's lazy field doesn't log a "suspended without
+		// a <Suspense> boundary" warning per field (see the component).
+		formFieldSuspense(),
 		structureTool({ title: 'Edit Content', structure }),
 		// Live preview with click-to-edit. Same origin as the site, so no
 		// preview URL to configure: it loads this site's own pages in draft mode.

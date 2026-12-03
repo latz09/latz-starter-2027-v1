@@ -136,10 +136,13 @@ function report({ results, drafts, images, notes, unknown, written }) {
 	}
 
 	// ── Summary ─────────────────────────────────────────────────────────────
+	// Every document lands in exactly one bucket, so the three add up to the total.
+	const draftPatch = (r) => r.plan.draft?.mode === 'patch';
 	const created = results.filter((r) => r.plan.published.mode === 'create').length;
-	const patched = results.filter((r) => r.plan.published.mode === 'patch').length;
+	const updated = results.filter((r) => r.plan.published.mode !== 'create' && (r.plan.published.fill.length || r.plan.published.overwrite.length || draftPatch(r)));
+	const draftOnly = updated.filter((r) => !r.plan.published.fill.length && !r.plan.published.overwrite.length).length;
 	console.log(c.bold('\nSummary'));
-	console.log(`  ${results.length} document(s): ${created} ${DRY ? 'to create' : 'created'}, ${patched} ${DRY ? 'to update' : 'updated'}, ${nothing} with nothing to do.`);
+	console.log(`  ${results.length} document(s): ${created} ${DRY ? 'to create' : 'created'}, ${updated.length} ${DRY ? 'to update' : 'updated'}${draftOnly ? ` (${draftOnly} draft only)` : ''}, ${nothing} with nothing to do.`);
 	if (drafts.length) {
 		console.log(c.yellow(`  Drafts ${DRY ? 'that would be' : ''} touched (${drafts.length}): ${drafts.join(', ')}`));
 		console.log(c.dim(DRY

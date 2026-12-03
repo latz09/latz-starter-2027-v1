@@ -25,16 +25,17 @@ const blocker = (ok, msg) => results.push({ level: 'blocker', ok, msg });
 const warn = (ok, msg) => results.push({ level: 'warn', ok, msg });
 
 // Checks run after all helpers are defined (see run() at the bottom).
-function run() {
+async function run() {
 // ── Env vars (names + presence only, never values) ──────────────────────────
 const env = parseEnv(read('.env.local'));
-const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'NEXT_PUBLIC_SITE_URL', 'RESEND_API_KEY', 'CLIENT_EMAIL', 'FORM_TOKEN_SECRET'];
+const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'RESEND_API_KEY', 'CLIENT_EMAIL', 'FORM_TOKEN_SECRET'];
 const RECOMMENDED = ['SANITY_VIEWER_TOKEN', 'SANITY_API_TOKEN', 'NEXT_PUBLIC_SANITY_DATASET'];
 if (env === null) {
 	blocker(false, '.env.local not found (run new-client, or copy .env.example)');
 } else {
 	for (const k of REQUIRED) blocker(!!env[k], `${k} is set`);
 	for (const k of RECOMMENDED) warn(!!env[k], `${k} is set`);
+	checkSiteUrl(env.NEXT_PUBLIC_SITE_URL);
 }
 
 // ── Placeholders left in code ───────────────────────────────────────────────
@@ -57,6 +58,7 @@ checkSpamGuard(contact);
 
 // ── Client Insights (decision 0018) ─────────────────────────────────────────
 checkInsights(env);
+await checkJourneyStore(env);
 
 // ── Buttons ─────────────────────────────────────────────────────────────────
 const buttonLink = read('components/ui/ButtonLink.js') || '';
@@ -98,6 +100,22 @@ function parseEnv(text) {
 	return out;
 }
 
+// Production URL: required (sitemap, canonical URLs and metadata use it) and
+// must be the real https address, not a placeholder.
+function checkSiteUrl(url) {
+	if (!url) {
+		blocker(false, 'NEXT_PUBLIC_SITE_URL is set (sitemap and metadata fall back to example.com without it; new-client sets it from --domain)');
+		return;
+	}
+	blocker(true, 'NEXT_PUBLIC_SITE_URL is set');
+	warn(/^https:\/\//.test(url) && !/example\.com|localhost/.test(url),
+		'NEXT_PUBLIC_SITE_URL is the live https address (not http, localhost or example.com)');
+}
+
+// Words browser autofill recognizes. A honeypot named or labeled like a real
+// field gets filled by Chrome from a saved address and drops real leads.
+const AUTOFILL_WORDS = /company|name|email|mail|phone|tel|address|website|url|org|fax|zip/i;
+
 // contact.js is read as text (like the checks above): importing it from Node
 // would warn about the typeless package.json.
 function checkSpamGuard(contact) {
@@ -110,11 +128,54 @@ function checkSpamGuard(contact) {
 		blocker(!names.includes(honeypot), names.includes(honeypot)
 			? `honeypot field '${honeypot}' is also a real form field: rename contactConfig.spam.honeypotField`
 			: `honeypot field '${honeypot}' doesn't collide with a form field`);
+		blocker(!AUTOFILL_WORDS.test(honeypot), AUTOFILL_WORDS.test(honeypot)
+			? `honeypot field '${honeypot}' contains a word browser autofill fills (real leads get dropped): use f_ + 6 random characters`
+			: 'honeypot field name is autofill-safe');
+		warn(honeypot !== 'f_starter', honeypot === 'f_starter'
+			? "honeypot field is still the starter placeholder 'f_starter' (new-client sets a random one; set f_ + 6 random characters by hand)"
+			: 'honeypot field name is unique to this client');
 	}
 	// Comments stripped first: the honeypot's own comment names the attribute.
 	const form = (read('components/forms/ContactForm.js') || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-	blocker(/name=\{honeypotField\}/.test(form) && /tabIndex=\{-1\}/.test(form),
-		'ContactForm.js still renders the spam honeypot (restyles must keep it)');
+	blocker(/name=\{honeypotField\}/.test(form) && /tabIndex=\{-1\}/.test(form) && /\binert\b/.test(form),
+		'ContactForm.js still renders the spam honeypot, inert (restyles must keep it)');
+	const label = form.match(/<label htmlFor=\{honeypotField\}>([^<]*)</)?.[1]?.trim() || '';
+	blocker(label === 'Leave this field empty', label === 'Leave this field empty'
+		? 'honeypot label is autofill-safe'
+		: `honeypot label is '${label}': it must be 'Leave this field empty' (a field-like label gets autofilled)`);
+}
+
+// Connects to the journey store and reports table names and the session
+// count. Names and counts only: never the URL, never an error message (it can
+// contain the host). A warning, never a blocker.
+async function checkJourneyStore(env) {
+	const url = process.env.DATABASE_URL || env?.DATABASE_URL;
+	if (!url) return; // checkInsights already warned
+	let sql;
+	try {
+		const { neon } = await import('@neondatabase/serverless');
+		sql = neon(url);
+	} catch (error) {
+		warn(false, `journey store: couldn't load the database driver (${error?.code || error?.name || 'error'})`);
+		return;
+	}
+	const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), ms).unref());
+	try {
+		const rows = await Promise.race([
+			sql.query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('sessions', 'events') ORDER BY table_name"),
+			timeout(15000),
+		]);
+		const tables = rows.map((r) => r.table_name);
+		const missing = ['events', 'sessions'].filter((t) => !tables.includes(t));
+		if (missing.length) {
+			warn(false, `journey store reachable, but table(s) missing: ${missing.join(', ')} (run npm run insights-db)`);
+			return;
+		}
+		const [{ n }] = await Promise.race([sql.query('SELECT count(*)::int AS n FROM sessions'), timeout(15000)]);
+		warn(true, `journey store reachable: tables ${tables.join(', ')} · ${n} session${n === 1 ? '' : 's'} recorded`);
+	} catch (error) {
+		warn(false, `journey store: couldn't connect (${error?.code || error?.name || 'error'}). Check DATABASE_URL in .env.local is Neon's current one`);
+	}
 }
 
 // Tracking, attribution and the journey store. Files read as text, like above.
@@ -131,7 +192,7 @@ function checkInsights(env) {
 	try { crons = JSON.parse(read('vercel.json') || '{}').crons || []; } catch { /* reported below */ }
 	warn(crons.some((cron) => cron.path === '/api/insights/cleanup'), 'vercel.json runs the monthly journey cleanup (/api/insights/cleanup)');
 	if (env) {
-		warn(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : 'DATABASE_URL not set: journeys are not stored (add Neon from the Vercel Marketplace, then npm run insights-db)');
+		warn(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : "DATABASE_URL not set: journeys are not stored (add Neon in Vercel, copy Neon's DATABASE_URL into .env.local by hand, then npm run insights-db)");
 		warn(!!env.CRON_SECRET, env.CRON_SECRET ? 'CRON_SECRET is set (journey cleanup)' : 'CRON_SECRET not set: the 13-month journey cleanup refuses to run');
 	}
 }
@@ -204,11 +265,13 @@ function print() {
 	console.log(c.bold('\nStill to do off the machine (check by hand):'));
 	for (const m of [
 		'Add the live domain to Sanity CORS (Allow credentials)',
-		'Copy every .env.local value into Vercel (Production + Preview), FORM_TOKEN_SECRET included',
+		'Copy every .env.local value into Vercel (all three environments), FORM_TOKEN_SECRET and CRON_SECRET included; never an empty DATABASE_URL (Neon creates it)',
+		'Journey store: Neon added in Vercel (D.C. region, all three environments, no prefix), npm run insights-db, then redeploy',
+		'Vercel → Deployment Protection = Only Preview Deployments (production public); Web Analytics enabled',
+		'Studio → SEO Settings: phone, email and site name filled in and published',
 		'Invite the client in sanity.io/manage → Members',
 		'Send a real contact form submission and confirm the email + Studio submission',
-		'Journey store: add Neon from the Vercel Marketplace (client team), pull DATABASE_URL, run npm run insights-db; CRON_SECRET in Vercel',
-		'Client Insights: run the Phase 1 data check (spec 07 step 8) and confirm the events in Vercel → Analytics → Events',
+		'Client Insights: live check with the two Neon queries (docs/specs/09-client-setup-runbook.md step 9) and Vercel → Analytics → Events',
 	]) console.log(`  ${c.dim('·')} ${m}`);
 
 	console.log('');
@@ -219,4 +282,4 @@ function print() {
 	console.log(c.green('No blockers.') + (failedWarns.length ? c.yellow(` ${failedWarns.length} warning(s) to review.`) : ' Ready when the off-machine items are done.'));
 }
 
-run();
+await run();

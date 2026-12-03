@@ -165,25 +165,22 @@ const writeBatch = (sql, b) => sql`
 `;
 
 export default async function handler(req, res) {
+	// Handlers return nothing: res.end() returns the response object, and Next
+	// warns "API handler should not return a value" for that.
 	if (req.method !== 'POST') {
 		res.setHeader('Allow', ['POST']);
-		return res.status(405).end();
+		res.status(405).end();
+		return;
 	}
 	res.setHeader('Cache-Control', 'no-store');
 
 	try {
 		const ua = req.headers['user-agent'] || '';
-		if (!ua || BOT_UA.test(ua) || isBurst(req)) return res.status(204).end();
-
-		const batch = cleanBatch(req.body);
-		if (!batch) return res.status(204).end();
-
-		const sql = getSql();
-		if (!sql) return res.status(204).end(); // no journey store on this site
-
-		await writeBatch(sql, batch);
+		const batch = !ua || BOT_UA.test(ua) || isBurst(req) ? null : cleanBatch(req.body);
+		const sql = batch ? getSql() : null; // null: no journey store on this site
+		if (batch && sql) await writeBatch(sql, batch);
 	} catch (error) {
 		logInsights('collect failed', { error: error?.message?.slice(0, 200) });
 	}
-	return res.status(204).end();
+	res.status(204).end();
 }

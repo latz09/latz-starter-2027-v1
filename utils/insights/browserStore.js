@@ -7,11 +7,16 @@
 //   First touch   localStorage, once, expires after 90 days
 //   Last touch    sessionStorage, replaced by a visit with UTMs/click ID/external referrer
 //   Session path  sessionStorage, pages viewed this visit (last 30)
-//   Session ID    sessionStorage, random per tab session, never linked across visits
+//   Session ID    sessionStorage, random per visit, never linked across visits
 //   Event buffer  sessionStorage, journey events sent in batches to /api/insights/collect
+//
+// A visit (session) ends and a new one starts in the same tab when a new
+// campaign arrives (UTMs, click ID or external referrer different from the
+// current last touch) or after 30 minutes without a page view.
 //
 // Browser-only: call these from effects and event handlers, never during render.
 
+import { insightsConfig } from '@/data/config/insights';
 import { isExcludedPath, MAX_PATH, normalizePath } from './paths';
 
 const KEY = {
@@ -23,8 +28,14 @@ const KEY = {
 	seq: 'latz_journey_seq',
 	buffer: 'latz_journey_buffer',
 	forms: 'latz_forms_started',
+	active: 'latz_last_active',
+	notFound: 'latz_last_not_found',
 };
 
+// Everything that belongs to one visit, cleared when a new one starts.
+const SESSION_KEYS = [KEY.sid, KEY.start, KEY.seq, KEY.path, KEY.buffer, KEY.forms, KEY.active, KEY.notFound];
+
+const IDLE_MS = 30 * 60 * 1000;
 const FIRST_TOUCH_DAYS = 90;
 const MAX_SESSION_PATH = 30;
 const MAX_BUFFER = 100; // hard cap; oldest dropped beyond it
@@ -90,11 +101,34 @@ export const journeyOptedOut = () => {
 
 const SEARCH_ENGINES = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|baidu|yandex)\./i;
 
+// Set at build time by next.config.mjs (the site's own hostnames, this
+// project's *.vercel.app name prefixes).
+const listOf = (value) => (value || '').split(',').filter(Boolean);
+const OWN_HOSTS = listOf(process.env.NEXT_PUBLIC_INSIGHTS_OWN_HOSTS);
+const VERCEL_PREFIXES = listOf(process.env.NEXT_PUBLIC_INSIGHTS_VERCEL_PREFIXES);
+
+// A referrer that is not a new source: the site itself, this project's Vercel
+// URLs, localhost, and the domains in data/config/insights.js (booking and
+// payment round trips). It never starts a visit or replaces the last touch.
+const isIgnoredReferrer = (hostname) => {
+	const host = hostname.toLowerCase().replace(/^www\./, '');
+	if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
+	if (OWN_HOSTS.includes(host)) return true;
+	if (host.endsWith('.vercel.app')) {
+		const label = host.slice(0, -'.vercel.app'.length);
+		if (VERCEL_PREFIXES.some((prefix) => label === prefix || label.startsWith(`${prefix}-`))) return true;
+	}
+	return (insightsConfig.ignoredReferrers || []).some((domain) => {
+		const d = String(domain).toLowerCase().replace(/^www\./, '');
+		return host === d || host.endsWith(`.${d}`);
+	});
+};
+
 const externalReferrer = () => {
 	try {
 		if (!document.referrer) return null;
 		const ref = new URL(document.referrer);
-		if (ref.host === window.location.host) return null;
+		if (ref.host === window.location.host || isIgnoredReferrer(ref.hostname)) return null;
 		// Origin and path only: a referrer's query string can carry personal data.
 		return `${ref.origin}${ref.pathname}`.slice(0, 255);
 	} catch {
@@ -141,11 +175,55 @@ const readTouch = (landingPage) => {
 	return { touch, signal: Boolean(utmSource || gclid || fbclid || referrer) };
 };
 
+// What makes two touches the same campaign (capturedAt and landingPage don't).
+const touchKey = (touch) =>
+	['source', 'medium', 'campaign', 'term', 'content', 'clickId', 'referrer'].map((k) => touch?.[k] ?? '').join('|');
+
+// ── Visits (sessions) ─────────────────────────────────────────────────────────
+
+const hasSession = () => {
+	try {
+		const store = storage('session');
+		return Boolean(store?.getItem(KEY.sid) || store?.getItem(KEY.path));
+	} catch {
+		return false;
+	}
+};
+
+// Ends the current visit in this tab: sends what it has (under its own ID and
+// source), then clears it so the next event starts a new visit with a new ID.
+const startNewSession = () => {
+	flushJourney();
+	try {
+		const store = storage('session');
+		SESSION_KEYS.forEach((key) => store?.removeItem(key));
+	} catch {
+		// Blocked storage: there was no session to end.
+	}
+};
+
+const markActive = () => {
+	try {
+		storage('session')?.setItem(KEY.active, String(Date.now()));
+	} catch {
+		// ignore
+	}
+};
+
+const idleTooLong = () => {
+	try {
+		const last = Number(storage('session')?.getItem(KEY.active));
+		return Boolean(last) && Date.now() - last > IDLE_MS;
+	} catch {
+		return false;
+	}
+};
+
 // Once per full page load (UTMs and the referrer don't change on client-side
 // navigations, so re-reading them would wrongly replace last touch).
 let touchCapturedThisLoad = false;
 
-export const captureTouch = (path) => {
+const captureTouch = (path) => {
 	if (touchCapturedThisLoad) return;
 	touchCapturedThisLoad = true;
 	const { touch, signal } = readTouch(path);
@@ -156,7 +234,11 @@ export const captureTouch = (path) => {
 		writeJson('local', KEY.first, touch);
 	}
 
-	if (signal || !readJson('session', KEY.last)) writeJson('session', KEY.last, touch);
+	const last = readJson('session', KEY.last);
+	// A new campaign in an open tab is a new visit. A reload keeps the same
+	// UTMs and referrer, so it never splits one.
+	if (signal && last && hasSession() && touchKey(touch) !== touchKey(last)) startNewSession();
+	if (signal || !last) writeJson('session', KEY.last, touch);
 };
 
 // ── Session path ──────────────────────────────────────────────────────────────
@@ -169,14 +251,41 @@ const readSessionPath = () => {
 // The previous page in this visit, for not_found's `from`.
 export const previousPath = () => readSessionPath().at(-1)?.path || null;
 
-// Returns false when the same path was recorded less than a second ago
-// (React Strict Mode runs effects twice in dev).
-export const recordSessionPath = (path) => {
+// Returns false when this path is already the last one recorded in this
+// visit: a remount, React Strict Mode, a reload or a click on the page you're
+// on is not a new page view. Any other page in between records it again.
+const recordSessionPath = (path) => {
 	const list = readSessionPath();
-	const last = list.at(-1);
-	if (last?.path === path && Date.now() - Date.parse(last.at) < 1000) return false;
+	if (list.at(-1)?.path === path) return false;
 	list.push({ path, at: new Date().toISOString() });
 	writeJson('session', KEY.path, list.slice(-MAX_SESSION_PATH));
+	return true;
+};
+
+// Every page view, in this order: where the visit came from (may start a new
+// visit), a new visit after 30 idle minutes, then the page itself.
+export const beginPageView = (path) => {
+	captureTouch(path);
+	if (idleTooLong() && hasSession()) startNewSession();
+	markActive();
+	try {
+		storage('session')?.removeItem(KEY.notFound);
+	} catch {
+		// ignore
+	}
+	if (recordSessionPath(path)) pushJourneyEvent('page', { path });
+};
+
+// True the first time this 404 path is hit since the last real page view, so
+// a remount or reload of the same 404 isn't counted twice.
+export const shouldRecordNotFound = (path) => {
+	try {
+		const store = storage('session');
+		if (store?.getItem(KEY.notFound) === path) return false;
+		store?.setItem(KEY.notFound, path);
+	} catch {
+		// Blocked storage: count it.
+	}
 	return true;
 };
 

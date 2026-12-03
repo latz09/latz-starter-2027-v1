@@ -42,7 +42,8 @@ const logBlock = (req, reason, extra = {}) =>
 export default async function handler(req, res) {
 	if (req.method !== 'POST') {
 		res.setHeader('Allow', ['POST']);
-		return res.status(405).end(`Method ${req.method} Not Allowed`);
+		res.status(405).end(`Method ${req.method} Not Allowed`);
+		return;
 	}
 
 	const { formFields, messaging, features, spam } = contactConfig;
@@ -50,7 +51,8 @@ export default async function handler(req, res) {
 
 	// ── Spam guard ──────────────────────────────────────────────────────────
 	// 1. Honeypot: hidden from people, filled by bots. Fake success, so the bot
-	//    moves on; nothing is sent or stored.
+	//    moves on; nothing is sent or stored. No `data._id`, so the browser
+	//    records no lead event and the visit is never marked converted.
 	if (body[spam.honeypotField]) {
 		logBlock(req, 'honeypot');
 		return res.status(200).json({ success: true, message: 'Form submitted successfully' });

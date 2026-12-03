@@ -3,7 +3,8 @@
 // components/analytics/InsightsCapture.js
 // Client Insights capture (decision 0018). Mounted once in SiteShell, renders
 // nothing. On every page (full loads and client-side navigations):
-//   - first/last touch attribution and the session path (for the lead)
+//   - first/last touch attribution and the session path (for the lead); a new
+//     campaign or 30 idle minutes starts a new visit (beginPageView)
 //   - a journey `page` event, or `not_found` on the 404 page
 // Plus one delegated click listener (tel:/mailto:) and one focusin listener
 // (form_start), and it sends the journey batch when the page is hidden.
@@ -12,19 +13,15 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
-	captureTouch,
+	beginPageView,
 	flushJourney,
 	locationOf,
 	markFormStarted,
 	previousPath,
-	pushJourneyEvent,
-	recordSessionPath,
+	shouldRecordNotFound,
 } from '@/utils/insights/browserStore';
 import { isExcludedPath, normalizePath } from '@/utils/insights/paths';
 import { trackInsight } from '@/utils/insights/track';
-
-// Same 404 twice within a second = React Strict Mode's double effect in dev.
-let lastNotFound = { path: null, at: 0 };
 
 const InsightsCapture = ({ notFound = false }) => {
 	const pathname = usePathname();
@@ -35,16 +32,14 @@ const InsightsCapture = ({ notFound = false }) => {
 		if (!path) return;
 
 		if (notFound) {
-			if (lastNotFound.path === path && Date.now() - lastNotFound.at < 1000) return;
-			lastNotFound = { path, at: Date.now() };
+			if (!shouldRecordNotFound(path)) return;
 			const from = previousPath();
 			trackInsight('not_found', { path, from }, { type: 'not_found', path, label: from });
 			return;
 		}
 		if (isExcludedPath(path)) return;
 
-		captureTouch(path);
-		if (recordSessionPath(path)) pushJourneyEvent('page', { path });
+		beginPageView(path);
 	}, [pathname, notFound]);
 
 	// ── Clicks, form starts, sending ──

@@ -24,7 +24,8 @@ const authorized = (req) => {
 export default async function handler(req, res) {
 	if (req.method !== 'GET') {
 		res.setHeader('Allow', ['GET']);
-		return res.status(405).end();
+		res.status(405).end();
+		return;
 	}
 	if (!authorized(req)) return res.status(401).json({ ok: false });
 

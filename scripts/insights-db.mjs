@@ -9,9 +9,11 @@
 //   npm run insights-db -- --dry-run   print the SQL, connect to nothing
 //   npm run insights-db                create the tables (Jordan runs this)
 //
-// Before the real run: add Neon to the client's Vercel team (Vercel →
-// Storage → Marketplace → Neon), connect it to the project, then
-// `vercel env pull .env.local` or copy DATABASE_URL into .env.local by hand.
+// Before the real run: add Neon to the client's Vercel project (Optional
+// Integrations → Neon → Add at import, or Storage → Neon later), which
+// creates DATABASE_URL in Vercel. Copy it into .env.local by hand (Settings →
+// Environment Variables → eye icon), or `npx vercel env pull .env.neon` and
+// copy only that line. Never `vercel env pull` into .env.local: it overwrites it.
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -68,7 +70,7 @@ const fromFile = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')) :
 const url = process.env.DATABASE_URL || fromFile.DATABASE_URL;
 if (!url) {
 	fail(
-		'DATABASE_URL is not set (.env.local). Add Neon to the client\'s Vercel team (Storage → Marketplace → Neon), connect it to this project, then `vercel env pull .env.local` or copy DATABASE_URL in by hand.',
+		'DATABASE_URL is not set (.env.local). Add Neon to the client\'s Vercel project (Storage → Neon; it creates DATABASE_URL), then copy DATABASE_URL into .env.local by hand (Vercel → Settings → Environment Variables → eye icon), or `npx vercel env pull .env.neon` and copy only that line. Never pull into .env.local.',
 	);
 }
 

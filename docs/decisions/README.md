@@ -45,5 +45,5 @@ to the starter through `/promote`.
 | [0014](0014-seeding-fill-empty.md) | Seeding is fill-empty only; Jordan runs the real seed |
 | [0015](0015-contact-api-in-pages-router.md) | The contact form API stays in `pages/api` for now |
 | [0016](0016-buttons-from-the-client-design.md) | Button styling comes from the client's design (`/theme`); no button kits |
-| [0017](0017-contact-form-spam-guard.md) | Contact form spam guard: honeypot, signed timer token, score; no outside service |
-| [0018](0018-client-insights-tracking.md) | Client Insights tracking: first-party, cookieless, journeys in the client's Neon, 13-month cleanup |
+| [0017](0017-contact-form-spam-guard.md) | Contact form spam guard: autofill-safe random honeypot, signed timer token, score; no outside service |
+| [0018](0018-client-insights-tracking.md) | Client Insights tracking: first-party, cookieless, journeys in the client's Neon, new session per campaign, 13-month cleanup |

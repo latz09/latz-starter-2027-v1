@@ -95,16 +95,17 @@ submit under 2 seconds counts as a bot.
 pages the person viewed, and every visit's path goes to the client's own Neon
 Postgres. `CRON_SECRET` is already filled in too (the monthly cleanup that
 deletes journeys after 13 months); copy it to Vercel. For journeys, add Neon in
-the client's Vercel team (Storage → Marketplace → Neon, Free plan), connect it
-to the project, pull `DATABASE_URL` into `.env.local` and run
+the client's Vercel project (Optional Integrations → Neon → Add at import, Free plan; it creates `DATABASE_URL`), copy
+that one value into `.env.local` by hand (never pull into `.env.local`) and run
 `npm run insights-db`. Without `DATABASE_URL` the site works; journeys just
-aren't stored.
+aren't stored. Full launch steps: `docs/specs/09-client-setup-runbook.md`.
 
 ### 4. GitHub + Vercel
 
 1. Create the client's GitHub repo, then `git remote add origin <url> && git push -u origin main`
 2. Import the repo in Vercel
-3. Copy **every** value from `.env.local` into Vercel → Settings → Environment Variables (Production and Preview). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after adding them.
+3. Copy **every** value from `.env.local` into Vercel → Settings → Environment Variables (Production, Preview and Development), except `DATABASE_URL`: never add it by hand, not even empty (an empty one blocks the Neon integration). On the Optional Integrations screen: Neon Add, Sanity Skip, Resend Skip. `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after adding them.
+4. Deployment Protection → Only Preview Deployments (production must be public), Analytics → Enable Web Analytics.
 
 ### 5. Live domain in Sanity CORS
 

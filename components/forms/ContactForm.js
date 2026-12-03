@@ -165,14 +165,19 @@ const ContactForm = ({
 			{/*
 			  Spam honeypot (decision 0017). Hidden from people and screen readers;
 			  bots fill it, and the API then fakes success without sending anything.
+			  Browser autofill must never fill it (that silently drops a real lead),
+			  so: a random per-client name (contactConfig.spam.honeypotField, no
+			  autofill words), a label that isn't a field people have, `inert`, and
+			  the password-manager opt-outs. Off-screen, never display:none.
 			  It MUST survive every restyle: keep this block as is, with
 			  name={honeypotField}. npm run check blocks launch if it's gone.
 			*/}
 			<div
 				aria-hidden='true'
+				inert
 				className='absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden'
 			>
-				<label htmlFor={honeypotField}>Company website</label>
+				<label htmlFor={honeypotField}>Leave this field empty</label>
 				<input
 					type='text'
 					id={honeypotField}
@@ -181,6 +186,10 @@ const ContactForm = ({
 					onChange={handleInputChange}
 					tabIndex={-1}
 					autoComplete='off'
+					data-1p-ignore=''
+					data-lpignore='true'
+					data-bwignore=''
+					data-form-type='other'
 				/>
 			</div>
 
