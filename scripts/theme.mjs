@@ -12,7 +12,8 @@
 //
 // The /theme skill fills tokens.json from the style guide screenshots and
 // pauses for review before this runs. Without Claude: run --init, fill the
-// file, run it. Follows reference/style-guide-config-generator.md.
+// file, run it. Buttons are not generated here: /theme's second step restyles
+// components/ui/ButtonLink.js from the style guide (judgment, not a script).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';

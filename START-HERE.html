@@ -170,9 +170,9 @@
 	<input type="checkbox" aria-label="Done">
 	<div>
 		<h3>3. Build the design system <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
-		<p>In Claude Code run <code>/theme</code>. It reads the style guide, writes <code>docs/style-guide/tokens.json</code>, and <strong>pauses for your review</strong>. Approve it and it runs the theme script (Tailwind config, <code>globals.css</code>, fonts, theme config).</p>
-		<p>Then start <code>npm run dev</code> in your terminal and open <code>/design</code> to check buttons, colors and typography.</p>
-		<p>Manual version without Claude:</p>
+		<p>In Claude Code run <code>/theme</code>. It covers colors, type and buttons. It reads the style guide, writes <code>docs/style-guide/tokens.json</code>, and <strong>pauses for your review</strong>. Approve it and it runs the theme script (Tailwind config, <code>globals.css</code>, fonts, theme config). Then it styles the button variants in <code>components/ui/ButtonLink.js</code> from the guide's buttons and <strong>pauses again</strong>.</p>
+		<p>Start <code>npm run dev</code> in your terminal and open <code>/design</code> to check buttons, colors and typography.</p>
+		<p>Manual version without Claude (colors and type; the buttons you style by hand in <code>ButtonLink.js</code>, deleting its first-line marker):</p>
 		<div class="cmd"><span>npm run theme</span><button type="button">Copy</button></div>
 		<div class="cmd"><span>npm run theme -- --init</span><button type="button">Copy</button></div>
 		<p>(<code>--init</code> writes a blank <code>tokens.json</code> to fill in by hand.)</p>
@@ -299,7 +299,7 @@
 	<table>
 		<thead><tr><th>Claude Code command</th><th>When</th></tr></thead>
 		<tbody>
-			<tr><td><code>/theme</code></td><td>Step 3, once per client</td></tr>
+			<tr><td><code>/theme</code></td><td>Step 3, once per client: colors, type and buttons</td></tr>
 			<tr><td><code>/schema</code></td><td>Step 4, once per client (three approval phases)</td></tr>
 			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>Step 6, once per section</td></tr>
 			<tr><td><code>/review [range]</code></td><td>After <code>/schema</code>, after each <code>/section</code>, or any change. Runs build, lint, report and git diff, quotes your request, and hands it to the read-only <code>reviewer</code> subagent. Shows its findings; fixes nothing until you pick.</td></tr>

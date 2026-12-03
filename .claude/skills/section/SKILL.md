@@ -31,9 +31,14 @@ Do all of this first, silently:
   - `tailwind.config.js`: the actual color slot hexes, `maxWidth`, spacing keys, radius keys.
   - `app/globals.css`: grep every `.text-*` / `.hero-title` class you plan to use. Use only what is defined.
   - `utils/cms/getSanityImageUrl.js`: current `IMAGE_PRESETS` (usually empty or partial).
-  - `components/ui/ButtonLink.js`: if line 1 still says `STARTER TEMPLATE BUTTON`, flag it: "No button kit chosen yet (/design/buttons)." Use the existing variants meanwhile and say the button styling is provisional.
+  - `components/ui/ButtonLink.js`: if line 1 still says `STARTER TEMPLATE BUTTON`, flag it: "ButtonLink isn't styled for this client yet (/theme's button step)." Use the existing variants meanwhile and say the button styling is provisional.
   - `app/layout.js`: how fonts are wired, in case the section depends on a font.
-- Existing components in `components/` worth reusing (headings, cards, graphics). Reuse before creating.
+- **Shared components:** the "Shared components" list in the "Client project"
+  section of `CLAUDE.md` (approved in `/schema`'s analysis). If this section uses
+  one, reuse it from `components/ui/` when it exists; if it doesn't exist yet,
+  build it there now (generic props, no section-specific copy) and use it. Don't
+  make a section-local copy of a listed pattern.
+- Other existing components in `components/` worth reusing (headings, cards, graphics). Reuse before creating.
 
 ## 2. Build
 
@@ -67,7 +72,7 @@ it or say why not. The report, not your own summary, is what says what got built
 
 Finish with a short note:
 
-- Files created or changed.
+- Files created or changed (say which shared component you built or reused).
 - Anything flagged (provisional button, missing field, a preset you added, a class you avoided because it is not defined).
 - **What to check on localhost:** the route to open, what should match the screenshot (layout, spacing, type, image crops), the breakpoints that matter for this section (mobile and the widest design width), and the hover or motion states. If the section is editable, check it in the Presentation tool.
 

@@ -11,11 +11,6 @@ const CHECKLIST = [
 		location: 'app/globals.css (--heading-color, --accent-color)',
 	},
 	{
-		task: 'Choose button type',
-		location: '/design/buttons',
-		href: '/design/buttons',
-	},
-	{
 		task: 'Set nav height and hero spacing for this design',
 		location: 'app/globals.css (--nav-h, --hero-pt)',
 	},

@@ -3,7 +3,7 @@
 **Status:** Accepted (starter 1.1.0)
 
 **Decision:** `components/layout/Section.js`, `components/ui/ButtonLink.js` (apart
-from choosing a button kit), `components/ui/SanityImage.js`, the CMS utilities in
+from styling its variants in `/theme`, see 0016), `components/ui/SanityImage.js`, the CMS utilities in
 `utils/`, and the regions `npm run theme` generates are starter code. Client builds
 use them; they don't edit them.
 

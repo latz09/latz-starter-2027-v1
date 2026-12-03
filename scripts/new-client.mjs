@@ -167,6 +167,11 @@ if (gitStatus) {
 const starterPkg = JSON.parse(readFileSync(path.join(STARTER_DIR, 'package.json'), 'utf8'));
 const starterVersion = starterPkg.version;
 const starterCommit = run('git', ['rev-parse', '--short', 'HEAD'], { cwd: STARTER_DIR }).trim();
+const starterBranch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: STARTER_DIR }).trim();
+console.log(`    Copying branch ${c.bold(starterBranch)}`);
+if (starterBranch !== 'main') {
+	warn(`The starter is on "${starterBranch}", not main. Clients normally start from main (git checkout main && git pull).`);
+}
 
 // A local git clone = exactly the committed tree of the starter's current
 // branch: no node_modules, .next or .env.local. Works the same on Windows,

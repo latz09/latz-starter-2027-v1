@@ -3,7 +3,8 @@
 // Scaffolds one section component and wires it into the page, so /section only
 // has to build the real markup. Creates components/sections/<Page>/<Comp>.js
 // (Section wrapper + props), imports it into the page file, and places
-// <Comp /> before </PageContainer>. Idempotent. Pure Node.
+// <Comp /> in screenshot order (before the first later section already on the
+// page, else before </PageContainer>). Idempotent. Pure Node.
 //
 //   npm run new-section -- home landing-hero
 //   npm run new-section -- home hero          (loose: matches landing-hero)
@@ -41,6 +42,10 @@ if (found.section) {
 	fail(`${found.error}.\n  Sections on ${slug}: ${found.candidates.join(', ')}`);
 }
 if (RESERVED_SECTIONS.has(section)) fail(`section "${section}" is reserved (title/seo).`);
+const pagesDoc = pages.find((p) => p.slug === slug);
+if (!found.section) {
+	warn(`no screenshot in docs/ for ${slug} / ${section} (NN-${slug}-page-${section}.png): npm run report won't see this section, and it goes at the end of the page.`);
+}
 
 const group = sectionGroup(section);
 const Comp = sectionComponent(section);
@@ -73,10 +78,19 @@ if (!next.includes(importLine)) {
 }
 // Plain element (no spread yet) so the page builds before the group exists in
 // scope; /section swaps in <Comp {...group} /> when it wires the real data.
-const element = `\t\t\t<${Comp} />`;
+// Screenshot order: go before the first section already on the page whose
+// screenshot number is higher, so building out of order still gives the right
+// page order. Otherwise before </PageContainer>.
 if (!new RegExp(`<${Comp}\\b`).test(next)) {
-	if (next.includes('</PageContainer>')) {
-		next = insertBeforeFirst(next, '</PageContainer>', element);
+	const lines = next.split('\n');
+	const later = found.section ? (pagesDoc?.sections || []).filter((s) => s.num > found.section.num) : [];
+	const at = lines.findIndex((l) => later.some((s) => new RegExp(`^\\s*<${s.component}\\b`).test(l)));
+	if (at !== -1) {
+		const indent = lines[at].match(/^\s*/)[0];
+		lines.splice(at, 0, `${indent}<${Comp} />`);
+		next = lines.join('\n');
+	} else if (next.includes('</PageContainer>')) {
+		next = insertBeforeFirst(next, '</PageContainer>', `\t\t\t<${Comp} />`);
 	} else {
 		warn(`couldn't find </PageContainer> in ${pageFile}; add <${Comp} {...${group}} /> by hand.`);
 	}

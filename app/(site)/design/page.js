@@ -8,9 +8,6 @@ const DesignAndDevelopment = () => {
 			<DesignSystemHero />
 			<DesignSystemPreview />
 			<div className='section-x-padding py-2 flex flex-wrap gap-1.5 text-button'>
-				<Link href='/design/buttons' className='underline hover:text-primary'>
-					Button kits →
-				</Link>
 				<Link href='/design/checklist' className='underline hover:text-primary'>
 					Project setup checklist →
 				</Link>

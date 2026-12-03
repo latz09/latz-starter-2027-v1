@@ -40,7 +40,8 @@ if (env === null) {
 // ── Placeholders left in code ───────────────────────────────────────────────
 const branding = read('sanity/branding.js') || '';
 const contact = read('data/config/contact.js') || '';
-blocker(!/CLIENT_NAME/.test(branding + contact), 'CLIENT_NAME replaced in branding.js and contact.js');
+// Only the quoted placeholder value counts, so a comment mentioning it doesn't block.
+blocker(!/'CLIENT_NAME'/.test(branding + contact), 'CLIENT_NAME replaced in branding.js and contact.js');
 
 const cmsGuide = read('public/cms-guide.html') || '';
 blocker(!/PLACEHOLDER/.test(cmsGuide), 'public/cms-guide.html replaced (placeholder gone)');
@@ -51,9 +52,9 @@ warn(!(/\/cms\/client-logo\.svg/.test(branding) && />LW</.test(logo)), 'Studio l
 const contactPhone = contact.match(/phone:\s*'([^']*)'/);
 warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone filled in (or intentionally blank)");
 
-// ── Button kit ──────────────────────────────────────────────────────────────
+// ── Buttons ─────────────────────────────────────────────────────────────────
 const buttonLink = read('components/ui/ButtonLink.js') || '';
-blocker(!/STARTER TEMPLATE BUTTON/.test(buttonLink), 'A button kit was chosen (ButtonLink.js is not the starter stub)');
+blocker(!/STARTER TEMPLATE BUTTON/.test(buttonLink), 'ButtonLink styled for this client (run /theme)');
 
 // ── Theme ───────────────────────────────────────────────────────────────────
 const tw = read('tailwind.config.js') || '';

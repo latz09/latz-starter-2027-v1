@@ -82,6 +82,6 @@ export const contactConfig = {
 		autoResponseUrgentNote:
 			'If you have any urgent questions, feel free to call us directly.',
 		signoffLabel: 'Best regards,',
-		autoResponseClosing: 'CLIENT_NAME', // Replace with client name, e.g. 'Jeff<br/>CLIENT_NAME'
+		autoResponseClosing: 'CLIENT_NAME', // The client's name, or a person and the name, e.g. 'Jeff<br/>Acme Cleaning Co'
 	},
 };

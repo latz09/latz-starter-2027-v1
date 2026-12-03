@@ -19,11 +19,13 @@ it when Claude is doing the work:
 
 1. **`npm run new-client -- --name "..." --domain ...`** — make the project (own
    repo, own Sanity org/project). Run once, from your local starter clone.
-2. **`/theme`** — turn the style guide into the design system. Drop the style
-   guide screenshots in `docs/style-guide/`, and it writes
-   `docs/style-guide/tokens.json` then runs `npm run theme`.
-3. **Check `localhost:3000/design`** — confirm the colors and type look right
-   before building anything.
+2. **`/theme`** — turn the style guide into the design system: colors, type and
+   buttons. Drop the style guide screenshots in `docs/style-guide/`; it writes
+   `docs/style-guide/tokens.json`, runs `npm run theme`, then styles
+   `ButtonLink`'s variants from the guide's buttons (pausing for review after
+   the tokens and after the buttons).
+3. **Check `localhost:3000/design`** — confirm the buttons, colors and type look
+   right before building anything.
 4. **`/schema`** — from the Figma design in `docs/` (screenshots; overview,
    wireframe, content draft and brief are optional background), build the Sanity
    schemas, queries and page files.
@@ -139,6 +141,8 @@ utils/cms/                fetchContent (fc), sanityConnection, getSanityImageUrl
 utils/seo/                buildPageMetadata (BPM).
 components/layout/Section.js, components/ui/{ButtonLink,SanityImage}.js, components/forms/
 components/sections/<Page>/   section components (new-section scaffolds them).
+components/ui/            also this client's shared components (cards, section headings...): the
+                          list approved in /schema is under "Client project" below; /section builds each once.
 scripts/                  the build scripts above. scripts/lib/ = shared helpers.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
 ```
@@ -199,8 +203,9 @@ docs/decisions/           why things are the way they are (0001+ starter, 0100+ 
   go through `/promote`.
 - **`<ButtonLink>`**: props `href`, `variant`, `external`, `className`, `event`,
   `children`. If the top of `components/ui/ButtonLink.js` still says
-  `STARTER TEMPLATE BUTTON`, no button kit has been chosen: flag it to Jordan, do
-  not design around it silently. Always pass `variant` explicitly from the keys in
+  `STARTER TEMPLATE BUTTON`, the buttons haven't been styled for this client yet
+  (`/theme`'s button step, decision 0016): flag it to Jordan, do not design
+  around it silently. Always pass `variant` explicitly from the keys in
   `VARIANTS`, choosing the one that contrasts with the section background.
 - **`<SanityImage>`** + `IMAGE_PRESETS` (`utils/cms/getSanityImageUrl.js`):
   `IMAGE_PRESETS` starts as `{}`. Read the client's current file, never assume a
@@ -268,8 +273,8 @@ docs/decisions/           why things are the way they are (0001+ starter, 0100+ 
 ## Pre-launch
 
 `npm run check` flags what's easy to forget: unset env vars (by name, never
-value), `CLIENT_NAME` left in the code, placeholder CMS guide / Studio logo, no
-button kit, theme not run, the `/design/checklist` page still present, pages
+value), `CLIENT_NAME` left in the code, placeholder CMS guide / Studio logo,
+ButtonLink not styled for this client, theme not run, the `/design/checklist` page still present, pages
 still on the title placeholder, page registration out of sync, pages with no
 `docs/seed/<slug>.json`, and open `_todo` notes in the seed files (whether Sanity
 actually has the copy: `npm run seed -- --dry-run` says "nothing to do" once it does). It can't see

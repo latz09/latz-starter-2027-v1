@@ -1,6 +1,6 @@
 ---
 name: theme
-description: Client projects only. Read the style guide screenshots in docs/style-guide/ into tokens.json, pause for review, then run the theme script to generate the design system.
+description: Client projects only. Read the style guide screenshots in docs/style-guide/ into tokens.json, pause for review, run the theme script, then style ButtonLink's variants from the guide's buttons and pause again.
 disable-model-invocation: true
 argument-hint: "(no arguments)"
 ---
@@ -9,15 +9,17 @@ argument-hint: "(no arguments)"
 
 Turns the client's brand style guide into the project's themed foundation: the
 colors, type scale and radius in `tailwind.config.js`, `app/globals.css` and
-`app/layout.js`, plus the `/design` preview. This is **step one** for every
-client, before `/schema` and `/section`. Follow `CLAUDE.md` for conventions and
-`reference/style-guide-config-generator.md` for the mapping rules.
+`app/layout.js`, the `/design` preview, and the button styles in
+`components/ui/ButtonLink.js`. This is **step one** for every client, before
+`/schema` and `/section`. Follow `CLAUDE.md` for conventions.
 
 The split: **you** (judgment) read the screenshots and decide the slot mapping,
 the class-to-style mapping, aliases and single-vs-split font, writing them into
 `docs/style-guide/tokens.json`. The **script** (`npm run theme`) does the
 mechanical regeneration of the four files from that JSON. Without Claude, Jordan
 runs `npm run theme -- --init`, fills the JSON by hand, and runs `npm run theme`.
+The buttons are judgment only (no script): you restyle ButtonLink's variants to
+match the guide (decision 0016).
 
 ## Guard
 
@@ -29,9 +31,6 @@ client projects. This is the starter, and only /promote edits it." Do nothing el
 - The style guide screenshots in `docs/style-guide/`. View every image. If the
   folder is empty or missing, stop and ask Jordan to add the style guide there.
 - The current `docs/style-guide/tokens.json` if it already exists (a re-theme).
-- `reference/style-guide-config-generator.md` for the mapping rules (single vs
-  split font, clamp behavior, `--heading-color`/`--accent-color`, one class per
-  guide style, starter aliases kept, buttons out of scope).
 
 ## Step 2: Write tokens.json. Then STOP.
 
@@ -70,9 +69,9 @@ Shape, every field required unless noted:
   The starter ships `hero-title, text-overline, text-subheading, text-paragraph,
   text-caption, text-button`; any of these not in `styles` must be in `aliases`.
 
-Buttons are out of scope (built by hand). Then present a short summary: the slot
-mapping, single vs split font, which styles map to which classes, and any
-aliases. **Stop and wait** for Jordan to check the hexes and values.
+Then present a short summary: the slot mapping, single vs split font, which
+styles map to which classes, and any aliases. **Stop and wait** for Jordan to
+check the hexes and values.
 
 ## Step 3: Run the script
 
@@ -87,9 +86,37 @@ Then run `npm run build` and `npm run lint`. Fix what breaks. For a self-hosted
 (`local`) font, remind Jordan to drop the `.woff2` files in `app/fonts/` (the
 build fails until they exist) and to check the license for client use.
 
-## Step 4: Hand off
+## Step 4: Style the buttons. Then STOP.
+
+Look at the buttons in the style guide screenshots (shape, fill or outline,
+border, padding, type style, icon or arrow, hover state if shown, on light and on
+dark). Then edit `components/ui/ButtonLink.js` to match:
+
+- **Keep the six variant keys exactly** (`primary-on-light`, `primary-on-dark`,
+  `secondary-on-light`, `secondary-on-dark`, `tertiary-on-light`,
+  `tertiary-on-dark`): `/section` and the reviewer pick variants by these names.
+  Keep the props, the analytics tracking and the external-link markup.
+- Restyle `VARIANTS` and `baseStyles`. Only the six color slots, the radius keys
+  left after Step 3, literal-rem spacing and `.text-*` classes that exist in
+  `app/globals.css` (grep first; `text-button` is the usual one). Class names
+  written out literally. Hover and focus states included.
+- An arrow or icon the guide shows goes into the component markup, the same for
+  every variant unless the guide says otherwise.
+- If the guide shows fewer than three button styles, map the missing variants to
+  the nearest style that still contrasts on its background, and say which. If it
+  shows no buttons at all, leave the file and the marker alone and ask Jordan.
+- **Delete the `// STARTER TEMPLATE BUTTON` first line.** `npm run check` and
+  `/section` read it to tell whether the buttons are styled.
+
+Run `npm run build` and `npm run lint`. Fix what breaks. Then summarize how each
+variant maps to the guide, and anything you inferred. **Stop and wait** for
+Jordan to check the Buttons tab at `localhost:3000/design`. Apply any
+corrections before moving on.
+
+## Step 5: Hand off
 
 Finish with: the slot mapping and font decision in one or two lines, anything
-flagged (inferred radius, mirrored hero, a starter class aliased), and:
-**"Check localhost:3000/design"** — the Colors and Typography tabs now show this
-client's real system. Suggest `/schema` as the next step.
+flagged (inferred radius, mirrored hero, a starter class aliased, an inferred
+button variant), and: **"Check localhost:3000/design"**: the Buttons, Colors
+and Typography tabs now show this client's real system. Suggest `/schema` as the
+next step.

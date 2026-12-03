@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import ButtonPreviews from './ButtonPreviews';
 import ColorPalette from './ColorPalette';
 import { Typography } from './Typography';
@@ -36,10 +35,9 @@ const DesignSystemPreview = () => {
 
 			{activeTab === 'buttons' && (
 				<p className='text-center pb-2'>
-					Choose button type at{' '}
-					<Link href='/design/buttons'>
-						<code className='text-primary font-black underline'>/design/buttons</code>
-					</Link>
+					The variants of{' '}
+					<code className='text-primary font-black'>components/ui/ButtonLink.js</code>
+					, styled from the style guide by <code className='font-black'>/theme</code>
 				</p>
 			)}
 

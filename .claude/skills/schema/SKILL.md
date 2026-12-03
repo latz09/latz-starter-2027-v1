@@ -54,12 +54,19 @@ Present, concisely:
 5. **Copy state, per page:** for each page, which text comes from Figma, which falls back to the content draft (placeholder text in Figma), and which is **missing** (left empty). This is what goes into `docs/seed/`.
 6. **Contact fit:** compare the design's form fields against `contactConfig.formFields` and `sanity/schemaTypes/contactForm.js`. Flag mismatches.
 7. **Behavior questions, asked against the final design.** Each one names what you see in Figma and offers a default, with the optional doc's suggestion where there is one ("wireframe says CMS; Figma shows a filterable grid"). Jordan answers; the doc never decides. Ask only what changes the output: CMS or hardcoded; single or multiple images; separate collection or inline array; shared singleton or per-page group; min/max limits; each CTA fixed or flexible; fixed or variable counts (default to an array); a preview of content owned by a page not being built yet (default: shared collection); more than one button treatment in nav or footer; testimonial shape; footer fields `seoSettings` lacks (`siteSettings`); who edits what.
+8. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
 
 Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop. Wait for Jordan's answers.**
 
 ## Phase 1: Schemas
 
 Write or update, then stop for approval:
+
+- **Shared components list:** write the approved list from analysis item 8 into
+  the "Client project" section of `CLAUDE.md`, under a `### Shared components`
+  heading: one line each, `` `components/ui/<Name>.js`: what it is; used by
+  <page>/<section>, ...; props ``. Write the list only; `/section` builds each
+  component the first time a section needs it.
 
 - **Scaffold each page with the script.** For every page in the inventory run
   `npm run new-page -- <slug> [--title "..."] [--icon <IconName>]`. It creates
