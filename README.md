@@ -100,7 +100,7 @@ When the project is handed over, transfer billing/ownership of the client's Sani
 
 ### 7. Per-client setup
 
-The setup checklist lives at `/design/checklist` (remove it at launch). The short version:
+The full checklist is `START-HERE.html`, served in dev at `localhost:3000/start-here`. `/design/checklist` lists only the few items it doesn't cover (remove that page at launch; `/design` stays, noindexed). The short version:
 
 - `/theme`: the style guide → colors, type and buttons (`tailwind.config.js`, `globals.css`, fonts in `app/layout.js` through `npm run theme`, then ButtonLink's variants styled from the guide's buttons). Check `/design`.
 - `/schema`, then `npm run seed -- --dry-run` and `npm run seed`: schemas, queries and page files from the Figma design, then the copy into Sanity as published content.
@@ -136,7 +136,7 @@ sanity.config.js             Studio config (basePath /latz-studio)
 sanity.cli.js                lets `npx sanity ...` find the project
 components/  data/  utils/  lib/  emails/
 proxy.js                     noindex headers (Next 16's name for middleware.js)
-scripts/new-client.mjs       removed from client copies
+scripts/new-client.mjs, scripts/bump-version.mjs   removed from client copies
 ```
 
 ### Runs without Sanity

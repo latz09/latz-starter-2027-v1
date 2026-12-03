@@ -70,7 +70,19 @@ export function findTraps(pageText, compound, queryText) {
 		ok.add('page');
 		const direct = [...new Set([...pageText.matchAll(/data\?\.([A-Za-z_]\w*)/g)].map((m) => m[1]).filter((k) => !ok.has(k)))].map((k) => `data?.${k}`);
 		if (direct.length) traps.push(`compound query, but the page reads ${direct.join(', ')} (should be data?.page?.…): it silently falls back to the placeholder`);
-		if (/=\s*data\s*(\|\||\?\?)/.test(pageText)) traps.push('compound query, but the page destructures groups from data itself (should be data?.page || {})');
+		// `const { page, serviceOfferings } = data || {}` is correct: those are the
+		// query's own top-level keys. Flag only names that aren't (groups like hero).
+		const wrong = new Set();
+		let bare = false;
+		for (const m of pageText.matchAll(/(\{[^{}]*\}|\w+)\s*=\s*data\s*(?:\|\||\?\?)/g)) {
+			if (!m[1].startsWith('{')) { bare = true; continue; }
+			for (const part of m[1].slice(1, -1).split(',')) {
+				const name = part.trim().replace(/^\.\.\./, '').split(/[\s:=]/)[0];
+				if (name && !part.trim().startsWith('...') && !ok.has(name)) wrong.add(name);
+			}
+		}
+		if (wrong.size) traps.push(`compound query, but the page destructures ${[...wrong].join(', ')} from data itself (groups come from data?.page || {})`);
+		else if (bare) traps.push('compound query, but the page assigns data itself to a variable (groups come from data?.page || {})');
 	} else if (/data\?\.page\?\./.test(pageText)) {
 		traps.push('standalone query, but the page reads data?.page?.… (the query has no "page" key): it always falls back');
 	}

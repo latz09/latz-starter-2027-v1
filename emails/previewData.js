@@ -2,7 +2,7 @@
 export const previewBranding = {
 	name: 'CLIENT_NAME',
 	logoUrl:
-		'https://cdn.sanity.io/images/9yfxmlzk/production/replace-with-real-logo.png',
+		'https://cdn.sanity.io/images/YOUR_PROJECT_ID/production/replace-with-real-logo.png',
 	colors: {
 		background: '#FFFDF9',
 		surface: '#F5F0E6',

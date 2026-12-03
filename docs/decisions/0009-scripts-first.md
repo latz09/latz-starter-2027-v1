@@ -12,5 +12,7 @@ handbook, so the whole build can be done without Claude.
 misread. Jordan can always work by hand.
 
 **Consequences:** When a skill repeats a mechanical step, move it into a script.
-Scripts use Node APIs only (`node:fs`, `node:path`), no shell tools, no new
-dependencies, and must run on Windows + Git Bash.
+Scripts use Node APIs (`node:fs`, `node:path`) for file work, no Unix-only tools
+(no `tar`, `sed`, `cp -r`), no new dependencies, and must run on Windows + Git
+Bash. Calling `git`, `npm` or `npx` is fine (through a shell on Windows, as
+`new-client` and `bump` do).

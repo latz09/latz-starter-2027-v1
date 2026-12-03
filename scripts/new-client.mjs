@@ -337,16 +337,23 @@ ok('Committed on main (not pushed)');
 // ── done ───────────────────────────────────────────────────────────────────
 
 const rel = path.relative(process.cwd(), targetDir) || '.';
+const nextSteps = [
+	'Add RESEND_API_KEY and CLIENT_EMAIL to .env.local',
+	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
+	"Import it in Vercel and copy every .env.local value into Vercel's env vars",
+];
+if (skipSanity) {
+	// No project yet, so CORS and inviting the client don't apply.
+	nextSteps.push('Sanity was skipped: the site runs on placeholder content. To connect it, create a project\n     (sanity.io/manage), put its ID in .env.local, then add CORS origins and invite the client (README)');
+} else {
+	if (!domain) nextSteps.push('Once the live domain is known:      npx sanity cors add https://<domain> --credentials');
+	nextSteps.push(`Invite the client: sanity.io/manage → ${clientName} → Members${projectId ? `\n     https://www.sanity.io/manage/project/${projectId}/members` : ''}`);
+}
 console.log(`
 ${c.green(c.bold('Done.'))} Next steps:
 
   cd ${rel}
   npm run dev                      → http://localhost:3000
-                                   → http://localhost:3000/latz-studio
-
-  1. Add RESEND_API_KEY and CLIENT_EMAIL to .env.local
-  2. Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main
-  3. Import it in Vercel and copy every .env.local value into Vercel's env vars
-${domain ? '' : '  4. Once the live domain is known:      npx sanity cors add https://<domain> --credentials\n'}  ${domain ? '4' : '5'}. Invite the client: sanity.io/manage → ${clientName} → Members${projectId ? `
-     https://www.sanity.io/manage/project/${projectId}/members` : ''}
+${skipSanity ? '' : '                                   → http://localhost:3000/latz-studio\n'}
+${nextSteps.map((s, i) => `  ${i + 1}. ${s}`).join('\n')}
 `);

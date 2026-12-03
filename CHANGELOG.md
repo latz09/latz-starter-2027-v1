@@ -6,11 +6,49 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
-## 1.4.0 (2026-12-02)
+## 1.4.1 (2026-12-03)
 
-The rules and the checks live in the repo now: why things are the way they are (decision records), what actually got built (a report read from the files), lint errors caught right after each edit, a separate read-only reviewer, and an end-of-session retro that turns corrections into rules. No change to the site, Studio or dependencies.
+Fixes from the 1.4.0 audit. Buttons now come from each client's design instead of a menu of kits, and the flow prompts less. No dependency changes.
 
 ### Added
+- Decision record `0016`: button styling comes from the client's design; kits removed and why.
+- `/theme` step 4: reads the buttons in the style guide, restyles `ButtonLink`'s `VARIANTS` and base classes to match (same six variant names), deletes the `STARTER TEMPLATE BUTTON` marker, and pauses for review at `/design`.
+- Shared components: `/schema`'s analysis proposes one shared component per pattern that repeats in 2+ sections; the approved list goes in the client `CLAUDE.md` "Client project" section; `/section` builds each in `components/ui/` the first time it's needed and reuses it after.
+- `new-section` warns when the section has no screenshot (`report` won't see it).
+- `new-client` prints the branch it copies and warns when it isn't `main`.
+
+### Removed
+- The four button kits (`components/design/button-kits/`) and the `/design/buttons` page, with every link and doc reference to them.
+
+### Changed
+- Per-client flow (`CLAUDE.md`, README, START-HERE): `/theme` covers colors, type and buttons. `npm run check`'s button blocker reads "ButtonLink styled for this client (run /theme)". `/design` still previews the variants.
+- Permissions: `CLAUDE.md` working rules say to run commands with the Bash tool, exactly as written (nothing appended or chained), and `/review` says the same. `settings.json` adds PowerShell copies of the allow and ask rules, `npm run seed -- --init *` (local file only, noted in 0014) and `git show *`.
+- `.npmrc`: `engine-strict=true`, so `npm ci` refuses an old Node.
+- `/design/checklist` is cut down to what START-HERE doesn't cover and links to `/start-here`; README points at START-HERE.
+- `/promote` lists how to port each `/retro` house-rule form (lint rule, script check, reviewer item, `CLAUDE.md` line, decision record renumbered to `00xx`, permission rule), and notes the lint hook doesn't run on starter files.
+- `/section`: both destructuring forms spelled out (standalone `data || {}`, compound `data?.page || {}`), Home's page path, and removing Home's whole placeholder `<Section as='header'>`.
+- Decision records: 0005 (draft-mode route uses the viewer token), 0008 (`/retro`), 0009 ("no Unix-only tools"), 0010 (`/retro`, `seed`, `theme` guards), 0011 (ButtonLink styled in `/theme`).
+- `CLAUDE.md` says the claude.ai `reference/` and `claude/` docs are outside the repo. `docs/README.md` "Who reads what" lists `report`, `/review`, `/retro`. README says `bump-version.mjs` is removed from clients too.
+- 1.4.0 CHANGELOG entry now lists START-HERE, `/start-here` and the dev-only Home link.
+
+### Fixed
+- `/theme` and `scripts/theme.mjs` no longer point at `reference/style-guide-config-generator.md`, which isn't in the repo.
+- `new-section` places a section in screenshot order (before the first later section already on the page), not always at the end.
+- `npm run check` matches only the quoted `'CLIENT_NAME'` value, not comments; the `contact.js` comment no longer contains it.
+- `npm run theme` refuses to run in the starter, like the other file-writing scripts.
+- `/schema` no longer tells Claude to "fix" the starter-owned `buildPageMetadata.js`.
+- `report` no longer flags `const { page, <collection> } = data || {}` on a compound query; it flags only destructured names that aren't the query's top-level keys.
+- START-HERE says to remove only `/design/checklist` at launch (`/design` stays).
+- `new-client --skip-sanity` no longer lists the Sanity CORS and invite steps.
+- `emails/previewData.js` uses a `YOUR_PROJECT_ID` placeholder instead of a real-looking Sanity project ID.
+- `/design/checklist` had the wrong logo path.
+
+## 1.4.0 (2026-12-02)
+
+The rules and the checks live in the repo now: why things are the way they are (decision records), what actually got built (a report read from the files), lint errors caught right after each edit, a separate read-only reviewer, and an end-of-session retro that turns corrections into rules. No change to the production site, Studio or dependencies (the new `/start-here` route and Home link are dev-only).
+
+### Added
+- `START-HERE.html`: the per-client checklist, served in dev at `localhost:3000/start-here` by `app/start-here/route.js` (404 in production), with a dev-only "Start here" link on the Home placeholder (`app/(site)/page.js`).
 - `docs/decisions/`: decision records `0001`–`0015` (stack and pins, one repo per client, tokens, CORS, push/deploy, skills, scripts-first, `/promote`, starter-owned components, Figma as source of truth, screenshot naming, fill-empty seeding, contact API) and a README with the format, the supersede rule and the index. Client records start at `0100`. Ships with every client.
 - `npm run report` (`scripts/report.mjs`, `scripts/lib/report.mjs`): what is actually built, from the real files. Per page and section: schema group, query projection, component (stub or real), rendered in the page, props spread; status done / stubbed / needs wiring / missing; copy state (seed file, open `_todo` notes); traps (a compound query read as `data?.title`, or `data?.page` on a standalone query). `-- <slug>`, `-- --json`. Read-only, always exits 0.
 - `new-section` stubs start with a `// @stub new-section` marker line, which `report` reads. Older stubs are still recognized by their TODO text.

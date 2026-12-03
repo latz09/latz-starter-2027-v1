@@ -4,7 +4,7 @@
 
 **Decision:** Claude Code workflows are skills in `.claude/skills/<name>/SKILL.md`
 (not `.claude/commands/`), each with `disable-model-invocation: true`, so they run
-only when Jordan types `/theme`, `/schema`, `/section`, `/promote`, `/review`.
+only when Jordan types `/theme`, `/schema`, `/section`, `/promote`, `/review`, `/retro`.
 
 **Why:** Skills can carry supporting files (`patterns.md`, `seed.md`). Manual
 invocation keeps big, multi-step workflows from starting because Claude guessed

@@ -26,7 +26,7 @@ Do all of this first, silently:
   stop and ask Jordan to add one. Ignore Figma comment pins. Read the design brief
   (matched by `npm run docs`) for design intent if it exists; it is background,
   Figma wins.
-- **Data contract:** the page file `app/(site)/<slug>/page.js` and its query in `data/queries/`. The query is the source of truth for field names. Read the section's schema group in `sanity/schemaTypes/`. If a component stub already exists, read it and cross-check its props against the query: stubs drift.
+- **Data contract:** the page file `app/(site)/<slug>/page.js` (Home's is `app/(site)/page.js`) and its query in `data/queries/`. The query is the source of truth for field names. Read the section's schema group in `sanity/schemaTypes/`. If a component stub already exists, read it and cross-check its props against the query: stubs drift.
 - **This client's real design system, never the starter's or another client's:**
   - `tailwind.config.js`: the actual color slot hexes, `maxWidth`, spacing keys, radius keys.
   - `app/globals.css`: grep every `.text-*` / `.hero-title` class you plan to use. Use only what is defined.
@@ -50,10 +50,14 @@ Do all of this first, silently:
   to tell a stub from a built section.
 - **Spread props:** the page spreads the schema group (`<Hero {...hero} />`) and
   the component destructures named props. `new-section` places a bare `<Comp />`;
-  you add the spread and destructure the group from the query data (`const { hero }
-  = data?.page || data || {}` — `data?.page` for a compound query). For a compound
-  query, pass the collection as its own prop next to the spread. Remove the page's
-  placeholder `<h1>` once the hero section is built.
+  you add the spread and destructure the group from the query data. Check the
+  query's shape and use one form, never both: standalone query
+  `const { hero } = data || {}`; compound query (`{ page, <collection> }`)
+  `const { hero } = data?.page || {}`, with the collection passed as its own
+  prop next to the spread. Once the hero section is built, remove the page's
+  whole placeholder: on Home that is the `<Section as='header'>` with the `<h1>`
+  and the dev-only "Start here" link (leaving it gives two `<header>`s); on other
+  pages, the placeholder `<h1>` and its wrapper.
 - Wrap in `<Section>`: `as='header'` for the page hero, `bg` for full-bleed color, `py` only to override the default, `className` for layout. Do not edit `Section.js`.
 - `<ButtonLink>` for every CTA, with an explicit `variant`. Read `VARIANTS` and pick one that contrasts with the section background: on a `bg-primary` band, `primary-on-dark` is primary on primary and disappears. `<SanityImage>` for every CMS image: fixed-frame slot gets a named `IMAGE_PRESETS` entry (one per component), variable-aspect slot gets `customSize` from source metadata. `fill` only inside a `relative` box with a height. Real `alt` text.
 - One `h1` per page. The hero uses `h1`, every other section starts at `h2`.

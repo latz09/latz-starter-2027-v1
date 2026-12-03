@@ -51,6 +51,8 @@ const FALLBACK_STACK = {
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
 
+guardStarter();
+
 if (args.includes('--init')) {
 	initTokens();
 	process.exit(0);
@@ -437,6 +439,15 @@ function apply() {
 		`\n${c.dim('Colors were read off a screenshot: confirm the six hexes.')}\n` +
 			`${c.dim('Then rebuild and open')} http://localhost:3000/design`,
 	);
+}
+
+function guardStarter() {
+	try {
+		const pkg = JSON.parse(readFileSync(p('package.json'), 'utf8'));
+		if (pkg.name === 'latz-starter') fail('theme is for client projects. This is the starter.');
+	} catch (e) {
+		if (/starter/.test(e.message)) throw e;
+	}
 }
 
 apply();

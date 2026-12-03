@@ -40,7 +40,6 @@ draft or brief is fine: say which you found and carry on.
   content draft, design brief. Read them as background and as the fallback copy
   source. Note every place one disagrees with the Figma design.
 - Real files: `CLAUDE.md`, `sanity/schemaTypes/` (all, `index.js` first), `sanity/structure.js`, `sanity.config.js` imports, `sanity/presentation.js`, `data/queries/**`, `data/config/navigation.js`, `data/config/contact.js`, `utils/seo/buildPageMetadata.js`, `app/(site)/**/page.js`.
-- Check `buildPageMetadata.js` takes `params` and falls back to `pageData?.page?.seo`. If not, fix it and tell Jordan it should go through `/promote`.
 - Which schema files that `structure.js` names actually exist? Trust the folder, not the sidebar.
 
 ## Step 2: Analysis. Write no files. Then wait.

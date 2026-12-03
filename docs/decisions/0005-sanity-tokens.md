@@ -4,7 +4,8 @@
 
 **Decision:**
 - Published reads (every normal page): no token, public dataset (`sanityClient`).
-- Draft mode / Presentation tool: `SANITY_VIEWER_TOKEN` (viewer), added in `fetchContent.js`.
+- Draft mode / Presentation tool: `SANITY_VIEWER_TOKEN` (viewer), added in `fetchContent.js` and used by
+  `app/api/draft-mode/enable/route.js` to validate the preview request.
 - Writes: `SANITY_API_TOKEN` (editor), used only by `pages/api/submitContactForm.js`
   and `scripts/seed.mjs`.
 

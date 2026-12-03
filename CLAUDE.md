@@ -320,8 +320,9 @@ contact-form send) and lists those for you to do by hand. Remove
   goes in `docs/style-guide/` for `/theme`.
 - The older generator docs (Schema & Query, Build Companion, Style Guide, Contact
   Form System, Privacy & Accessibility) live in the Claude Code project in
-  claude.ai under `reference/`. This file and the skills replace the first four
-  for code work; `/theme` replaces the Style Guide generator. Starter history:
-  `claude/` docs in the same project, and `CHANGELOG.md` here.
+  claude.ai under `reference/`, with the starter history under `claude/`. **They
+  are outside this repo, so Claude Code can't read them:** don't look for them.
+  This file and the skills replace the first four for code work; `/theme`
+  replaces the Style Guide generator. In the repo, history is `CHANGELOG.md`.
 
 ## Client project

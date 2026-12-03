@@ -146,10 +146,13 @@ to check whether the copy is in Sanity.
 
 | Command | Reads |
 |---|---|
-| `/theme` | `docs/style-guide/` screenshots → `docs/style-guide/tokens.json` |
+| `/theme` | `docs/style-guide/` screenshots → `docs/style-guide/tokens.json`, and the guide's buttons → `components/ui/ButtonLink.js` |
 | `/schema` | **the Figma design** (every page screenshot, one schema group per screenshot, in order); optional: overview, wireframe, content drafts, design brief. Writes `docs/seed/`. |
 | `npm run seed` | `docs/seed/*.json` (and `.env.local`) |
 | `/section` | the one screenshot for the section; optional: the design brief |
+| `npm run report` | the screenshot names (which pages and sections to expect) and `docs/seed/*.json` (copy state, open `_todo` notes) |
+| `/review` | nothing here directly; it runs `npm run report`, which does |
+| `/retro` | `docs/decisions/` (to number a client record `0100+`) |
 | `/promote` | nothing here |
 
 ## Rules

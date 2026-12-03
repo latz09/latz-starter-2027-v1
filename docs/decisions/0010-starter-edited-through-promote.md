@@ -13,5 +13,6 @@ while running `/promote`, and remove it afterwards.
 to every future client.
 
 **Consequences:** In a normal session, never edit or commit in the starter, even
-for an obvious bug: note it and promote it. `/theme`, `/schema`, `/section` and
-the scaffold scripts refuse to run in the starter.
+for an obvious bug: note it and promote it. `/theme`, `/schema`, `/section`, `/retro`
+and the file-writing scripts (`theme`, `new-page`, `new-section`, `remove-page`,
+`seed`) refuse to run in the starter.
