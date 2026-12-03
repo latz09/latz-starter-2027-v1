@@ -11,16 +11,16 @@ Moves a fix from this client repo into the starter so the next client does not r
 
 `.claude/settings.local.json`
 ```json
-{ "permissions": { "additionalDirectories": ["../latz-starter-2027-v1"] } }
+{ "permissions": { "additionalDirectories": ["C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter"] } }
 ```
-then Reload Window and reopen the panel. (Don't put this in the shared `settings.json`; don't commit `settings.local.json`.) Remove it again after promoting, so ordinary client sessions can't edit the starter.
+then Reload Window and reopen the panel. Use the starter's full path: clients don't sit next to the starter (they live in `<LATZ_CLIENTS_DIR>/<year>/<client-slug>`), so a relative path won't find it. (Don't put this in the shared `settings.json`; don't commit `settings.local.json`.) Remove it again after promoting, so ordinary client sessions can't edit the starter.
 
 You are the only thing allowed to edit the starter. You never commit or push in either repo. You never touch any other client project.
 
 ## 1. Find both repos
 
 - The **client** is the current working directory. Its `package.json` has `latzStarter: { version, commit }`: the starter version it began from.
-- The **starter** is the additional working directory whose `package.json` `name` is `latz-starter`. If none is added, stop and say: "Add the starter with `.claude/settings.local.json` → `permissions.additionalDirectories: ['../latz-starter-2027-v1']`, then Reload Window." If the current directory is itself the starter, stop: promote runs from a client.
+- The **starter** is the additional working directory whose `package.json` `name` is `latz-starter`. If none is added, stop and say: "Add the starter with `.claude/settings.local.json` → `permissions.additionalDirectories: ['C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter']`, then Reload Window." If the current directory is itself the starter, stop: promote runs from a client.
 - Read `CHANGELOG.md` and `package.json` in the starter, and check whether the starter's tree has uncommitted work (`git status --short` in the starter). If it does, tell Jordan which files, and keep your changes separate from his.
 
 ## 2. Identify the fix

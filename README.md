@@ -34,7 +34,12 @@ This README is the reference; [`START-HERE.html`](START-HERE.html) (`/start-here
 - **git**
 - **Windows:** works from Git Bash or PowerShell. If `npm ci` / `npm install` prints lots of "tarball data ... seems to be corrupted" or `TAR_ENTRY_ERROR` warnings, your npm cache is corrupted, not the project: run `npm cache clean --force`, delete `node_modules`, and run `npm ci` again.
 - **A Sanity account** (the new-client script logs you in if needed)
-- A local clone of this repo, kept up to date (`git pull`). The new-client script copies from it.
+- A local clone of this repo, kept up to date (`git pull`). The new-client script copies from it. Here it is at `C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter`.
+- **`LATZ_CLIENTS_DIR`** (a Windows environment variable, set once): the folder new clients go under, as `<LATZ_CLIENTS_DIR>/<year>/<client-slug>`. Set it in PowerShell, then restart VS Code and any open terminals so they see it:
+  ```powershell
+  [Environment]::SetEnvironmentVariable('LATZ_CLIENTS_DIR', 'C:/LatzWebDesign/CODE/Client-Code/latz-v2', 'User')
+  ```
+  Without it, a new client lands next to the starter.
 
 ---
 
@@ -48,7 +53,7 @@ From your local clone of the starter:
 npm run new-client -- --name "Acme Cleaning Co" --domain acmecleaning.com
 ```
 
-It creates `../acme-cleaning-co/` next to the starter and:
+It prints the target folder, creates it (with `LATZ_CLIENTS_DIR` set: `<LATZ_CLIENTS_DIR>/<current year>/acme-cleaning-co/`, creating the year folder if needed; without it: `../acme-cleaning-co/`, next to the starter) and:
 
 1. Copies the starter's **committed** files (uncommitted changes are not copied, it warns you)
 2. Sets the client name in `package.json`, `sanity/branding.js` and `data/config/contact.js`, and records the starter version in `package.json` under `latzStarter`
@@ -61,7 +66,7 @@ It creates `../acme-cleaning-co/` next to the starter and:
 |---|---|
 | `--name "Client Name"` | Required |
 | `--domain example.com` | Live domain. Adds it to CORS and sets `NEXT_PUBLIC_SITE_URL` |
-| `--dir path` | Target folder. Default `../<client-slug>` |
+| `--dir path` | Target folder; always wins. Default `<LATZ_CLIENTS_DIR>/<year>/<client-slug>`, or `../<client-slug>` if the variable isn't set |
 | `--org <orgId>` | Use an existing Sanity organization instead of creating one |
 | `--skip-sanity` | Copy, install and commit only. The site runs on placeholder content |
 | `--skip-install` | Skip `npm ci` (also skips Sanity, which needs it) |
@@ -204,7 +209,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | `/review` | After `/schema` or `/section` (or any change, or `/review main..HEAD`): runs build, lint, `npm run report` and `git diff`, quotes your request, and hands it all to the read-only `reviewer` subagent (`.claude/agents/reviewer.md`), which checks the change against what you asked, `CLAUDE.md` and `docs/decisions/`. Shows the findings and a merge-danger line; fixes nothing until you say which. |
 | `/retro` | At the end of a session: collects your corrections (quoted), classifies each as design taste (this client only, never the starter), client decision (a `docs/decisions/0100+` record), house rule (said twice or "always": a lint rule, script check, reviewer item, `CLAUDE.md` line or decision record, in that order of preference) or one-off. Proposes a table and writes only what you approve, only in the client. House rules are listed for `/promote`. Asks when it can't tell taste from a house rule. |
 | Lint hook | After Claude edits a `.js`/`.mjs`/`.jsx` file, `scripts/hooks/lint-edited.mjs` runs `eslint --fix` on that file and hands any remaining errors back to Claude to fix. Warnings are ignored; it never blocks. Set in `.claude/settings.json`, visible under Customize > Hooks. |
-| `/promote` | Takes a fix from this client and applies a generic version to the starter. Add the starter as a second folder with a personal `.claude/settings.local.json` (`permissions.additionalDirectories: ["../latz-starter-2027-v1"]`), Reload Window, then run it. It never commits or pushes: review the starter's `git diff`, then commit and push yourself. Remove the settings file afterwards. |
+| `/promote` | Takes a fix from this client and applies a generic version to the starter. Add the starter as a second folder with a personal `.claude/settings.local.json` (`permissions.additionalDirectories: ["C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter"]`; the full path, because clients no longer sit next to the starter), Reload Window, then run it. It never commits or pushes: review the starter's `git diff`, then commit and push yourself. Remove the settings file afterwards. |
 
 Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy. Per section: `/section` → localhost → `/review` → fix → and `/retro` at the end of the session. Working habits (plan mode, one session per task, rewind, effort) are in `CLAUDE.md`.
 

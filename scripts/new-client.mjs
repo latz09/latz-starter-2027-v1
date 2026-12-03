@@ -17,7 +17,10 @@
 //
 // Options:
 //   --name "Client Name"   required
-//   --dir <path>           target folder (default: ../<client-slug>, next to the starter)
+//   --dir <path>           target folder (always wins). Without it:
+//                          <LATZ_CLIENTS_DIR>/<current year>/<client-slug> if that
+//                          environment variable is set (the year folder is created
+//                          if needed), else ../<client-slug>, next to the starter
 //   --domain <domain>      live domain, added to Sanity CORS (https://domain + https://www.domain)
 //   --org <orgId>          use an existing Sanity organization instead of creating one
 //   --skip-sanity          copy + install + commit only, no Sanity provisioning
@@ -132,9 +135,20 @@ const clientName = typeof args.name === 'string' ? args.name.trim() : '';
 if (!clientName) fail('Missing --name. Example: npm run new-client -- --name "Acme Cleaning Co"');
 
 const slug = slugify(clientName);
-const targetDir = path.resolve(
-	typeof args.dir === 'string' ? args.dir : path.join(STARTER_DIR, '..', slug),
-);
+// Where the client goes: --dir, else LATZ_CLIENTS_DIR/<year>/<slug>, else next to the starter.
+const clientsDir = (process.env.LATZ_CLIENTS_DIR || '').trim();
+let targetDir;
+let targetSource;
+if (typeof args.dir === 'string') {
+	targetDir = path.resolve(args.dir);
+	targetSource = '--dir';
+} else if (clientsDir) {
+	targetDir = path.resolve(clientsDir, String(new Date().getFullYear()), slug);
+	targetSource = 'LATZ_CLIENTS_DIR';
+} else {
+	targetDir = path.resolve(STARTER_DIR, '..', slug);
+	targetSource = 'next to the starter; LATZ_CLIENTS_DIR is not set';
+}
 const domain =
 	typeof args.domain === 'string'
 		? args.domain.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')
@@ -149,7 +163,7 @@ if (major < 22 || (major === 22 && minor < 12)) {
 }
 
 console.log(c.bold(`\nNew Latz client: ${clientName}`));
-console.log(c.dim(`  folder: ${targetDir}`));
+console.log(c.dim(`  folder: ${targetDir} (${targetSource})`));
 if (domain) console.log(c.dim(`  domain: ${domain}`));
 if (skipSanity) console.log(c.dim('  Sanity: skipped'));
 

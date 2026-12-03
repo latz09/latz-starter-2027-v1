@@ -6,6 +6,15 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.4.3 (2026-12-03)
+
+### Changed
+- `new-client` without `--dir` creates the client at `<LATZ_CLIENTS_DIR>/<current year>/<client-slug>` when that environment variable is set (creating the year folder if needed). Not set: next to the starter, as before. `--dir` always wins. It prints the folder, and why it chose it, before copying.
+- `/promote` setup uses the starter's full path in `permissions.additionalDirectories` (`C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter`): clients no longer sit next to the starter (promote skill, README, HANDBOOK, START-HERE).
+- `LATZ_CLIENTS_DIR` documented in README (requirements and new client), START-HERE (step 1), HANDBOOK (new-client card, scripts table, glossary) and the `new-client` header. HANDBOOK names the starter folder `latz-starter`.
+
+No dependency changes. Existing clients: to run `/promote`, put the full path in `.claude/settings.local.json`.
+
 ## 1.4.2 (2026-12-03)
 
 Handbook: one plain-language explanation of how the whole system works and why. No change to the production site, Studio or dependencies (the new `/handbook` route and Home link are dev-only).

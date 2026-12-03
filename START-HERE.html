@@ -149,7 +149,8 @@
 		<h3>1. Create the client project <span class="tag you">You</span></h3>
 		<p>Run this from the <strong>starter</strong> folder (not a client folder). It copies the starter, installs, creates the Sanity org and project, writes <code>.env.local</code>, and makes the first commit. It never pushes.</p>
 		<div class="cmd"><span>npm run new-client -- --name "Client Name" --domain clientdomain.com</span><button type="button">Copy</button></div>
-		<p>Then open the new folder (it lands next to the starter) in VS Code with Claude Code. Add the starter folder only when you need <code>/promote</code>.</p>
+		<p>The script prints the folder it will use. With the <code>LATZ_CLIENTS_DIR</code> environment variable set, that is <code>&lt;LATZ_CLIENTS_DIR&gt;/&lt;year&gt;/&lt;client-slug&gt;</code> (for example <code>C:/LatzWebDesign/CODE/Client-Code/latz-v2/2026/client-name</code>); without it, next to the starter. <code>--dir</code> overrides both.</p>
+		<p>Open that folder in VS Code with Claude Code. Add the starter folder only when you need <code>/promote</code>, by its full path (<code>C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter</code>): clients no longer sit next to it.</p>
 	</div>
 </div>
 
