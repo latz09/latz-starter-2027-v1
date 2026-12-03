@@ -6,6 +6,14 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.6.0 (2026-12-03)
+
+### Added
+- Client Insights Phase 1 (decision 0018, spec docs/specs/07): first-party, cookieless tracking. components/analytics/InsightsCapture.js (in SiteShell) records first touch (localStorage, 90 days), last touch and the session path (sessionStorage) from UTMs, gclid/fbclid and the external referrer; the contact form sends them and pages/api/submitContactForm.js cleans them (utils/insights/cleanAttribution.js) and saves firstTouch, lastTouch, journey, submittedFrom, sessionId and status on the lead. contactForm schema: Lead / Status (status New/Contacted/Won/Lost, value, notes) / Source (read-only, JourneyLine input) groups. Vercel custom events within the Pro 2-property limit: cta_click, phone_click, email_click (one delegated listener), form_start, not_found, server-side lead_submitted {source, campaign}. Journey collector pages/api/insights/collect.js batches (sendBeacon) every visit into the client's own Neon Postgres (DATABASE_URL; per-event UUID dedupe, converted upsert, bot and burst filter, no IP/UA stored, DNT/GPC honored, fails silently). npm run insights-db creates the tables (--dry-run prints the SQL). vercel.json runs pages/api/insights/cleanup.js monthly (CRON_SECRET) to delete journeys older than 13 months. New dependency: @neondatabase/serverless 1.2.2.
+
+### Changed
+- ButtonLink and the navbars send one cta_click {label, location} instead of 'CTA Click - …' events (3 properties, over the Pro limit). ButtonLink's event prop is now the click location (optional; else data-track-location, the nearest Section id, or header/footer). Privacy policy: sections 1, 4 and 6 describe the cookieless analytics, attribution on inquiries, in-visit journeys, DNT/GPC and 13-month retention. npm run check: InsightsCapture in SiteShell (blocker); attribution saved, no old CTA events, cleanup cron, DATABASE_URL and CRON_SECRET (warnings); two new off-machine items. new-client generates CRON_SECRET. Docs: CLAUDE.md (Client Insights section, insights-db rule), HANDBOOK.html (glossary, scripts, checks, launch), README, START-HERE, .env.example, cms-guide placeholder note (teach lead Status). Existing clients don't get this automatically: it is for new clients (spec scope).
+
 ## 1.5.0 (2026-12-03)
 
 ### Added

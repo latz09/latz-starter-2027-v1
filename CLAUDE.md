@@ -55,6 +55,8 @@ judgment (reading designs, choosing fields, building sections).
 | `npm run seed` | Writes `docs/seed/*.json` into Sanity as **published** documents. Fill-empty only: never overwrites a Studio edit. `-- <slug>` seeds one file, `-- --force` overwrites (Jordan's call), `-- --init <slug>` writes a skeleton. Reads `.env.local` itself. | by hand (Jordan) |
 | `npm run report` | What is actually built, from the real files: per page, each section's schema group, query projection, component (stub or real), page wiring, copy state, and traps (a compound query read as `data?.title`). `-- <slug>` for one page, `-- --json`. Read-only. | `/section`, `/review` |
 | `npm run check` | Pre-launch check (see below). | by hand |
+| `npm run insights-db -- --dry-run` | Prints the SQL for the Client Insights journey tables. Connects to nothing. | by hand |
+| `npm run insights-db` | Creates the journey tables in the client's Neon Postgres (`CREATE ... IF NOT EXISTS`, safe to rerun). Reads `DATABASE_URL` from `.env.local` itself. | by hand (Jordan) |
 | `node scripts/check-icon.mjs <names>` | Confirms `@sanity/icons` names exist before you import them. | `/schema` |
 | `npm run bump -- <patch\|minor\|major> "<line>"` | **Starter only.** Version bump + CHANGELOG entry. | `/promote` |
 | `npm run new-client -- --name "..."` | **Starter only.** Create a client project. | by hand |
@@ -88,6 +90,10 @@ the page, the section name becomes the schema group (`landingHero`) and componen
   `npm run seed` reads `SANITY_API_TOKEN` from `.env.local` itself; Claude still
   never reads it. `npm run seed -- --init <slug>` is also allowed: it only writes
   a local skeleton in `docs/seed/` and never touches Sanity.
+- **The journey store is Jordan's too.** Claude may run
+  `npm run insights-db -- --dry-run` but never the real `npm run insights-db`
+  (it writes to the client's database and prompts). Claude never reads
+  `DATABASE_URL` or `CRON_SECRET`.
 - **Run commands with the Bash tool (Git Bash)**, not PowerShell: the allow and
   ask rules are written for Bash (PowerShell copies exist only as a fallback).
 - **Run every command exactly as a skill or this file writes it**, with nothing
@@ -286,6 +292,38 @@ docs/decisions/           why things are the way they are (0001+ starter, 0100+ 
   is renamed, update `contactConfig.spam` to match. Blocks log one
   `[form-guard]` line (Vercel logs). No Turnstile, reCAPTCHA or other outside
   service unless Jordan asks.
+- **Leads carry their source** (decision 0018): the form sends `attribution`,
+  the route cleans it with `cleanAttribution` and saves `firstTouch`,
+  `lastTouch`, `journey`, `submittedFrom`, `sessionId` and `status: 'new'`. Keep
+  both through every restyle. `status`/`value`/`notes` are the client's to edit.
+
+## Client Insights tracking (Phase 1)
+
+Decision 0018, spec `docs/specs/07-client-insights-spec.md`. First-party, no
+cookies, nothing third-party. Everything fails silently: a broken piece never
+breaks a page or the form.
+
+- **Capture:** `components/analytics/InsightsCapture.js`, mounted in
+  `SiteShell` (so the 404 is covered: `app/not-found.js` passes `notFound`).
+  All browser storage goes through `utils/insights/browserStore.js`.
+- **Events** (`utils/insights/track.js`, Vercel + journey). **Vercel Pro allows
+  2 properties per event**: never add a third without checking the plan.
+  `cta_click {label, location}` (every `ButtonLink` and navbar link),
+  `phone_click`/`email_click {location}` (any `tel:`/`mailto:`, one delegated
+  listener: no per-link code), `form_start {form, page}`, `not_found {path,
+  from}`, `lead_submitted {source, campaign}` (server, contact route).
+- **Location** of a click: `data-track-location="..."` on any wrapper wins,
+  else the nearest `<Section id>`, else header/footer. `ButtonLink`'s `event`
+  prop overrides it. Don't bring back the old `CTA Click - ...` events.
+- **Journeys:** batched to `pages/api/insights/collect.js` and into the
+  client's Neon Postgres (`DATABASE_URL`, tables from `npm run insights-db`).
+  Never into Sanity (document cap). Under DNT/GPC no journey is sent.
+- **Retention:** `vercel.json` runs `/api/insights/cleanup` monthly
+  (`CRON_SECRET`, Bearer header), deleting journeys older than 13 months. The
+  privacy policy promises this: keep the cron and the policy wording in step.
+- A booking embed counts as a conversion with
+  `trackInsight('booking', { location }, { type: 'lead', label: 'booking' })`
+  from its "booked" callback.
 
 ## Pre-launch
 
@@ -295,9 +333,12 @@ ButtonLink not styled for this client, theme not run, the form's spam honeypot
 missing or clashing with a real field, the `/design/checklist` page still present, pages
 still on the title placeholder, page registration out of sync, pages with no
 `docs/seed/<slug>.json`, and open `_todo` notes in the seed files (whether Sanity
-actually has the copy: `npm run seed -- --dry-run` says "nothing to do" once it does). It can't see
+actually has the copy: `npm run seed -- --dry-run` says "nothing to do" once it does),
+and Client Insights: `InsightsCapture` missing from `SiteShell` (blocks), the
+contact route not saving attribution, the old `CTA Click -` events back, the
+cleanup cron missing from `vercel.json`, `DATABASE_URL`/`CRON_SECRET` unset. It can't see
 off-machine things (Sanity CORS, Vercel env vars, inviting the client, a real
-contact-form send) and lists those for you to do by hand. Remove
+contact-form send, adding Neon, the Phase 1 data check) and lists those for you to do by hand. Remove
 `app/(site)/design/checklist` at launch.
 
 ## Known gotchas

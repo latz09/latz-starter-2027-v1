@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ContactForm from './ContactForm';
 import { contactConfig } from '@/data/config/contact';
+import { flushJourney, getAttributionPayload, pushJourneyEvent } from '@/utils/insights/browserStore';
 
 const { honeypotField } = contactConfig.spam;
 
@@ -105,17 +106,23 @@ const SubmitContactForm = () => {
 		}
 
 		try {
+			// Where the lead came from and the pages they saw (decision 0018).
+			// Empty when storage is blocked; the submission never depends on it.
+			const attribution = getAttributionPayload();
+
 			const response = await fetch('/api/submitContactForm', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 				},
-				body: JSON.stringify({ ...formData, formToken: tokenRef.current.token }),
+				body: JSON.stringify({ ...formData, formToken: tokenRef.current.token, attribution }),
 			});
 
 			const result = await response.json();
 
 			if (result.success) {
+				pushJourneyEvent('lead', { label: 'contact' });
+				flushJourney();
 				setFormData(buildInitialFormData());
 				setSuccess('Message sent successfully!');
 			} else {

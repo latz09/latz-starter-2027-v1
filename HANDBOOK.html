@@ -458,6 +458,9 @@
 	<dt id="g-client-project">Client project</dt>
 	<dd>One client's copy of the starter, made by <code>npm run new-client</code>. Its own folder, git repo, Sanity project and Vercel project. Its <code>package.json</code> name is the client's slug, not <code>latz-starter</code>.</dd>
 
+	<dt id="g-insights">Client Insights (tracking)</dt>
+	<dd>What every site records from launch day so a dashboard can later show where leads come from and how visitors move (decision 0018, spec <code>docs/specs/07</code>, Phase 1). All first-party and cookieless. <code>InsightsCapture</code> (in <code>SiteShell</code>) remembers how a visitor found the site (UTM campaign links, Google/Facebook ad click IDs, the referring site) and the pages they view; the contact form saves that on the lead (Studio → submission → <strong>Source</strong> tab), and the client tracks each lead's <strong>Status</strong> (New, Contacted, Won, Lost) and job value. Clicks on buttons, phone and email links, form starts and 404s go to Vercel Analytics as custom events (Vercel Pro allows 2 properties per event, so each has 2 at most) and, with every page view, into the <a href="#g-journey-store">journey store</a>. Visitors with Do Not Track or Global Privacy Control on aren't recorded. Nothing here can break a page or the form.</dd>
+
 	<dt id="g-collection">Collection</dt>
 	<dd>A Sanity document type with many entries (testimonials, services, case studies), as opposed to a <a href="#g-singleton">singleton</a>.</dd>
 
@@ -520,6 +523,9 @@
 
 	<dt id="g-initialvalue">initialValue</dt>
 	<dd>The text a Sanity field starts with when someone creates a new document in Studio. Useful, but it doesn't publish anything; that's why the copy also goes in through the <a href="#g-seed">seed</a>.</dd>
+
+	<dt id="g-journey-store">Journey store (Neon)</dt>
+	<dd>The client's own Postgres database, from Neon, added in the client's Vercel team (Storage → Marketplace → Neon), which sets <code>DATABASE_URL</code>. It holds one row per visit (<code>sessions</code>) and one per page view, click, form start, 404 or lead (<code>events</code>): never in Sanity, whose document cap one-document-per-visit would hit in months. The browser sends a visit's events in one or two batches to keep Neon on its free plan. <code>npm run insights-db</code> creates the tables. A monthly Vercel cron (<code>vercel.json</code> → <code>/api/insights/cleanup</code>, protected by <code>CRON_SECRET</code>) deletes visits older than 13 months, as the privacy policy says. Without <code>DATABASE_URL</code> the site works and simply stores no journeys.</dd>
 
 	<dt id="g-clients-dir">LATZ_CLIENTS_DIR</dt>
 	<dd>A Windows environment variable on your machine naming the folder client projects live under (<code>C:/LatzWebDesign/CODE/Client-Code/latz-v2</code>). <code>new-client</code> creates each client at <code>&lt;LATZ_CLIENTS_DIR&gt;/&lt;year&gt;/&lt;client-slug&gt;</code>, so clients no longer sit next to the <a href="#g-starter">starter</a>. Not set: next to the starter. <code>--dir</code> overrides it. Restart VS Code and terminals after setting it.</dd>
@@ -697,6 +703,8 @@
 		<li>Import it in Vercel; copy every <code>.env.local</code> value into Vercel (Production and Preview), then redeploy. For Node to match your local 22, set <code>"engines": { "node": "22.x" }</code> in that client's <code>package.json</code>.</li>
 		<li>Sanity CORS for the live domain and www, with credentials (already done if you passed <code>--domain</code>).</li>
 		<li>Send a real contact-form message: the email arrives and the submission shows in Studio.</li>
+		<li>Journey store: in the client's Vercel team, Storage → Marketplace → Neon (Free plan, smallest compute, scale to zero), connect it to the project, pull <code>DATABASE_URL</code> into <code>.env.local</code>, run <code>npm run insights-db</code>. <code>CRON_SECRET</code> is in Vercel (the monthly cleanup needs it).</li>
+		<li>Client Insights data check (spec 07, Phase 1 step 8): visit with <code>?utm_source=test&amp;utm_medium=email&amp;utm_campaign=phase1</code>, click around, submit; the lead's Source tab shows it, Status is New, and Vercel → Analytics → Events shows the events.</li>
 		<li>Invite the client in sanity.io/manage as Editor. At handover, transfer the Sanity organization to them.</li>
 	</ul>
 </div>
@@ -818,6 +826,7 @@
 		<tr><td><code>npm run docs</code></td><td>What <code>/schema</code> and <code>/section</code> will read in <code>docs/</code>; flags misnamed screenshots (exits 1 if any)</td><td>docs → nothing</td><td>Either</td><td><code>--json</code></td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run report</code></td><td>What is actually built, per page and section, plus copy state and traps. Always exits 0</td><td>docs, schemas, queries, pages, components, seed → nothing</td><td>Either</td><td><code>&lt;slug&gt;…</code>, <code>--json</code></td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run check</code></td><td>Pre-launch check: blockers (exit 1) and warnings, plus the off-machine list</td><td>project, names in <code>.env.local</code> (never values) → nothing</td><td>You (Claude may)</td><td>–</td><td>Both (meant for clients)</td><td>Safe</td></tr>
+		<tr><td><code>npm run insights-db</code></td><td>Creates the <a href="#g-journey-store">journey store</a> tables (<code>CREATE … IF NOT EXISTS</code>: safe to rerun, never drops anything)</td><td><code>DATABASE_URL</code> from <code>.env.local</code> → the client's Neon database</td><td>You only (Claude: <code>--dry-run</code>)</td><td><code>--dry-run</code> (prints the SQL, connects to nothing)</td><td>Client</td><td>Changes</td></tr>
 		<tr><td class="wrap"><code>node scripts/check-icon.mjs &lt;names&gt;</code></td><td>Confirms <code>@sanity/icons</code> names exist and prints the import line</td><td>node_modules → nothing</td><td>Either</td><td>icon names</td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run theme</code></td><td>tokens.json → the @gen regions</td><td><code>docs/style-guide/tokens.json</code> → <code>tailwind.config.js</code>, <code>globals.css</code>, <code>layout.js</code>, <code>theme.js</code></td><td>Either</td><td><code>--init</code> (blank tokens file), <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
 		<tr><td><code>npm run new-page</code></td><td>Stub schema + query + page file, registered in <code>index.js</code>, <code>structure.js</code>, <code>presentation.js</code>. Skips what exists</td><td>→ those files</td><td>Either</td><td><code>&lt;slug&gt;</code>, <code>--title "…"</code>, <code>--icon Name</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
@@ -847,7 +856,7 @@
 		<tr><td><code>/review</code> + reviewer</td><td>After each <code>/schema</code> or <code>/section</code></td><td>The change matches your words and the house rules, as far as code can show</td><td>Visual match, behavior in the browser</td></tr>
 		<tr><td>Studio</td><td>After schema changes</td><td>No red or yellow warnings on documents</td><td>–</td></tr>
 		<tr><td>Localhost</td><td>After each section</td><td>It looks and behaves like the design</td><td>–</td></tr>
-		<tr><td><code>npm run check</code></td><td>Before launch</td><td>Env names set (<code>FORM_TOKEN_SECRET</code> included), placeholders replaced, form honeypot still rendered and not clashing with a real field, buttons styled, theme run, checklist page gone, pages registered, seed files present</td><td>Anything off the machine (it lists those)</td></tr>
+		<tr><td><code>npm run check</code></td><td>Before launch</td><td>Env names set (<code>FORM_TOKEN_SECRET</code> included; <code>DATABASE_URL</code>, <code>CRON_SECRET</code> warned), placeholders replaced, form honeypot still rendered and not clashing with a real field, buttons styled, theme run, checklist page gone, pages registered, seed files present, Client Insights wired (<code>InsightsCapture</code> in <code>SiteShell</code>, attribution saved, cleanup cron in <code>vercel.json</code>, no old <code>CTA Click -</code> events)</td><td>Anything off the machine (it lists those)</td></tr>
 	</tbody>
 </table></div>
 
@@ -870,7 +879,7 @@
 		<li><code>npm run check</code>: no blockers; warnings reviewed.</li>
 		<li><code>npm run build</code> and <code>npm run lint</code> pass.</li>
 		<li><code>app/(site)/design/checklist</code> deleted.</li>
-		<li>The off-machine list: CORS, Vercel env vars, real contact-form test, client invited.</li>
+		<li>The off-machine list: CORS, Vercel env vars, real contact-form test, client invited, journey store added and the Client Insights data check done.</li>
 	</ol>
 </div>
 
@@ -880,10 +889,10 @@
 <div class="table-wrap"><table>
 	<thead><tr><th>List</th><th>Commands</th><th>Why</th></tr></thead>
 	<tbody>
-		<tr><td><strong>Allowed</strong> (no prompt)</td><td class="wrap"><code>npm run build</code>, <code>lint</code>, <code>theme</code>, <code>docs</code>, <code>new-page</code>, <code>new-section</code>, <code>check</code>, <code>report</code>, <code>bump</code>; <code>npm run seed -- --dry-run …</code> and <code>npm run seed -- --init …</code>; <code>node scripts/check-icon.mjs</code>; <code>git status</code>, <code>git diff</code>, <code>git log</code>, <code>git show</code></td><td>Read-only, or writes local files you review in the diff</td></tr>
+		<tr><td><strong>Allowed</strong> (no prompt)</td><td class="wrap"><code>npm run build</code>, <code>lint</code>, <code>theme</code>, <code>docs</code>, <code>new-page</code>, <code>new-section</code>, <code>check</code>, <code>report</code>, <code>bump</code>; <code>npm run seed -- --dry-run …</code> and <code>npm run seed -- --init …</code>; <code>npm run insights-db -- --dry-run</code>; <code>node scripts/check-icon.mjs</code>; <code>git status</code>, <code>git diff</code>, <code>git log</code>, <code>git show</code></td><td>Read-only, or writes local files you review in the diff</td></tr>
 		<tr><td><strong>Ask</strong> (your OK each time)</td><td class="wrap"><code>npm install</code>, <code>npm ci</code>, <code>npm run remove-page</code>, <code>git commit</code></td><td>Change dependencies, delete files, or record history</td></tr>
 		<tr><td><strong>Denied</strong></td><td class="wrap"><code>git push</code>, <code>vercel</code>, <code>npx vercel</code>; reading <code>.env</code>, <code>.env.local</code>, <code>.env.*.local</code>, <code>.env.production</code>, <code>.env.development</code></td><td>A push is a deploy (0007); secrets stay out of the conversation (0005)</td></tr>
-		<tr><td><strong>Anything else</strong></td><td>A real <code>npm run seed</code>, <code>--force</code>, <code>git add</code>, switching branches…</td><td>Not listed, so Claude asks</td></tr>
+		<tr><td><strong>Anything else</strong></td><td>A real <code>npm run seed</code> or <code>npm run insights-db</code>, <code>--force</code>, <code>git add</code>, switching branches…</td><td>Not listed, so Claude asks</td></tr>
 	</tbody>
 </table></div>
 <p>A rule matches the command exactly as written. <code>npm run build 2>&amp;1</code> or <code>npm run lint &amp;&amp; …</code> no longer matches the allow rule and prompts, which is why Claude is told to run commands plain, and through Git Bash. File edits follow the permission mode you pick in Claude Code.</p>
@@ -994,6 +1003,7 @@
 			<tr><td><code>npm run seed -- --dry-run</code> then <code>npm run seed</code></td><td>Copy into Sanity</td></tr>
 			<tr><td><code>npm run report</code></td><td>What's built</td></tr>
 			<tr><td><code>npm run check</code></td><td>Pre-launch</td></tr>
+			<tr><td><code>npm run insights-db</code></td><td>Journey store tables (you only)</td></tr>
 			<tr><td><code>npm run build</code> · <code>npm run lint</code></td><td>Build, lint</td></tr>
 		</tbody>
 	</table></div>

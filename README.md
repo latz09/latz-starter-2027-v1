@@ -91,6 +91,15 @@ client for the contact form's spam guard (decision 0017). Copy it to Vercel with
 the rest. When you test the form, wait a few seconds after the page loads: a
 submit under 2 seconds counts as a bot.
 
+**Client Insights** (decision 0018): leads carry where they came from and the
+pages the person viewed, and every visit's path goes to the client's own Neon
+Postgres. `CRON_SECRET` is already filled in too (the monthly cleanup that
+deletes journeys after 13 months); copy it to Vercel. For journeys, add Neon in
+the client's Vercel team (Storage → Marketplace → Neon, Free plan), connect it
+to the project, pull `DATABASE_URL` into `.env.local` and run
+`npm run insights-db`. Without `DATABASE_URL` the site works; journeys just
+aren't stored.
+
 ### 4. GitHub + Vercel
 
 1. Create the client's GitHub repo, then `git remote add origin <url> && git push -u origin main`
@@ -171,6 +180,7 @@ With no `NEXT_PUBLIC_SANITY_PROJECT_ID`, the site builds and runs on placeholder
 | Draft mode | `SANITY_VIEWER_TOKEN` (viewer) | Presentation tool previews |
 | Contact form API | `SANITY_API_TOKEN` (editor) | Writing submissions |
 | `npm run seed` | `SANITY_API_TOKEN` (editor), read from `.env.local` by the script | Writing `docs/seed/` copy |
+| Journey collector, `npm run insights-db` | `DATABASE_URL` (Neon, not Sanity) | Storing visit journeys (Client Insights) |
 
 Both tokens are server-only (no `NEXT_PUBLIC_`). Why, and the other standing
 decisions: `docs/decisions/`.
@@ -241,6 +251,7 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 | `npm run seed` | Write `docs/seed/*.json` into Sanity as published content (fill-empty only). `-- --dry-run` previews, `-- --dry-run --offline` checks the files, `-- <slug>` seeds one file, `-- --force` overwrites, `-- --init <slug>` writes a skeleton |
 | `npm run report` | What is actually built, read from the files: per page and section, schema / query / component (stub or real) / page wiring, copy state, traps. `-- home` for one page, `-- --json` |
 | `npm run check` | Pre-launch check |
+| `npm run insights-db` | Create the Client Insights journey tables in the client's Neon database (reads `DATABASE_URL` from `.env.local`; safe to rerun). `-- --dry-run` prints the SQL |
 | `npm run email:dev` | React Email preview on :3001 |
 | `npm run bump -- <type> "<line>"` | Starter only: version bump + CHANGELOG (used by `/promote`; `--section Added`). Warns if `HANDBOOK.html` misses a skill or npm script |
 | `node scripts/check-icon.mjs <names>` | Check `@sanity/icons` names exist before importing them |

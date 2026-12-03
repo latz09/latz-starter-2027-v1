@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { track } from '@vercel/analytics';
+import { trackCtaClick } from '@/utils/insights/track';
 import Logo from '@/components/lib/Logo';
 import { DARK_NAV_ROUTES } from '@/data/config/navigation';
 
@@ -12,7 +12,7 @@ const DesktopNavbar = ({ navLinks, logoUrl }) => {
 	const contactLink = navLinks.find((link) => link.isButton);
 
 	const handleNavClick = (label, url) => {
-		track(`CTA Click - Navbar - ${label}`, { destination: url, buttonText: label });
+		trackCtaClick(label, 'navbar');
 	};
 
 	return (

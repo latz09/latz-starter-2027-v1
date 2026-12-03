@@ -4,8 +4,8 @@
 
 import Link from 'next/link';
 import clsx from 'clsx';
-import { track } from '@vercel/analytics';
-import { useEffect, useRef } from 'react';
+import { locationOf } from '@/utils/insights/browserStore';
+import { labelOf, trackCtaClick } from '@/utils/insights/track';
 
 const VARIANTS = {
 	// PRIMARY
@@ -25,8 +25,11 @@ const VARIANTS = {
  * @param {string} variant - One of: 'primary-on-light', 'primary-on-dark', 'secondary-on-light', 'secondary-on-dark', 'tertiary-on-light', 'tertiary-on-dark'.
  * @param {boolean} external - Whether to use target="_blank".
  * @param {string} className - Additional classes.
- * @param {string} event - Optional event name for Vercel Analytics tracking (automatically prefixed with "CTA Click - ").
+ * @param {string} event - Optional location for the cta_click event (e.g. "hero"). Without it the
+ *   location is found from the page: data-track-location, else the nearest <Section id>, else header/footer.
  * @param {ReactNode} children - The button label.
+ *
+ * Every click sends one `cta_click { label, location }` (Vercel + journey, decision 0018).
  */
 
 export default function ButtonLink({
@@ -34,37 +37,19 @@ export default function ButtonLink({
 	variant = 'primary-on-light',
 	external = false,
 	className = '',
-	event, // Pass short name like "Hero - Free Consultation", component adds "CTA Click - " prefix
+	event,
+	onClick,
 	children,
 	...props
 }) {
-	// Track when component mounts (page load time)
-	const pageLoadTime = useRef(null);
-	useEffect(() => {
-		pageLoadTime.current = Date.now();
-	}, []);
-
 	const baseStyles =
 	'text-button inline-flex items-center justify-center rounded transition-all duration-300 px-1.25 py-0.75';
 
 	const combined = clsx(baseStyles, VARIANTS[variant], className);
 
-	// Track button clicks in Vercel Analytics when event is provided
-	// Automatically prefixes event with "CTA Click - " for consistent naming
-	// Example: event="Hero - Free Consultation" → tracks as "CTA Click - Hero - Free Consultation"
-	const handleClick = () => {
-		if (event) {
-			// Calculate time on page before click (in seconds)
-			const timeOnPage = pageLoadTime.current
-				? Math.round((Date.now() - pageLoadTime.current) / 1000)
-				: 0;
-
-			track(`CTA Click - ${event}`, {
-				destination: href, // Where the button goes
-				buttonText: typeof children === 'string' ? children : 'button', // Button label
-				timeOnPage: `${timeOnPage}s`, // How long before they clicked
-			});
-		}
+	const handleClick = (e) => {
+		trackCtaClick(labelOf(e.currentTarget), event || locationOf(e.currentTarget));
+		onClick?.(e);
 	};
 
 if (external) {

@@ -2,17 +2,22 @@
 // POST target for components/forms/SubmitContactForm.js.
 // Runs the spam guard (decision 0017: honeypot, signed timer token, field
 // cleaning, score), emails the client via Resend, and stores the submission
-// as a `contactForm` document in Sanity.
+// as a `contactForm` document in Sanity, with where the lead came from and
+// the pages they saw (Client Insights, decision 0018).
 //
 // Per-client config lives in data/config/contact.js, not here.
 // Env: RESEND_API_KEY, CLIENT_EMAIL, SANITY_API_TOKEN (editor role),
-// FORM_TOKEN_SECRET (without it the timer check is skipped).
+// FORM_TOKEN_SECRET (without it the timer check is skipped), DATABASE_URL
+// (journey store, optional).
 
 import { Resend } from 'resend';
+import { track } from '@vercel/analytics/server';
 import { sanityClient } from '@/utils/cms/sanityConnection';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
 import { contactConfig } from '@/data/config/contact';
 import { hasTokenSecret, checkToken, cleanSubmission, scoreSubmission } from '@/utils/spam/formGuard';
+import { cleanAttribution } from '@/utils/insights/cleanAttribution';
+import { markConverted } from '@/utils/insights/db';
 import ClientNotificationEmail from '@/emails/ClientNotificationEmail';
 import AutoResponseEmail from '@/emails/AutoResponseEmail';
 
@@ -84,6 +89,9 @@ export default async function handler(req, res) {
 	formFields.forEach((field) => {
 		formData[field.name] = values[field.name] || 'Not provided';
 	});
+
+	// Source and path, cleaned and capped. Missing or bad = {} (never blocks).
+	const attribution = cleanAttribution(body.attribution);
 
 	// Live name/phone/email/logo from seoSettings, so the client edits them in
 	// the Studio. contactConfig.branding is only the fallback.
@@ -158,6 +166,8 @@ export default async function handler(req, res) {
 				.create({
 					_type: 'contactForm',
 					...formData,
+					...attribution,
+					status: 'new', // API creates don't apply the schema's initialValue
 					submittedAt: new Date().toISOString(),
 				});
 		} catch (sanityError) {
@@ -167,7 +177,23 @@ export default async function handler(req, res) {
 		console.warn('Contact form: Sanity or SANITY_API_TOKEN not set, submission not stored.');
 	}
 
-	await emailPromise;
+	// ── Insights (decision 0018) ────────────────────────────────────────────
+	// Only for a saved lead, and neither can fail the request. lead_submitted
+	// sends 2 properties: the Vercel Pro limit.
+	const insightsPromises = [];
+	if (sanityResult) {
+		const touch = attribution.lastTouch || attribution.firstTouch || {};
+		insightsPromises.push(
+			track(
+				'lead_submitted',
+				{ source: touch.source || 'direct', campaign: touch.campaign || null },
+				{ headers: req.headers },
+			).catch(() => {}),
+			markConverted(attribution.sessionId),
+		);
+	}
+
+	await Promise.all([emailPromise, ...insightsPromises]);
 
 	return res.status(200).json({
 		success: true,

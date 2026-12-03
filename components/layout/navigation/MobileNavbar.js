@@ -1,7 +1,7 @@
 // components/modals/MobileNavbar.js
 'use client';
 
-import { track } from '@vercel/analytics';
+import { trackCtaClick } from '@/utils/insights/track';
 import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
@@ -46,7 +46,7 @@ const MobileNavbar = ({ navLinks = [], logoUrl }) => {
 	};
 
 	const handleNavClick = (label, url) => {
-		track(`CTA Click - Mobile Nav - ${label}`, { destination: url, buttonText: label });
+		trackCtaClick(label, 'mobile-nav');
 		isNavigatingAway.current = true;
 		setIsNavOpen(false);
 	};

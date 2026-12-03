@@ -111,7 +111,7 @@ const ContactForm = ({
 	success,
 }) => {
 	return (
-		<form onSubmit={handleSubmit} className='w-full'>
+		<form onSubmit={handleSubmit} className='w-full' data-form='contact'>
 			<div
 				className={`grid lg:grid-cols-2 gap-1.5 mb-2 transition-opacity duration-300 ${
 					success ? 'opacity-75' : ''

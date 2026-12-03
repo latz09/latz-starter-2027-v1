@@ -55,6 +55,9 @@ warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone fille
 // ── Contact form spam guard (decision 0017) ─────────────────────────────────
 checkSpamGuard(contact);
 
+// ── Client Insights (decision 0018) ─────────────────────────────────────────
+checkInsights(env);
+
 // ── Buttons ─────────────────────────────────────────────────────────────────
 const buttonLink = read('components/ui/ButtonLink.js') || '';
 blocker(!/STARTER TEMPLATE BUTTON/.test(buttonLink), 'ButtonLink styled for this client (run /theme)');
@@ -112,6 +115,25 @@ function checkSpamGuard(contact) {
 	const form = (read('components/forms/ContactForm.js') || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	blocker(/name=\{honeypotField\}/.test(form) && /tabIndex=\{-1\}/.test(form),
 		'ContactForm.js still renders the spam honeypot (restyles must keep it)');
+}
+
+// Tracking, attribution and the journey store. Files read as text, like above.
+function checkInsights(env) {
+	const strip = (txt) => (txt || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+	const shell = strip(read('components/layout/SiteShell.js'));
+	blocker(/<InsightsCapture\b/.test(shell), 'InsightsCapture is in SiteShell (lead source, journeys and events are recorded)');
+	const route = strip(read('pages/api/submitContactForm.js'));
+	warn(/cleanAttribution\(/.test(route) && /\.\.\.attribution/.test(route), 'contact route saves attribution on the lead (cleanAttribution)');
+	const oldCta = ['components/ui/ButtonLink.js', 'components/layout/navigation/DesktopNavbar.js', 'components/layout/navigation/MobileNavbar.js']
+		.filter((f) => /CTA Click - /.test(strip(read(f))));
+	warn(oldCta.length === 0, oldCta.length ? `old 'CTA Click - …' tracking is back in ${oldCta.join(', ')} (use trackCtaClick: 2-property limit)` : 'CTA clicks use cta_click');
+	let crons = [];
+	try { crons = JSON.parse(read('vercel.json') || '{}').crons || []; } catch { /* reported below */ }
+	warn(crons.some((cron) => cron.path === '/api/insights/cleanup'), 'vercel.json runs the monthly journey cleanup (/api/insights/cleanup)');
+	if (env) {
+		warn(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : 'DATABASE_URL not set: journeys are not stored (add Neon from the Vercel Marketplace, then npm run insights-db)');
+		warn(!!env.CRON_SECRET, env.CRON_SECRET ? 'CRON_SECRET is set (journey cleanup)' : 'CRON_SECRET not set: the 13-month journey cleanup refuses to run');
+	}
 }
 
 function pageFiles() {
@@ -185,6 +207,8 @@ function print() {
 		'Copy every .env.local value into Vercel (Production + Preview), FORM_TOKEN_SECRET included',
 		'Invite the client in sanity.io/manage → Members',
 		'Send a real contact form submission and confirm the email + Studio submission',
+		'Journey store: add Neon from the Vercel Marketplace (client team), pull DATABASE_URL, run npm run insights-db; CRON_SECRET in Vercel',
+		'Client Insights: run the Phase 1 data check (spec 07 step 8) and confirm the events in Vercel → Analytics → Events',
 	]) console.log(`  ${c.dim('·')} ${m}`);
 
 	console.log('');

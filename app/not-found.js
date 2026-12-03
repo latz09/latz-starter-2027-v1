@@ -10,7 +10,7 @@ import PageContainer from '@/components/animations/PageContainer';
 
 export default function NotFound() {
 	return (
-		<SiteShell>
+		<SiteShell notFound>
 			<PageContainer>
 				<Section className='min-h-[70svh] grid place-items-center text-center'>
 					<div className='space-y-1.5'>

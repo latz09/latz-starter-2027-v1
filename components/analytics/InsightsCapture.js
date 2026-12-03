@@ -1,0 +1,94 @@
+'use client';
+
+// components/analytics/InsightsCapture.js
+// Client Insights capture (decision 0018). Mounted once in SiteShell, renders
+// nothing. On every page (full loads and client-side navigations):
+//   - first/last touch attribution and the session path (for the lead)
+//   - a journey `page` event, or `not_found` on the 404 page
+// Plus one delegated click listener (tel:/mailto:) and one focusin listener
+// (form_start), and it sends the journey batch when the page is hidden.
+// All storage lives in utils/insights/browserStore.js. No cookies.
+
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import {
+	captureTouch,
+	flushJourney,
+	locationOf,
+	markFormStarted,
+	previousPath,
+	pushJourneyEvent,
+	recordSessionPath,
+} from '@/utils/insights/browserStore';
+import { isExcludedPath, normalizePath } from '@/utils/insights/paths';
+import { trackInsight } from '@/utils/insights/track';
+
+// Same 404 twice within a second = React Strict Mode's double effect in dev.
+let lastNotFound = { path: null, at: 0 };
+
+const InsightsCapture = ({ notFound = false }) => {
+	const pathname = usePathname();
+
+	// ── Page view ──
+	useEffect(() => {
+		const path = normalizePath(pathname);
+		if (!path) return;
+
+		if (notFound) {
+			if (lastNotFound.path === path && Date.now() - lastNotFound.at < 1000) return;
+			lastNotFound = { path, at: Date.now() };
+			const from = previousPath();
+			trackInsight('not_found', { path, from }, { type: 'not_found', path, label: from });
+			return;
+		}
+		if (isExcludedPath(path)) return;
+
+		captureTouch(path);
+		if (recordSessionPath(path)) pushJourneyEvent('page', { path });
+	}, [pathname, notFound]);
+
+	// ── Clicks, form starts, sending ──
+	useEffect(() => {
+		const onClick = (event) => {
+			const link = event.target?.closest?.('a[href^="tel:"], a[href^="mailto:"]');
+			if (!link) return;
+			const isPhone = link.getAttribute('href').startsWith('tel:');
+			const location = locationOf(link);
+			trackInsight(
+				isPhone ? 'phone_click' : 'email_click',
+				{ location },
+				{ type: 'click', label: `${isPhone ? 'phone' : 'email'} (${location})` },
+			);
+		};
+
+		const onFocusIn = (event) => {
+			const field = event.target;
+			const form = field?.closest?.('form');
+			// Skip the hidden honeypot: people never focus it.
+			if (!form || field.closest('[aria-hidden="true"]') || field.tabIndex < 0) return;
+			const name = (form.getAttribute('data-form') || form.getAttribute('name') || form.id || 'form').slice(0, 50);
+			if (!markFormStarted(name)) return;
+			const page = normalizePath(window.location.pathname);
+			trackInsight('form_start', { form: name, page }, { type: 'form_start', label: name });
+		};
+
+		const onVisibility = () => {
+			if (document.visibilityState === 'hidden') flushJourney();
+		};
+
+		document.addEventListener('click', onClick, true);
+		document.addEventListener('focusin', onFocusIn);
+		document.addEventListener('visibilitychange', onVisibility);
+		window.addEventListener('pagehide', flushJourney);
+		return () => {
+			document.removeEventListener('click', onClick, true);
+			document.removeEventListener('focusin', onFocusIn);
+			document.removeEventListener('visibilitychange', onVisibility);
+			window.removeEventListener('pagehide', flushJourney);
+		};
+	}, []);
+
+	return null;
+};
+
+export default InsightsCapture;
