@@ -1,6 +1,6 @@
 {
 	"name": "latz-starter",
-	"version": "1.5.0",
+	"version": "1.6.1",
 	"private": true,
 	"engines": {
 		"node": ">=22.12"
@@ -21,10 +21,12 @@
 		"check": "node scripts/check.mjs",
 		"report": "node scripts/report.mjs",
 		"seed": "node scripts/seed.mjs",
+		"insights-db": "node scripts/insights-db.mjs",
 		"bump": "node scripts/bump-version.mjs",
 		"new-client": "node scripts/new-client.mjs"
 	},
 	"dependencies": {
+		"@neondatabase/serverless": "1.2.2",
 		"@react-email/components": "1.0.12",
 		"@react-email/render": "2.3.1",
 		"@sanity/icons": "5.3.0",

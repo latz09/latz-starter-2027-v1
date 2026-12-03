@@ -5,10 +5,12 @@
 // Lives outside app/(site)/, so the site's nav, footer, globals.css and
 // Tailwind preflight never touch the Studio.
 
-import { NextStudio, metadata as studioMetadata, viewport } from 'next-sanity/studio';
-import config from '@/sanity.config';
+import { metadata as studioMetadata, viewport } from 'next-sanity/studio';
 import { isSanityConfigured } from '@/sanity/env';
 import StudioNotConnected from '@/sanity/components/StudioNotConnected';
+// NextStudio behind a check that site storage is allowed (the Studio throws a
+// SecurityError without localStorage).
+import StudioGate from '@/sanity/components/StudioGate';
 
 export const dynamic = 'force-static';
 
@@ -23,5 +25,5 @@ export { viewport };
 
 export default function StudioPage() {
 	if (!isSanityConfigured) return <StudioNotConnected />;
-	return <NextStudio config={config} />;
+	return <StudioGate />;
 }

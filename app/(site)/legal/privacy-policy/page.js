@@ -3,7 +3,7 @@ import Section from '@/components/layout/Section';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
 
 
-const effectiveDate = 'January 1, 2025';
+const effectiveDate = 'December 3, 2026';
 const businessLocation = 'United States'; // e.g., "United States", "Wisconsin", etc.
 
 export default async function PrivacyPolicy() {
@@ -37,10 +37,16 @@ export default async function PrivacyPolicy() {
 							requests, or any other data you voluntarily submit.
 						</li>
 						<li>
-							<strong>Device &amp; usage information.</strong> IP address,
-							browser type, referring URLs, pages viewed, and the date/time of
-							each visit, collected automatically via cookies or similar
-							technologies.
+							<strong>Device &amp; usage information.</strong> Browser and device
+							type, the site or campaign link that brought you here, pages viewed,
+							buttons and links clicked, and the date/time of each visit,
+							collected automatically without cookies (see section&nbsp;4).
+						</li>
+						<li>
+							<strong>Where an inquiry came from.</strong> When you send our
+							contact form, we save with it how you found us (for example a
+							search engine, another website, or an ad or email campaign link)
+							and the pages you viewed during that visit.
 						</li>
 						<li>
 							<strong>Payment information (if applicable).</strong> Processed by
@@ -101,12 +107,42 @@ export default async function PrivacyPolicy() {
 
 				{/* 4. COOKIES & TRACKING */}
 				<section className='mb-sm'>
-					<h6>4&nbsp;&ndash; Cookies &amp; Similar Technologies</h6>
+					<h6>4&nbsp;&ndash; Cookies, Analytics &amp; Browser Storage</h6>
 					<p className='mt-0.75 text-paragraph-sm'>
-						We and our service providers use cookies, pixels, and local storage
-						to recognize your browser, improve site performance, and measure
-						marketing effectiveness. You can disable cookies in your browser,
-						but some features may not function properly.
+						This site does not use advertising pixels or third-party tracking
+						scripts. It uses no cookies for analytics.
+					</p>
+					<ul className='list-disc list-inside space-y-0.5 mt-0.75 text-paragraph-sm'>
+						<li>
+							<strong>Vercel Web Analytics.</strong> Our hosting provider counts
+							visits, pages viewed and actions such as button clicks without
+							cookies and without identifying you.
+						</li>
+						<li>
+							<strong>Campaign and referrer information.</strong> Your browser
+							stores how you first found us (kept in local storage for up to 90
+							days) and how this visit started (kept only until you close the
+							tab). This information leaves your browser only if you send our
+							contact form, where it is saved with your inquiry.
+						</li>
+						<li>
+							<strong>Pages and clicks within a visit.</strong> We record the
+							pages you view and buttons you click during one visit, under a
+							random ID that lasts only until you close the tab. It is not a
+							cookie, is not linked to your other visits, and we do not store
+							your IP address or browser details with it. This data stays with
+							us and our hosting and database providers and is not shared with
+							anyone else.
+						</li>
+						<li>
+							<strong>Do Not Track and Global Privacy Control.</strong> If your
+							browser sends either signal, we do not record pages and clicks
+							within your visit.
+						</li>
+					</ul>
+					<p className='mt-0.75 text-paragraph-sm'>
+						You can clear or block browser storage in your browser settings; the
+						site, including the contact form, keeps working.
 					</p>
 				</section>
 
@@ -139,6 +175,8 @@ export default async function PrivacyPolicy() {
 					<p className='mt-0.75 text-paragraph-sm'>
 						We keep personal data only as long as necessary for the purposes
 						described above, unless a longer period is required by law.
+						Records of pages and clicks within a visit are deleted
+						automatically after 13 months.
 					</p>
 				</section>
 
