@@ -17,8 +17,11 @@ Empty means the uncommitted working tree.
 
 ## 1. Run the commands
 
-Run each one and keep its **raw output** (stdout and stderr, exit code). Run all
-of them even if one fails; a failing build is evidence, not a reason to stop.
+Run each one and keep its **raw output**. Run each command **exactly as written,
+with nothing appended or chained** (no `2>&1`, no `; echo $?`, no `&&`): the
+Bash tool already returns stderr and the exit code, and a decorated command no
+longer matches the allow rules, so it prompts. Run all of them even if one
+fails; a failing build is evidence, not a reason to stop.
 
 1. `npm run build`
 2. `npm run lint`

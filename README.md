@@ -19,7 +19,7 @@ Every dependency is pinned to an exact version (`.npmrc` has `save-exact=true`).
 
 ## Requirements
 
-- **Node.js 22.12 or newer**, locally and on Vercel. Sanity 6 won't install on anything older. `package.json` declares `"engines": { "node": ">=22.12" }`.
+- **Node.js 22.12 or newer**, locally and on Vercel. Sanity 6 won't install on anything older. `package.json` declares `"engines": { "node": ">=22.12" }`, and `.npmrc` has `engine-strict=true`, so `npm ci` refuses to run on an older Node instead of half-installing.
   - Check yours: `node -v`
   - **Install it system-wide, not only through nvm.** Claude Code runs its hooks (the lint hook) with the Node on the Windows PATH, not the one nvm selects in Git Bash. With an old system Node the hook silently does nothing. Check in PowerShell or cmd: `node -v`.
   - **Vercel note:** Vercel reads `engines.node` and, for an open range like `>=22.12`, builds on the **newest** Node it offers (Node 26 as of Nov 2026), not the version you have locally. To make Vercel match a local Node 22 exactly, change it to `"22.x"` in that client's `package.json`.
@@ -198,7 +198,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 
 Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy. Per section: `/section` → localhost → `/review` → fix → and `/retro` at the end of the session. Working habits (plan mode, one session per task, rewind, effort) are in `CLAUDE.md`.
 
-`.claude/settings.json` allows build, lint, read-only git and `npm run seed -- --dry-run` (never a real seed), asks before `npm install` and `git commit`, and denies `git push`, `vercel` and reading `.env.local` and the other real env files. These are guardrails, not a vault. Check them with `/permissions`.
+`.claude/settings.json` allows build, lint, read-only git and `npm run seed -- --dry-run` / `--init` (never a real seed), asks before `npm install` and `git commit`, and denies `git push`, `vercel` and reading `.env.local` and the other real env files. The rules are written for the Bash tool (Claude is told to use it), with PowerShell copies as a fallback. These are guardrails, not a vault. Check them with `/permissions`.
 
 `/theme`, `/schema`, `/section` and `/retro` refuse to run in the starter itself. `/page`, `/site` and `/legal` are not built yet.
 

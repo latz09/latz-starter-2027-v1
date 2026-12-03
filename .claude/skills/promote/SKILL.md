@@ -39,6 +39,9 @@ Check the starter first: is the fix already there (compare the starter file to t
 
 ## 4. Verify in the starter
 
+The lint hook doesn't run on starter files (it only lints files inside the
+client), so `npm run lint` here is the only lint the starter edits get.
+
 Run `npm run build` and `npm run lint` in the starter folder. It must build with no Sanity project ID (that is how the starter runs). If `node_modules` is missing there, tell Jordan to run `npm ci` in the starter and stop. Fix what your change broke.
 
 ## 5. Version and changelog

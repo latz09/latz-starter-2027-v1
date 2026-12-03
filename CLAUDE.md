@@ -86,7 +86,14 @@ the page, the section name becomes the schema group (`landingHero`) and componen
   `--dry-run` first, so the one allow rule covers `--dry-run --offline` too) but
   never a real `npm run seed` or `--force`: those write to Sanity and prompt.
   `npm run seed` reads `SANITY_API_TOKEN` from `.env.local` itself; Claude still
-  never reads it.
+  never reads it. `npm run seed -- --init <slug>` is also allowed: it only writes
+  a local skeleton in `docs/seed/` and never touches Sanity.
+- **Run commands with the Bash tool (Git Bash)**, not PowerShell: the allow and
+  ask rules are written for Bash (PowerShell copies exist only as a fallback).
+- **Run every command exactly as a skill or this file writes it**, with nothing
+  appended or chained (no `2>&1`, no `; echo $?`, no `&&`). The Bash tool already
+  returns stderr and the exit code; a decorated command misses the allow rules
+  and prompts.
 - Windows + Git Bash: no `tar`, no bash-only syntax in commands Jordan will run,
   no spawning `npm`/`npx` from Node without a shell. In scripts use Node APIs
   (`node:fs`, `node:path`), not shell tools.

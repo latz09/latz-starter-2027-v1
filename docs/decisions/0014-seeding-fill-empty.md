@@ -6,7 +6,9 @@
 Sanity as published documents, filling only empty fields and never overwriting a
 Studio edit. Arrays that already have anything in them are left alone, and every
 draft it touches is named in the output. `--force` overwrites and is Jordan's call.
-Claude runs only `npm run seed -- --dry-run ...`; the real seed is Jordan's step.
+Claude runs only `npm run seed -- --dry-run ...` and `npm run seed -- --init
+<slug>` (which only writes a local skeleton file and never touches Sanity); the
+real seed is Jordan's step.
 
 **Why:** The seed must be safe to re-run after the client starts editing, and a
 write to Sanity is a decision a human makes.
