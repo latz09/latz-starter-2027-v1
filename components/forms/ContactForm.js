@@ -101,6 +101,7 @@ const renderField = (field, formData, handleInputChange) => {
 
 const ContactForm = ({
 	fields,
+	honeypotField,
 	formData,
 	handleInputChange,
 	handleSubmit,
@@ -160,6 +161,28 @@ const ContactForm = ({
 					'Send Message'
 				)}
 			</button>
+
+			{/*
+			  Spam honeypot (decision 0017). Hidden from people and screen readers;
+			  bots fill it, and the API then fakes success without sending anything.
+			  It MUST survive every restyle: keep this block as is, with
+			  name={honeypotField}. npm run check blocks launch if it's gone.
+			*/}
+			<div
+				aria-hidden='true'
+				className='absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden'
+			>
+				<label htmlFor={honeypotField}>Company website</label>
+				<input
+					type='text'
+					id={honeypotField}
+					name={honeypotField}
+					value={formData[honeypotField] ?? ''}
+					onChange={handleInputChange}
+					tabIndex={-1}
+					autoComplete='off'
+				/>
+			</div>
 
 			{error && (
 				<p

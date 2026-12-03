@@ -280,12 +280,19 @@ docs/decisions/           why things are the way they are (0001+ starter, 0100+ 
   and `sanity/schemaTypes/contactForm.js` together.
 - Any button that changes behavior after a successful submit must stop being
   `type="submit"` (native required-field validation blocks the click otherwise).
+- **Spam guard** (`utils/spam/formGuard.js`, decision 0017): honeypot, signed
+  timer token (`FORM_TOKEN_SECRET`), field cleaning, score. Keep the honeypot
+  block in `ContactForm.js` through every restyle; if the name or message field
+  is renamed, update `contactConfig.spam` to match. Blocks log one
+  `[form-guard]` line (Vercel logs). No Turnstile, reCAPTCHA or other outside
+  service unless Jordan asks.
 
 ## Pre-launch
 
 `npm run check` flags what's easy to forget: unset env vars (by name, never
 value), `CLIENT_NAME` left in the code, placeholder CMS guide / Studio logo,
-ButtonLink not styled for this client, theme not run, the `/design/checklist` page still present, pages
+ButtonLink not styled for this client, theme not run, the form's spam honeypot
+missing or clashing with a real field, the `/design/checklist` page still present, pages
 still on the title placeholder, page registration out of sync, pages with no
 `docs/seed/<slug>.json`, and open `_todo` notes in the seed files (whether Sanity
 actually has the copy: `npm run seed -- --dry-run` says "nothing to do" once it does). It can't see

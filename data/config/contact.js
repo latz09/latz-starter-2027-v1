@@ -66,6 +66,16 @@ export const contactConfig = {
 		// ] },
 	],
 
+	// Spam guard (utils/spam/formGuard.js, decision 0017). If you rename the
+	// name or message field above, rename it here too. honeypotField must not
+	// match any real field name (npm run check blocks if it does), which is why
+	// it isn't `website`: a client form could have a real Website field.
+	spam: {
+		honeypotField: 'company_website',
+		nameField: 'name',
+		messageField: 'message',
+	},
+
 	messaging: {
 		clientEmailSubject: (name) => `New Website Inquiry from ${name}`,
 		autoResponseSubject: (name) => `${name}, We Received Your Message`,

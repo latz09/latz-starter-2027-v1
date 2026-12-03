@@ -6,6 +6,14 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.5.0 (2026-12-03)
+
+### Added
+- Contact form spam guard (decision 0017): honeypot (contactConfig.spam.honeypotField, fake success), signed timer token from the new pages/api/formToken.js (FORM_TOKEN_SECRET, 2 s to 2 h old, refreshed hourly while the form is open), strict field cleaning and a spam score that blocks with a real 'contact us directly' error, all in utils/spam/formGuard.js. No outside service. Each block logs one [form-guard] line. Body capped at 20kb. new-client generates FORM_TOKEN_SECRET; npm run check blocks on a missing secret, a honeypot name that matches a real field, or a ContactForm.js without the honeypot. Ported from Premier Federal Logistics.
+
+### Changed
+- Docs: CLAUDE.md (Contact form, Pre-launch), HANDBOOK.html (Spam guard glossary entry, step 1, check table), README and START-HERE (secret already filled in, copy it to Vercel; wait a few seconds before a test submit). Existing clients port it by copying utils/spam/formGuard.js, pages/api/formToken.js, the guard block in submitContactForm.js and the SubmitContactForm.js/ContactForm.js changes, adding contactConfig.spam, and putting a fresh FORM_TOKEN_SECRET (any long random string) in .env.local and Vercel.
+
 ## 1.4.3 (2026-12-03)
 
 ### Changed

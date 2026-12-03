@@ -28,7 +28,7 @@ const warn = (ok, msg) => results.push({ level: 'warn', ok, msg });
 function run() {
 // ── Env vars (names + presence only, never values) ──────────────────────────
 const env = parseEnv(read('.env.local'));
-const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'NEXT_PUBLIC_SITE_URL', 'RESEND_API_KEY', 'CLIENT_EMAIL'];
+const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'NEXT_PUBLIC_SITE_URL', 'RESEND_API_KEY', 'CLIENT_EMAIL', 'FORM_TOKEN_SECRET'];
 const RECOMMENDED = ['SANITY_VIEWER_TOKEN', 'SANITY_API_TOKEN', 'NEXT_PUBLIC_SANITY_DATASET'];
 if (env === null) {
 	blocker(false, '.env.local not found (run new-client, or copy .env.example)');
@@ -51,6 +51,9 @@ warn(!(/\/cms\/client-logo\.svg/.test(branding) && />LW</.test(logo)), 'Studio l
 
 const contactPhone = contact.match(/phone:\s*'([^']*)'/);
 warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone filled in (or intentionally blank)");
+
+// ── Contact form spam guard (decision 0017) ─────────────────────────────────
+checkSpamGuard(contact);
 
 // ── Buttons ─────────────────────────────────────────────────────────────────
 const buttonLink = read('components/ui/ButtonLink.js') || '';
@@ -90,6 +93,25 @@ function parseEnv(text) {
 		if (m) out[m[1]] = m[2].replace(/^['"]|['"]$/g, '').trim(); // value length only matters as truthy; never printed
 	}
 	return out;
+}
+
+// contact.js is read as text (like the checks above): importing it from Node
+// would warn about the typeless package.json.
+function checkSpamGuard(contact) {
+	const honeypot = contact.match(/honeypotField:\s*'([^']+)'/)?.[1];
+	if (!honeypot) {
+		blocker(false, 'contactConfig.spam.honeypotField is set in data/config/contact.js');
+	} else {
+		const fieldsBlock = contact.match(/formFields:\s*\[([\s\S]*?)\n\t\],/)?.[1] || '';
+		const names = [...fieldsBlock.replace(/^\s*\/\/.*$/gm, '').matchAll(/\bname:\s*'([^']+)'/g)].map((m) => m[1]);
+		blocker(!names.includes(honeypot), names.includes(honeypot)
+			? `honeypot field '${honeypot}' is also a real form field: rename contactConfig.spam.honeypotField`
+			: `honeypot field '${honeypot}' doesn't collide with a form field`);
+	}
+	// Comments stripped first: the honeypot's own comment names the attribute.
+	const form = (read('components/forms/ContactForm.js') || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+	blocker(/name=\{honeypotField\}/.test(form) && /tabIndex=\{-1\}/.test(form),
+		'ContactForm.js still renders the spam honeypot (restyles must keep it)');
 }
 
 function pageFiles() {
@@ -160,7 +182,7 @@ function print() {
 	console.log(c.bold('\nStill to do off the machine (check by hand):'));
 	for (const m of [
 		'Add the live domain to Sanity CORS (Allow credentials)',
-		'Copy every .env.local value into Vercel (Production + Preview)',
+		'Copy every .env.local value into Vercel (Production + Preview), FORM_TOKEN_SECRET included',
 		'Invite the client in sanity.io/manage → Members',
 		'Send a real contact form submission and confirm the email + Studio submission',
 	]) console.log(`  ${c.dim('·')} ${m}`);

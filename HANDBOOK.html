@@ -575,6 +575,9 @@
 	<dt id="g-skill">Skill</dt>
 	<dd>A written workflow Claude follows, in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, started by typing its name (<code>/theme</code>). These skills run only when you type them, never on Claude's own initiative (decision 0008). See <a href="#skills">section 4</a>.</dd>
 
+	<dt id="g-spam-guard">Spam guard</dt>
+	<dd>What keeps bots out of the contact form, all on the site's own server, with no outside service and nothing for the visitor to click (decision 0017). A hidden <strong>honeypot</strong> field that only bots fill in (they get a fake "sent", nothing is emailed or stored), a signed <strong>timer token</strong> (a submit under 2 seconds after the page loaded counts as a bot; it needs <code>FORM_TOKEN_SECRET</code> in <code>.env.local</code> and Vercel), strict checks on every field, and a small <strong>score</strong> that blocks obvious junk with a "please call or email us" message. Blocks show up in the Vercel logs as <code>[form-guard]</code>. Keep the honeypot when restyling the form: <code>npm run check</code> blocks launch without it.</dd>
+
 	<dt id="g-starter">Starter</dt>
 	<dd>This template repo. Its <code>package.json</code> name is <code>latz-starter</code>, which is how scripts and skills know they are in it (and refuse to do client work there). It changes only through <code>/promote</code> or a release build (decision 0010).</dd>
 
@@ -608,8 +611,8 @@
 	<h3>Step 1. Create the client project <span class="tag you">You</span> <span class="tag script">Script</span></h3>
 	<div class="kv">
 		<div>You do</div><div>From the starter folder (on <code>main</code>, pulled): <code>npm run new-client -- --name "Client Name" --domain clientdomain.com</code>. The script prints the target folder first: <code>&lt;<a href="#g-clients-dir">LATZ_CLIENTS_DIR</a>&gt;/&lt;current year&gt;/&lt;client-slug&gt;</code> (the year folder is created if needed), or next to the starter if the variable isn't set; <code>--dir</code> always wins. Then open the new folder in VS Code and trust it.</div>
-		<div>Behind it</div><div><code>scripts/new-client.mjs</code> copies the starter's committed files of the current branch, sets the client name in <code>package.json</code>, <code>sanity/branding.js</code> and <code>data/config/contact.js</code>, records <code>latzStarter</code>, removes the starter-only scripts (<code>new-client</code>, <code>bump</code>), runs <code>npm ci</code>, then in Sanity creates the organization, project, dataset, CORS origins and both tokens, writes <code>.env.local</code>, and makes the first commit. Nothing is pushed.</div>
-		<div>Check</div><div><code>npm run dev</code>: the site loads with placeholder content, <code>/latz-studio</code> lets you log in. Add <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code> to <code>.env.local</code>.</div>
+		<div>Behind it</div><div><code>scripts/new-client.mjs</code> copies the starter's committed files of the current branch, sets the client name in <code>package.json</code>, <code>sanity/branding.js</code> and <code>data/config/contact.js</code>, records <code>latzStarter</code>, removes the starter-only scripts (<code>new-client</code>, <code>bump</code>), runs <code>npm ci</code>, then in Sanity creates the organization, project, dataset, CORS origins and both tokens, writes <code>.env.local</code> (with a freshly generated <code>FORM_TOKEN_SECRET</code> for the <a href="#g-spam-guard">spam guard</a>), and makes the first commit. Nothing is pushed.</div>
+		<div>Check</div><div><code>npm run dev</code>: the site loads with placeholder content, <code>/latz-studio</code> lets you log in. Add <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code> to <code>.env.local</code>. <code>FORM_TOKEN_SECRET</code> is already filled in: copy it to Vercel with the rest.</div>
 	</div>
 </div>
 
@@ -844,7 +847,7 @@
 		<tr><td><code>/review</code> + reviewer</td><td>After each <code>/schema</code> or <code>/section</code></td><td>The change matches your words and the house rules, as far as code can show</td><td>Visual match, behavior in the browser</td></tr>
 		<tr><td>Studio</td><td>After schema changes</td><td>No red or yellow warnings on documents</td><td>–</td></tr>
 		<tr><td>Localhost</td><td>After each section</td><td>It looks and behaves like the design</td><td>–</td></tr>
-		<tr><td><code>npm run check</code></td><td>Before launch</td><td>Env names set, placeholders replaced, buttons styled, theme run, checklist page gone, pages registered, seed files present</td><td>Anything off the machine (it lists those)</td></tr>
+		<tr><td><code>npm run check</code></td><td>Before launch</td><td>Env names set (<code>FORM_TOKEN_SECRET</code> included), placeholders replaced, form honeypot still rendered and not clashing with a real field, buttons styled, theme run, checklist page gone, pages registered, seed files present</td><td>Anything off the machine (it lists those)</td></tr>
 	</tbody>
 </table></div>
 
