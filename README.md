@@ -17,11 +17,19 @@ Every dependency is pinned to an exact version (`.npmrc` has `save-exact=true`).
 
 ---
 
+## How it works
+
+[`HANDBOOK.html`](HANDBOOK.html) explains the whole system in plain language: the starter vs client projects, who does what (you, Claude, the scripts), every step of the per-client flow, every skill and script, the checks, the safety rails, how the system improves, and troubleshooting. Open the file in a browser, or at `localhost:3000/handbook` while `npm run dev` is running (dev only, never on the live site).
+
+This README is the reference; [`START-HERE.html`](START-HERE.html) (`/start-here`) is the checklist you work down.
+
+---
+
 ## Requirements
 
 - **Node.js 22.12 or newer**, locally and on Vercel. Sanity 6 won't install on anything older. `package.json` declares `"engines": { "node": ">=22.12" }`, and `.npmrc` has `engine-strict=true`, so `npm ci` refuses to run on an older Node instead of half-installing.
   - Check yours: `node -v`
-  - **Install it system-wide, not only through nvm.** Claude Code runs its hooks (the lint hook) with the Node on the Windows PATH, not the one nvm selects in Git Bash. With an old system Node the hook silently does nothing. Check in PowerShell or cmd: `node -v`.
+  - **Install it system-wide, not only through nvm.** Claude Code runs its hooks (the lint hook) with the Node on the Windows PATH, not the one nvm selects in Git Bash. On a system Node below 18.18 the hook only says "lint hook skipped"; with no usable Node on the PATH it can't run at all and you see nothing. Check in PowerShell or cmd: `node -v`.
   - **Vercel note:** Vercel reads `engines.node` and, for an open range like `>=22.12`, builds on the **newest** Node it offers (Node 26 as of Nov 2026), not the version you have locally. To make Vercel match a local Node 22 exactly, change it to `"22.x"` in that client's `package.json`.
 - **git**
 - **Windows:** works from Git Bash or PowerShell. If `npm ci` / `npm install` prints lots of "tarball data ... seems to be corrupted" or `TAR_ENTRY_ERROR` warnings, your npm cache is corrupted, not the project: run `npm cache clean --force`, delete `node_modules`, and run `npm ci` again.
@@ -124,6 +132,7 @@ app/
     page.js  about/  services/  contact/  legal/  design/
   latz-studio/[[...tool]]/   the embedded Studio (no site layout, no Tailwind)
   api/draft-mode/            enable/disable, used by the Presentation tool
+  start-here/, handbook/     dev only: serve START-HERE.html and HANDBOOK.html (404 in production)
 pages/api/submitContactForm.js
 sanity/
   env.js                     project ID, dataset, API version, studio path
@@ -136,6 +145,7 @@ sanity.config.js             Studio config (basePath /latz-studio)
 sanity.cli.js                lets `npx sanity ...` find the project
 components/  data/  utils/  lib/  emails/
 proxy.js                     noindex headers (Next 16's name for middleware.js)
+HANDBOOK.html, START-HERE.html   how the system works; the per-client checklist
 scripts/new-client.mjs, scripts/bump-version.mjs   removed from client copies
 ```
 
@@ -198,9 +208,9 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 
 Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy. Per section: `/section` → localhost → `/review` → fix → and `/retro` at the end of the session. Working habits (plan mode, one session per task, rewind, effort) are in `CLAUDE.md`.
 
-`.claude/settings.json` allows build, lint, read-only git and `npm run seed -- --dry-run` / `--init` (never a real seed), asks before `npm install` and `git commit`, and denies `git push`, `vercel` and reading `.env.local` and the other real env files. The rules are written for the Bash tool (Claude is told to use it), with PowerShell copies as a fallback. These are guardrails, not a vault. Check them with `/permissions`.
+`.claude/settings.json` allows `npm run build`, `lint`, `theme`, `docs`, `new-page`, `new-section`, `check`, `report`, `bump`, `node scripts/check-icon.mjs`, read-only git (`status`, `diff`, `log`, `show`) and `npm run seed -- --dry-run` / `--init` (never a real seed). It asks before `npm install`, `npm ci`, `npm run remove-page` and `git commit`, and denies `git push`, `vercel`, `npx vercel` and reading `.env.local` and the other real env files. Anything not listed asks. The rules are written for the Bash tool (Claude is told to use it), with PowerShell copies as a fallback, and apply only once the folder is trusted. These are guardrails, not a vault. Check them with `/permissions`.
 
-`/theme`, `/schema`, `/section` and `/retro` refuse to run in the starter itself. `/page`, `/site` and `/legal` are not built yet.
+`/theme`, `/schema`, `/section` and `/retro` refuse to run in the starter itself, and so do the file-writing scripts (`theme`, `new-page`, `new-section`, `remove-page`, `seed`). `/page`, `/site` and `/legal` are not built yet.
 
 ---
 
@@ -208,19 +218,22 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 
 | | |
 |---|---|
-| `npm run dev` | Dev server on :3000 (site + Studio) |
-| `npm run build` | Production build, then sitemap/robots generation |
+| `npm run dev` | Dev server on :3000 (site + Studio, plus `/start-here` and `/handbook`) |
+| `npm run build` | Production build, then sitemap/robots generation (`postbuild`) |
+| `npm start` | Serve a finished production build |
 | `npm run lint` | ESLint (`eslint .`, Next 16 dropped `next lint`) |
-| `npm run theme` | Style guide → design system from `docs/style-guide/tokens.json` (`-- --init` writes a blank one) |
-| `npm run docs` | Show what `/schema` and `/section` will read in `docs/` |
-| `npm run new-page -- <slug>` | Scaffold + register a page |
-| `npm run remove-page -- <slug>` | Remove a page (files + registration) |
-| `npm run new-section -- <page> <section>` | Scaffold a section component and wire it in |
+| `npm run sitemap` | Sitemap + robots.txt (runs automatically after `build`) |
+| `npm run theme` | Style guide → design system from `docs/style-guide/tokens.json` (`-- --init` writes a blank one, `-- --dry-run` previews) |
+| `npm run docs` | Show what `/schema` and `/section` will read in `docs/` (`-- --json` for the skills) |
+| `npm run new-page -- <slug>` | Scaffold + register a page (`--title "..."`, `--icon <Name>`, `--dry-run`) |
+| `npm run remove-page -- <slug>` | Remove a page (files, its section components, registration; `--dry-run`) |
+| `npm run new-section -- <page> <section>` | Scaffold a section component and wire it in (`--dry-run`) |
 | `npm run seed` | Write `docs/seed/*.json` into Sanity as published content (fill-empty only). `-- --dry-run` previews, `-- --dry-run --offline` checks the files, `-- <slug>` seeds one file, `-- --force` overwrites, `-- --init <slug>` writes a skeleton |
 | `npm run report` | What is actually built, read from the files: per page and section, schema / query / component (stub or real) / page wiring, copy state, traps. `-- home` for one page, `-- --json` |
 | `npm run check` | Pre-launch check |
 | `npm run email:dev` | React Email preview on :3001 |
-| `npm run bump -- <type> "<line>"` | Starter only: version bump + CHANGELOG (used by `/promote`) |
+| `npm run bump -- <type> "<line>"` | Starter only: version bump + CHANGELOG (used by `/promote`; `--section Added`). Warns if `HANDBOOK.html` misses a skill or npm script |
+| `node scripts/check-icon.mjs <names>` | Check `@sanity/icons` names exist before importing them |
 | `npm run new-client -- --name "..."` | Starter only: create a client project |
 
 Anything mechanical in the build is a script, so the whole per-client flow can be
@@ -231,8 +244,8 @@ run by hand without Claude. The skills just call these and do the judgment.
 ## Changing the starter
 
 1. Make the change on a branch (or run `/promote` from the client that found the fix), run `npm run build` and `npm run lint`
-2. Bump `version` in `package.json` (patch for fixes, minor for new features, major for anything that breaks existing client code)
-3. Add an entry to `CHANGELOG.md`
-4. Merge to `main`
+2. Update `HANDBOOK.html` if a skill, script, hook, permission or flow step changed
+3. `npm run bump -- <patch|minor|major> "<changelog line>" [--section Added]`: bumps `package.json` and the lockfile and adds the `CHANGELOG.md` entry (patch for fixes, minor for new features, major for anything that breaks existing client code). It warns if `HANDBOOK.html` doesn't mention a skill or npm script.
+4. Commit, then merge to `main` (new-client copies the current branch, so clients get the change once it's on `main`)
 
 Client projects record the starter version they began from in `package.json` → `latzStarter`. Fixes don't flow to existing clients automatically.

@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, c, step, ok, info, fail } from './lib/args.mjs';
 import { readText, writeText } from './lib/text.mjs';
+import { handbookGaps } from './lib/handbook.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
@@ -47,9 +48,28 @@ if (!appendMode) {
 }
 
 updateChangelog(appendMode ? current : newVersion, section, line, appendMode);
+warnHandbookGaps();
 console.log('');
 info('Review with git diff, then commit and push the starter yourself.');
 console.log('');
+
+// Warning only: never changes the exit code (CLAUDE.md: update HANDBOOK.html in the same change).
+function warnHandbookGaps() {
+	let gaps;
+	try {
+		gaps = handbookGaps(ROOT);
+	} catch {
+		return;
+	}
+	if (gaps.missing === null) {
+		console.log(`    ${c.yellow('!')} HANDBOOK.html not found: nothing to check.`);
+	} else if (gaps.missing.length) {
+		console.log(`    ${c.yellow('!')} HANDBOOK.html doesn't mention: ${gaps.missing.join(', ')}`);
+		console.log(`      ${c.dim('Update HANDBOOK.html (CLAUDE.md working rules), then commit.')}`);
+	} else {
+		ok('HANDBOOK.html mentions every skill and npm script');
+	}
+}
 
 // ════════════════════════════════════════════════════════════════════════════
 

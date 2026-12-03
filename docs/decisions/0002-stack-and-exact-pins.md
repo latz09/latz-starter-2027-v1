@@ -16,4 +16,5 @@ on its own, not picked up by accident.
 Upgrades are deliberate: bump, test, note it in `CHANGELOG.md`. On every
 next-sanity upgrade re-check `VisualEditingClient.js` and draft mode.
 Node 22.12+ must be installed system-wide: Claude Code runs hooks with the Node
-on the Windows PATH, not nvm's, so nvm alone leaves the lint hook silently dead.
+on the Windows PATH, not nvm's, so with nvm alone the lint hook doesn't lint (it
+says "lint hook skipped" below Node 18.18, and shows nothing with no usable Node).

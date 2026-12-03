@@ -6,6 +6,26 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.4.2 (2026-12-03)
+
+Handbook: one plain-language explanation of how the whole system works and why. No change to the production site, Studio or dependencies (the new `/handbook` route and Home link are dev-only).
+
+### Added
+- `HANDBOOK.html`: the big picture (starter vs client, who does what), glossary, the per-client flow step by step, a card per skill, the reviewer and lint hook, every script, checks and what each proves, safety rails, how the system improves, working habits (including which model for what), troubleshooting, quick reference, the ideas behind it. Self-contained, sidebar contents, works on a phone, prints cleanly. Ships with every client.
+- `app/handbook/route.js`: serves it in dev at `localhost:3000/handbook` (404 in production, noindexed), like `/start-here`. Dev-only "Handbook" link next to "Start here" on the Home placeholder.
+- `npm run bump` warns (never fails) when `HANDBOOK.html` doesn't mention a skill in `.claude/skills/` or an npm script in `package.json` (`scripts/lib/handbook.mjs`).
+
+### Changed
+- `CLAUDE.md` working rule: when a skill, script, hook, permission or flow step changes, update `HANDBOOK.html` in the same change.
+- `README.md`: "How it works" section linking the handbook; commands table lists `npm start`, `npm run sitemap`, `check-icon` and every script's flags; settings summary lists every allow and ask rule; tree shows the dev-only routes and the two HTML guides; "Changing the starter" uses `npm run bump`.
+- `START-HERE.html`: points to the handbook; links work from the dev server and from the file on disk.
+
+### Fixed
+- Docs said an old system Node leaves the lint hook "silently" dead. Below Node 18.18 it says "lint hook skipped"; it is silent only with no usable Node (README, START-HERE, decision 0002).
+- START-HERE said `remove-page` "asks first". The script runs straight away; only Claude's permission rule asks.
+- `CLAUDE.md` now lists every script that refuses to run in the starter (`theme`, `new-page`, `new-section`, `remove-page`, `seed`), matching decision 0010.
+- START-HERE troubleshooting covers an untrusted folder (settings and the lint hook ignored).
+
 ## 1.4.1 (2026-12-03)
 
 Fixes from the 1.4.0 audit. Buttons now come from each client's design instead of a menu of kits, and the flow prompts less. No dependency changes.

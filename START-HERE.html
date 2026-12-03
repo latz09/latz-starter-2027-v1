@@ -117,6 +117,7 @@
 
 <h1>Latz Starter: Start Here</h1>
 <p class="sub">The whole per-client flow, in order. The README is the full reference; this page is the checklist you work down.</p>
+<p>For how the system works and why, read the <a href="/handbook" data-file="HANDBOOK.html">Handbook</a>.</p>
 <div class="toolbar">
 	<span>Checkboxes save in this browser, per file location.</span>
 	<button type="button" id="reset">Reset all</button>
@@ -285,7 +286,7 @@
 			<tr><td><code>npm run theme</code></td><td>Style guide tokens to design system</td></tr>
 			<tr><td><code>npm run new-page -- &lt;slug&gt;</code></td><td>Scaffold and register a page</td></tr>
 			<tr><td><code>npm run new-section -- &lt;page&gt; &lt;section&gt;</code></td><td>Scaffold a section and wire it in</td></tr>
-			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page (asks first)</td></tr>
+			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page (files + registration). Runs straight away when you type it; Claude asks you before running it.</td></tr>
 			<tr><td><code>npm run seed</code></td><td>Write <code>docs/seed/*.json</code> to Sanity. Flags: <code>--dry-run</code>, <code>--offline</code>, <code>--force</code>, <code>--init &lt;slug&gt;</code>, or a slug to seed one file</td></tr>
 			<tr><td><code>npm run report</code></td><td>What is actually built, read from the files: each section's schema, query, component (stub or real) and page wiring, plus copy state and traps. <code>-- home</code> for one page</td></tr>
 			<tr><td><code>npm run check</code></td><td>Pre-launch check</td></tr>
@@ -316,7 +317,8 @@
 		<li><strong>Lots of "tarball corrupted" or <code>TAR_ENTRY_ERROR</code> during install:</strong> bad npm cache. Run <code>npm cache clean --force</code>, delete <code>node_modules</code>, run <code>npm ci</code>.</li>
 		<li><strong>Live preview only updates on publish:</strong> check <code>components/ui/VisualEditingClient.js</code> (the debounced refresh handler).</li>
 		<li><strong>Studio won't load on the live domain:</strong> the domain is missing from Sanity CORS, or Allow credentials is off.</li>
-		<li><strong>The lint hook never reports anything:</strong> the system Node is too old. Run <code>node -v</code> in PowerShell (not Git Bash); install Node 22.12+ system-wide.</li>
+		<li><strong>The lint hook never reports anything, or says "lint hook skipped":</strong> the Node on the Windows PATH is too old or missing. Run <code>node -v</code> in PowerShell (not Git Bash); install Node 22.12+ system-wide.</li>
+		<li><strong>Claude asks about every command and the lint hook never runs:</strong> the folder isn't trusted, so <code>.claude/settings.json</code> is ignored. Trust it and reload.</li>
 		<li><strong>About to change something structural:</strong> read <code>docs/decisions/</code> first. To change a decision, write a new record that supersedes it.</li>
 		<li><strong>A <code>.text-*</code> class does nothing:</strong> it isn't defined in <code>app/globals.css</code>. Font sizes only come from there.</li>
 		<li>Anything else: the README has the full reference.</li>
@@ -327,6 +329,13 @@
 
 <script>
 (function () {
+	// Opened straight from disk: point dev-server links at the sibling file.
+	if (location.protocol === 'file:') {
+		document.querySelectorAll('a[data-file]').forEach(function (a) {
+			a.setAttribute('href', a.getAttribute('data-file'));
+		});
+	}
+
 	// Copy buttons
 	document.querySelectorAll('.cmd button').forEach(function (btn) {
 		btn.addEventListener('click', function () {

@@ -102,8 +102,12 @@ the page, the section name becomes the schema group (`landingHero`) and componen
   commit in the starter in a normal session, even to fix an obvious bug: that is
   what `/promote` is for (it ports the fix generically and bumps the version).
   The only exception is a release build on Jordan's explicit instruction
-  (`docs/decisions/0010`). `/theme`, `/schema`, `/section`, `/retro` and
-  `npm run seed` refuse to run here.
+  (`docs/decisions/0010`). `/theme`, `/schema`, `/section`, `/retro` and the
+  file-writing scripts (`npm run theme`, `new-page`, `new-section`,
+  `remove-page`, `seed`) refuse to run here.
+- **Keep `HANDBOOK.html` current.** When a skill, script, hook, permission or
+  flow step changes, update `HANDBOOK.html` in the same change. (`npm run bump`
+  warns when it doesn't mention a skill or npm script.)
 - **Read `docs/decisions/` before changing anything structural.** When a decision
   needs to change, propose a new record that supersedes the old one instead of
   quietly working around it.

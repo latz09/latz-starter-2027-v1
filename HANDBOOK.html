@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Latz Starter: Handbook</title>
+<style>
+	:root {
+		--bg: #f6f5f1;
+		--card: #ffffff;
+		--ink: #1b1b1b;
+		--muted: #6b6b66;
+		--line: #e2e0d8;
+		--accent: #1f4fd8;
+		--you: #1f4fd8;
+		--claude: #7a3fd1;
+		--script: #0f7b5f;
+		--web: #b45309;
+		--warn-bg: #fff4e5;
+		--warn-line: #f0b86b;
+		--note-bg: #eef3ff;
+		--note-line: #b7c8f5;
+		--side: 270px;
+	}
+	* { box-sizing: border-box; }
+	html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+	body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--ink);
+		font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	}
+	.layout { display: grid; grid-template-columns: var(--side) 1fr; max-width: 1240px; margin: 0 auto; }
+	nav.toc {
+		position: sticky; top: 0; align-self: start;
+		height: 100vh; overflow-y: auto;
+		padding: 32px 18px 40px 20px;
+		border-right: 1px solid var(--line);
+		font-size: 0.92rem;
+	}
+	nav.toc .brand { font-weight: 700; margin-bottom: 4px; }
+	nav.toc .brand-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+	nav.toc ol { list-style: none; margin: 0; padding: 0; }
+	nav.toc li { margin: 0; }
+	nav.toc a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+	nav.toc a:hover { background: #ebe9e1; }
+	nav.toc ol ol a { padding-left: 22px; color: var(--muted); font-size: 0.86rem; }
+	nav.toc .other { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+	details.toc-mobile { display: none; }
+
+	main { max-width: 880px; padding: 40px 28px 100px; min-width: 0; }
+	h1 { font-size: 2rem; margin: 0 0 6px; }
+	h2 { font-size: 1.45rem; margin: 64px 0 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+	h2:first-of-type { border-top: 0; }
+	h3 { font-size: 1.12rem; margin: 26px 0 8px; }
+	h4 { font-size: 1rem; margin: 18px 0 6px; }
+	p { margin: 0 0 12px; }
+	.sub { color: var(--muted); margin-bottom: 24px; }
+	a { color: var(--accent); }
+	code {
+		font: 0.9em ui-monospace, SFMono-Regular, Consolas, monospace;
+		background: #efede6;
+		padding: 1px 6px;
+		border-radius: 4px;
+		overflow-wrap: anywhere;
+	}
+	.card {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		padding: 18px 20px;
+		margin-bottom: 14px;
+	}
+	.card > :last-child { margin-bottom: 0; }
+	.card h3 { margin-top: 0; }
+	.warn, .note {
+		border-radius: 10px;
+		padding: 14px 18px;
+		margin: 14px 0;
+	}
+	.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+	.note { background: var(--note-bg); border: 1px solid var(--note-line); }
+	.warn strong.head, .note strong.head { display: block; margin-bottom: 4px; }
+	.warn > :last-child, .note > :last-child { margin-bottom: 0; }
+	ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+	li { margin-bottom: 4px; }
+
+	.tag {
+		display: inline-block;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		padding: 2px 8px;
+		border-radius: 999px;
+		color: #fff;
+		margin-left: 6px;
+		vertical-align: middle;
+		white-space: nowrap;
+	}
+	.tag.you { background: var(--you); }
+	.tag.claude { background: var(--claude); }
+	.tag.script { background: var(--script); }
+	.tag.web { background: var(--web); }
+	.tag.plain { background: #8a8a83; }
+
+	.cmd {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		background: #1b1b1b;
+		color: #f2f2f2;
+		border-radius: 8px;
+		padding: 8px 8px 8px 14px;
+		margin: 8px 0;
+		font: 0.9rem ui-monospace, SFMono-Regular, Consolas, monospace;
+	}
+	.cmd span { flex: 1; overflow-x: auto; white-space: pre; }
+	.cmd button {
+		background: #3a3a3a; color: #fff; border: 0; border-radius: 6px;
+		padding: 5px 12px; cursor: pointer; font: inherit; font-size: 0.8rem;
+	}
+	.cmd button:hover { background: #505050; }
+
+	.table-wrap { overflow-x: auto; margin: 8px 0 14px; }
+	table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+	th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+	th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+	td code { white-space: nowrap; }
+	td.wrap code { white-space: normal; }
+
+	dl.glossary { margin: 0; }
+	dl.glossary dt { font-weight: 700; margin-top: 14px; scroll-margin-top: 16px; }
+	dl.glossary dd { margin: 2px 0 0; }
+	dl.glossary dt:target, dl.glossary dt:target + dd { background: #fff7d6; }
+
+	.kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; margin: 8px 0 0; }
+	.kv > div:nth-child(odd) { color: var(--muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding-top: 2px; }
+
+	/* Diagrams: plain boxes and arrows */
+	.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 14px 0; }
+	.flow .box {
+		flex: 1 1 0; min-width: 110px;
+		background: var(--card); border: 2px solid var(--line); border-radius: 10px;
+		padding: 10px 10px; font-size: 0.86rem; text-align: center;
+		display: flex; flex-direction: column; justify-content: center;
+	}
+	.flow .box b { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+	.flow .box.you { border-color: var(--you); }
+	.flow .box.claude { border-color: var(--claude); }
+	.flow .box.script { border-color: var(--script); }
+	.flow .box.web { border-color: var(--web); }
+	.flow .arrow { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.2rem; }
+	.flow .arrow::before { content: "→"; }
+	.lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+	.lane { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; }
+	.lane h4 { margin: 0 0 6px; }
+	.lane ul { margin: 0; padding-left: 18px; }
+	.lane.you { border-color: var(--you); }
+	.lane.claude { border-color: var(--claude); }
+	.lane.script { border-color: var(--script); }
+	.legend { font-size: 0.85rem; color: var(--muted); }
+
+	.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
+	.back { font-size: 0.85rem; margin: 8px 0 0; }
+
+	@media (max-width: 900px) {
+		.layout { display: block; }
+		nav.toc { display: none; }
+		details.toc-mobile {
+			display: block; background: var(--card); border: 1px solid var(--line);
+			border-radius: 10px; padding: 10px 14px; margin: 0 0 20px; font-size: 0.95rem;
+		}
+		details.toc-mobile summary { cursor: pointer; font-weight: 600; }
+		details.toc-mobile ol { padding-left: 20px; margin: 8px 0 4px; }
+		main { padding: 24px 16px 80px; }
+		.lanes { grid-template-columns: 1fr; }
+		.flow { flex-direction: column; }
+		.flow .box { min-width: 0; }
+		.flow .arrow { flex-basis: 22px; }
+		.flow .arrow::before { content: "↓"; }
+		.kv { grid-template-columns: 1fr; }
+		.kv > div:nth-child(odd) { padding-top: 8px; }
+		td code { white-space: normal; }
+	}
+	@media print {
+		body { background: #fff; font-size: 11pt; }
+		.layout { display: block; }
+		nav.toc, details.toc-mobile, .cmd button, .back { display: none; }
+		main { max-width: none; padding: 0; }
+		.card, .warn, .note, .lane, .flow, tr { break-inside: avoid; }
+		h2 { break-before: page; border-top: 0; }
+		h2:first-of-type { break-before: auto; }
+		h2, h3 { break-after: avoid; }
+		a { color: inherit; }
+		.cmd { background: #f2f2f2; color: #000; border: 1px solid #ccc; }
+	}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+	<div class="brand">Latz Starter Handbook</div>
+	<div class="brand-sub">How the whole system works</div>
+	<ol>
+		<li><a href="#how-to-read">How to read this</a></li>
+		<li><a href="#big-picture">1. The big picture</a></li>
+		<li><a href="#glossary">2. Glossary</a></li>
+		<li><a href="#flow">3. Starting a client</a></li>
+		<li><a href="#skills">4. Every skill</a>
+			<ol>
+				<li><a href="#skill-theme">/theme</a></li>
+				<li><a href="#skill-schema">/schema</a></li>
+				<li><a href="#skill-section">/section</a></li>
+				<li><a href="#skill-review">/review</a></li>
+				<li><a href="#skill-retro">/retro</a></li>
+				<li><a href="#skill-promote">/promote</a></li>
+			</ol>
+		</li>
+		<li><a href="#reviewer-hook">5. Reviewer and lint hook</a></li>
+		<li><a href="#scripts">6. Every script</a></li>
+		<li><a href="#checks">7. Checks and tests</a></li>
+		<li><a href="#safety">8. Safety rails</a></li>
+		<li><a href="#improve">9. How it gets better</a></li>
+		<li><a href="#habits">10. Working habits</a></li>
+		<li><a href="#trouble">11. Troubleshooting</a></li>
+		<li><a href="#quick">12. Quick reference</a></li>
+		<li><a href="#ideas">13. Ideas behind it</a></li>
+	</ol>
+	<div class="other">
+		<a href="/start-here" data-file="START-HERE.html">Start Here checklist →</a>
+	</div>
+</nav>
+
+<main>
+
+<h1>Latz Starter: Handbook</h1>
+<p class="sub">How the whole system works, and why. START-HERE is the checklist you work down; this is the explanation you come back to.</p>
+
+<details class="toc-mobile">
+	<summary>Contents</summary>
+	<ol>
+		<li><a href="#how-to-read">How to read this</a></li>
+		<li><a href="#big-picture">The big picture</a></li>
+		<li><a href="#glossary">Glossary</a></li>
+		<li><a href="#flow">Starting a client</a></li>
+		<li><a href="#skills">Every skill</a></li>
+		<li><a href="#reviewer-hook">Reviewer and lint hook</a></li>
+		<li><a href="#scripts">Every script</a></li>
+		<li><a href="#checks">Checks and tests</a></li>
+		<li><a href="#safety">Safety rails</a></li>
+		<li><a href="#improve">How it gets better</a></li>
+		<li><a href="#habits">Working habits</a></li>
+		<li><a href="#trouble">Troubleshooting</a></li>
+		<li><a href="#quick">Quick reference</a></li>
+		<li><a href="#ideas">Ideas behind it</a></li>
+	</ol>
+	<p class="back"><a href="/start-here" data-file="START-HERE.html">Start Here checklist →</a></p>
+</details>
+
+<!-- ============ HOW TO READ ============ -->
+<h2 id="how-to-read">How to read this</h2>
+<p>Read sections 1 to 3 once, start to finish. After that, use the sidebar to look things up. Any term in <a href="#glossary">the glossary</a> is linked the first time it matters.</p>
+<p>Three colored tags show who does what:</p>
+<p><span class="tag you">You</span> Jordan: decisions, checking, anything that leaves the machine. <span class="tag claude">Claude</span> Claude Code: judgment work. <span class="tag script">Script</span> a Node script: mechanical work that runs the same way every time. <span class="tag web">Browser</span> something done in a web dashboard, not in the repo.</p>
+
+<div class="table-wrap"><table>
+	<thead><tr><th>Document</th><th>What it is for</th></tr></thead>
+	<tbody>
+		<tr><td><code>HANDBOOK.html</code> (this)</td><td>How and why the system works. Served in dev at <code>localhost:3000/handbook</code>.</td></tr>
+		<tr><td><code>START-HERE.html</code></td><td>The per-client checklist, with copy buttons. Served in dev at <code>localhost:3000/start-here</code>.</td></tr>
+		<tr><td><code>README.md</code></td><td>The reference: requirements, setup steps, commands.</td></tr>
+		<tr><td><code>CLAUDE.md</code></td><td>The house rules Claude follows in every session. Also readable as a rulebook for you.</td></tr>
+		<tr><td><code>docs/decisions/</code></td><td>One short file per decision: why the build is the way it is.</td></tr>
+		<tr><td><code>CHANGELOG.md</code></td><td>What changed in each starter version.</td></tr>
+	</tbody>
+</table></div>
+<p>This handbook ships with every client project (like everything else in the starter). Parts marked <span class="tag plain">Starter only</span> only apply in the starter repo itself.</p>
+
+<!-- ============ 1. BIG PICTURE ============ -->
+<h2 id="big-picture">1. The big picture</h2>
+
+<h3>The starter and the client projects</h3>
+<p>The <a href="#g-starter">starter</a> (this repo, <code>latz-starter-2027-v1</code>) is a template. You never deploy it and never put client content in it. Every client gets their own copy, made by one command, and that copy is the <a href="#g-client-project">client project</a>. From then on the two are separate: a change in one does not reach the other unless you carry it across on purpose.</p>
+
+<div class="flow" role="img" aria-label="Starter copied to client projects; fixes come back through /promote">
+	<div class="box script"><b>Starter</b>the template</div>
+	<div class="arrow"></div>
+	<div class="box script"><b>npm run new-client</b>copies it</div>
+	<div class="arrow"></div>
+	<div class="box you"><b>Client project</b>the client's own repo</div>
+	<div class="arrow"></div>
+	<div class="box claude"><b>/promote</b>a fix found here goes back to the starter</div>
+</div>
+
+<h3>What a client gets and owns</h3>
+<ul>
+	<li><strong>Their own git repo</strong> with the whole site: one Next.js app with the Sanity Studio built in at <code>/latz-studio</code> (decision 0001). One repo, one deploy, one place to look.</li>
+	<li><strong>Their own Sanity organization and project</strong>, with a public <code>production</code> <a href="#g-dataset">dataset</a> and two <a href="#g-token">tokens</a> (decision 0004). At handover you transfer billing and ownership of that organization to them.</li>
+	<li><strong>Their own Vercel project</strong>, which deploys whenever you push.</li>
+	<li>A record of which starter version they began from, in <code>package.json</code> under <a href="#g-latzstarter"><code>latzStarter</code></a>.</li>
+</ul>
+
+<h3>Three kinds of doers</h3>
+<div class="lanes">
+	<div class="lane you">
+		<h4>You <span class="tag you">You</span></h4>
+		<ul>
+			<li>Decide (answer the behavior questions, approve each phase, pick which review findings to fix)</li>
+			<li>Run <code>npm run dev</code> and check on localhost</li>
+			<li>Run the real seed</li>
+			<li>Commit when you want, and push (which deploys)</li>
+			<li>Everything off the machine: GitHub, Vercel, Sanity dashboard, inviting the client</li>
+		</ul>
+	</div>
+	<div class="lane claude">
+		<h4>Claude <span class="tag claude">Claude</span></h4>
+		<ul>
+			<li>Read the designs and the style guide</li>
+			<li>Choose schema fields and write schemas, queries, components</li>
+			<li>Write the seed copy</li>
+			<li>Review a change (through a separate read-only reviewer)</li>
+			<li>Run build and lint, fix what they report, then stop</li>
+		</ul>
+	</div>
+	<div class="lane script">
+		<h4>Scripts <span class="tag script">Script</span></h4>
+		<ul>
+			<li>Create a client project</li>
+			<li>Turn style tokens into Tailwind and CSS</li>
+			<li>Scaffold and register pages and sections</li>
+			<li>Seed Sanity safely</li>
+			<li>Report what is built; check before launch</li>
+		</ul>
+	</div>
+</div>
+
+<p>How one piece of work moves through them:</p>
+<div class="flow" role="img" aria-label="Work flow from docs to deploy">
+	<div class="box you"><b>docs/</b>you drop in Figma screenshots and the style guide</div>
+	<div class="arrow"></div>
+	<div class="box claude"><b>Skill</b>Claude reads and decides</div>
+	<div class="arrow"></div>
+	<div class="box script"><b>Script</b>does the boilerplate</div>
+	<div class="arrow"></div>
+	<div class="box claude"><b>Files</b>Claude fills in the real code</div>
+	<div class="arrow"></div>
+	<div class="box you"><b>Check</b>localhost, /review</div>
+	<div class="arrow"></div>
+	<div class="box web"><b>Push</b>you push; Vercel deploys</div>
+</div>
+
+<h3>Why it's built this way</h3>
+<ul>
+	<li><strong>Scripts first</strong> (decision 0009). Anything mechanical is a script, because a script does the same thing every time and can be tested. Instructions to Claude can be skipped or misread. So Claude only does the parts that need judgment.</li>
+	<li><strong>Claude is optional.</strong> Every step can be done by hand: the scripts are plain <code>npm run</code> commands, and <code>CLAUDE.md</code> doubles as the rulebook. If Claude is unavailable, the business keeps running.</li>
+	<li><strong>You control anything that leaves the machine</strong> (decision 0007). A push is a deploy, and a seed writes to the client's live content, so both are human decisions.</li>
+	<li><strong>The design is the source of truth</strong> (decision 0012). The Figma design is the only required input; everything else is background.</li>
+</ul>
+
+<!-- ============ 2. GLOSSARY ============ -->
+<h2 id="glossary">2. Glossary</h2>
+<p>Alphabetical. Each entry has its own link, so other sections point here.</p>
+<dl class="glossary">
+	<dt id="g-gen">@gen regions</dt>
+	<dd>Blocks in <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code> between comments like <code>/* @gen:colors start */</code> and <code>/* @gen:colors end */</code>. <code>npm run theme</code> rewrites only what is between them. Edit outside them; never delete the markers, or the theme script stops with "missing markers".</dd>
+
+	<dt id="g-todo">_todo note</dt>
+	<dd>A key starting with an underscore in a seed file (<code>"_todo": "confirm phone"</code>). The seed skips it but lists it, so missing copy stays visible. <code>npm run check</code> and <code>npm run report</code> count them.</dd>
+
+	<dt id="g-agents">AGENTS.md</dt>
+	<dd>A short file that <code>npm run dev</code> (Next.js) writes and re-adds by itself, telling AI tools that this Next.js version differs from what they learned. <code>CLAUDE.md</code> imports it. Leave it alone and commit it with your work.</dd>
+
+	<dt id="g-allow">Allow, ask, deny</dt>
+	<dd>The three lists in <a href="#g-settings">settings</a>. <strong>Allow</strong>: Claude runs it without asking. <strong>Ask</strong>: Claude must get your OK each time. <strong>Deny</strong>: blocked. Anything on none of the lists asks by default. See <a href="#safety">Safety rails</a>.</dd>
+
+	<dt id="g-app-router">App Router</dt>
+	<dd>Next.js's way of making pages: each folder under <code>app/</code> with a <code>page.js</code> is a URL. The contact form's API is the one exception, still in the older <code>pages/api/</code> folder (decision 0015).</dd>
+
+	<dt id="g-branch">Branch, commit, push</dt>
+	<dd>Git words. A <strong>commit</strong> saves a snapshot of your files locally. A <strong>branch</strong> is a separate line of commits (work on one without touching <code>main</code>). A <strong>push</strong> sends commits to GitHub; for a client, that triggers a Vercel deploy. Claude never pushes.</dd>
+
+	<dt id="g-buttonlink">ButtonLink and its variants</dt>
+	<dd><code>components/ui/ButtonLink.js</code>, the one component for every button-style link. It has six named looks, the <strong>variants</strong>: <code>primary</code>, <code>secondary</code> and <code>tertiary</code>, each <code>-on-light</code> or <code>-on-dark</code>. <code>/theme</code> restyles them from the client's style guide (decision 0016); the names stay the same so everything else can rely on them.</dd>
+
+	<dt id="g-claude-md">CLAUDE.md</dt>
+	<dd>The file Claude Code reads at the start of every session in this folder: the house rules (Tailwind limits, data conventions, schema rules, gotchas). Written so you can read it as a rulebook too. Each client adds its own notes in the "Client project" section at the bottom.</dd>
+
+	<dt id="g-client-project">Client project</dt>
+	<dd>One client's copy of the starter, made by <code>npm run new-client</code>. Its own folder, git repo, Sanity project and Vercel project. Its <code>package.json</code> name is the client's slug, not <code>latz-starter</code>.</dd>
+
+	<dt id="g-collection">Collection</dt>
+	<dd>A Sanity document type with many entries (testimonials, services, case studies), as opposed to a <a href="#g-singleton">singleton</a>.</dd>
+
+	<dt id="g-color-slots">Color slots</dt>
+	<dd>The only six brand colors Tailwind knows in this setup: <code>primary</code>, <code>secondary</code>, <code>accent</code>, <code>tertiary</code>, <code>dark</code>, <code>light</code> (plus <code>white</code>, <code>black</code>, <code>transparent</code>, <code>current</code>). Tailwind's own palette (<code>gray-500</code>) is removed. <code>/theme</code> fills the slots from the style guide.</dd>
+
+	<dt id="g-compound">Compound query</dt>
+	<dd>A <a href="#g-query">query</a> that returns the page and a collection together: <code>{ page, testimonials }</code>. The page's own fields are then under <code>data.page</code>, not <code>data</code>. Reading <code>data?.title</code> on a compound query silently shows the placeholder title: the "compound-query trap". <code>npm run report</code> flags it.</dd>
+
+	<dt id="g-context">Context window</dt>
+	<dd>How much Claude can hold in mind at once in one session: everything said, every file read, every command output. When it fills up, older parts get summarized and detail is lost. The context indicator in Claude Code shows how full it is.</dd>
+
+	<dt id="g-cors">CORS</dt>
+	<dd>A browser rule: a page on one web address may only talk to Sanity if Sanity's list of allowed addresses ("CORS origins") includes it. The embedded Studio needs its address listed with "Allow credentials" on. Each client allows exactly localhost, the live domain and www, no wildcards (decision 0006).</dd>
+
+	<dt id="g-dataset">Dataset</dt>
+	<dd>One named set of content inside a Sanity project. Every client has one, <code>production</code>, and it is public (anyone can read published content; writing needs a token).</dd>
+
+	<dt id="g-decision">Decision record</dt>
+	<dd>A short file in <code>docs/decisions/</code> explaining one decision: what, why, and what it rules out. <code>0001</code>–<code>0099</code> come from the starter; a client's own start at <code>0100</code>. To change a decision, write a new record that supersedes the old one.</dd>
+
+	<dt id="g-draft-mode">Draft mode</dt>
+	<dd>A Next.js mode where the site shows unpublished (draft) content instead of the published version. The Presentation tool turns it on so you see edits before publishing. It uses the viewer token.</dd>
+
+	<dt id="g-dry-run">Dry run</dt>
+	<dd>Run a script so it shows what it would do and writes nothing. <code>npm run seed -- --dry-run</code>, <code>npm run theme -- --dry-run</code> and the page/section scripts all have one.</dd>
+
+	<dt id="g-effort">Effort</dt>
+	<dd>How hard Claude thinks before answering, set in Claude Code's model picker. Higher effort is slower and costs more, and is worth it for hard problems.</dd>
+
+	<dt id="g-env">.env.local</dt>
+	<dd>The file with this project's secrets and settings: Sanity project ID, tokens, Resend key, client email. It lives only on your machine (git ignores it) and in Vercel's settings. Claude is blocked from reading it.</dd>
+
+	<dt id="g-eslint">ESLint (lint)</dt>
+	<dd>A tool that reads code and flags mistakes and rule breaks without running it. <code>npm run lint</code> checks the whole project; the <a href="#g-hook">lint hook</a> checks each file right after Claude edits it.</dd>
+
+	<dt id="g-pins">Exact pins</dt>
+	<dd>Every package is locked to one exact version (<code>16.4.6</code>, never "16 or newer"), so a site builds the same way months later. Upgrades are done on purpose (decision 0002).</dd>
+
+	<dt id="g-trust">Folder trust</dt>
+	<dd>The first time you open a folder, VS Code and Claude Code ask whether you trust it. Until you say yes, the project's <code>.claude/settings.json</code> is ignored: no allow rules (so Claude asks about everything) and no lint hook.</dd>
+
+	<dt id="g-git-bash">Git Bash</dt>
+	<dd>The Unix-style terminal that comes with Git for Windows. Claude runs commands through it, because the permission rules are written for it. You can use it or PowerShell.</dd>
+
+	<dt id="g-groq">GROQ</dt>
+	<dd>Sanity's query language: the text inside each query file that says which documents and fields to fetch.</dd>
+
+	<dt id="g-hook">Hook</dt>
+	<dd>A command Claude Code runs automatically at a certain moment. This setup has one: after every file edit, the lint hook runs ESLint on that file and tells Claude about any errors. See <a href="#reviewer-hook">section 5</a>.</dd>
+
+	<dt id="g-hotspot">Hotspot</dt>
+	<dd>The focus point an editor sets on an image in Sanity, so automatic crops keep the important part. <code>SanityImage</code> uses it automatically.</dd>
+
+	<dt id="g-idempotent">Idempotent</dt>
+	<dd>Safe to run twice: the second run changes nothing. <code>new-page</code>, <code>new-section</code>, <code>theme</code> and the seed are all built this way.</dd>
+
+	<dt id="g-presets">IMAGE_PRESETS</dt>
+	<dd>Named image sizes in <code>utils/cms/getSanityImageUrl.js</code>, one per fixed-frame image slot. Starts empty in every client; <code>/section</code> adds them as it builds.</dd>
+
+	<dt id="g-initialvalue">initialValue</dt>
+	<dd>The text a Sanity field starts with when someone creates a new document in Studio. Useful, but it doesn't publish anything; that's why the copy also goes in through the <a href="#g-seed">seed</a>.</dd>
+
+	<dt id="g-latzstarter">latzStarter</dt>
+	<dd>A field in a client's <code>package.json</code>: <code>{ version, commit }</code> of the starter it was copied from. <code>/promote</code> uses it to see what the starter has gained since.</dd>
+
+	<dt id="g-live-preview">Live Preview (Presentation tool)</dt>
+	<dd>A view inside Sanity Studio that shows the real site next to the editor, in <a href="#g-draft-mode">draft mode</a>. Click text on the page to jump to the field that holds it. Each page must be listed in <code>sanity/presentation.js</code> for this to work (<code>new-page</code> does it).</dd>
+
+	<dt id="g-node">Node, nvm, PATH</dt>
+	<dd><strong>Node</strong> runs all the JavaScript tooling (needs 22.12 or newer). <strong>nvm</strong> switches between Node versions in a terminal. The Windows <strong>PATH</strong> is the list of places Windows looks for programs. Claude Code's hooks use the Node on the PATH, not nvm's, which is why Node must be installed system-wide.</dd>
+
+	<dt id="g-npm-ci">npm ci</dt>
+	<dd>Installs exactly the package versions in <code>package-lock.json</code>, from scratch. <code>npm install</code> can change versions; <code>npm ci</code> never does. Refuses to run on a Node that's too old (<code>engine-strict</code> in <code>.npmrc</code>).</dd>
+
+	<dt id="g-plan-mode">Plan mode</dt>
+	<dd>A Claude Code mode where Claude reads and plans but changes nothing until you approve the plan. Switch it on with <code>/plan</code> or the mode indicator.</dd>
+
+	<dt id="g-projection">Projection</dt>
+	<dd>The part of a GROQ query in curly braces that lists which fields to return. A field the schema has but the projection leaves out is always empty on the page.</dd>
+
+	<dt id="g-query">Query</dt>
+	<dd>A file in <code>data/queries/</code> with one GROQ query, named exactly like its export (<code>FETCH_HOME_PAGE_QUERY.js</code> exports <code>FETCH_HOME_PAGE_QUERY</code>). The page calls it to get its content from Sanity.</dd>
+
+	<dt id="g-rewind">Rewind</dt>
+	<dd>Hover a message in Claude Code to roll the conversation and Claude's own file edits back to that point. It does not undo what scripts or shell commands changed.</dd>
+
+	<dt id="g-route">Route, route group</dt>
+	<dd>A <strong>route</strong> is a URL the site answers (<code>/about</code>). A <strong>route group</strong> is a folder in parentheses, <code>app/(site)/</code>, that shares a layout without adding to the URL. It's how every public page gets the nav and footer while the Studio doesn't.</dd>
+
+	<dt id="g-studio">Sanity Studio</dt>
+	<dd>The content editor, at <code>/latz-studio</code> on the site itself. Where you and the client edit copy and images.</dd>
+
+	<dt id="g-schema">Schema</dt>
+	<dd>A file in <code>sanity/schemaTypes/</code> that defines a document type: its fields and how Studio shows them. Page schemas have one numbered group per section (<code>① Hero</code>), with <code>🔍 SEO</code> last.</dd>
+
+	<dt id="g-script">Script</dt>
+	<dd>A plain Node program in <code>scripts/</code>, run with <code>npm run &lt;name&gt;</code>. Does mechanical work the same way every time. See <a href="#scripts">section 6</a>.</dd>
+
+	<dt id="g-section">Section</dt>
+	<dd>Two meanings. A <strong>section</strong> of a page: one horizontal band of the design, one screenshot, one schema group, one component. And <strong><code>&lt;Section&gt;</code></strong>, the starter component every section's content is wrapped in (padding, width, background).</dd>
+
+	<dt id="g-seed">Seed</dt>
+	<dd>Putting the page copy into Sanity as real, published content, from the JSON files in <code>docs/seed/</code>. It only fills empty fields, so it never overwrites an edit made in Studio (decision 0014). You run the real seed.</dd>
+
+	<dt id="g-settings">settings.json, settings.local.json</dt>
+	<dd><code>.claude/settings.json</code> is committed: the shared permission lists and the lint hook. <code>.claude/settings.local.json</code> is personal and never committed; you create it only while running <code>/promote</code>, to give a client session access to the starter folder.</dd>
+
+	<dt id="g-singleton">Singleton</dt>
+	<dd>A Sanity document type with exactly one document, like "Home Page" or "SEO Settings". Every page in this system is a singleton.</dd>
+
+	<dt id="g-skill">Skill</dt>
+	<dd>A written workflow Claude follows, in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, started by typing its name (<code>/theme</code>). These skills run only when you type them, never on Claude's own initiative (decision 0008). See <a href="#skills">section 4</a>.</dd>
+
+	<dt id="g-starter">Starter</dt>
+	<dd>This template repo. Its <code>package.json</code> name is <code>latz-starter</code>, which is how scripts and skills know they are in it (and refuse to do client work there). It changes only through <code>/promote</code> or a release build (decision 0010).</dd>
+
+	<dt id="g-stega">Stega</dt>
+	<dd>Invisible characters Sanity adds to text in draft mode, so Live Preview knows which field each piece of text came from. Harmless on screen, but they break code that compares text (<code>if (style === 'dark')</code>), so such values are wrapped in <code>stegaClean()</code>.</dd>
+
+	<dt id="g-stub">Stub, stub marker</dt>
+	<dd>A <strong>stub</strong> is a placeholder file a script creates for Claude to fill in. Section stubs start with the line <code>// @stub new-section</code>, the <strong>stub marker</strong>. <code>/section</code> deletes it once the component is real; <code>npm run report</code> reads it to tell built from unbuilt. The same idea for buttons: <code>// STARTER TEMPLATE BUTTON</code> on line 1 of <code>ButtonLink.js</code> means the buttons aren't styled yet.</dd>
+
+	<dt id="g-subagent">Subagent</dt>
+	<dd>A separate Claude that a session hands one job to, with its own instructions and tools. This setup has one, the <code>reviewer</code>: read-only, and it didn't write the code it reviews.</dd>
+
+	<dt id="g-text-classes">.text-* classes and --heading-color</dt>
+	<dd>Font sizes in this setup come only from <code>h1</code>–<code>h6</code> and classes like <code>.text-paragraph</code> defined in <code>app/globals.css</code>. Tailwind's <code>text-lg</code> does nothing here. Every one of them takes its color from one variable, <code>--heading-color</code>.</dd>
+
+	<dt id="g-token">Token</dt>
+	<dd>A password-like key for Sanity's API. Two per client: a <strong>viewer</strong> token (<code>SANITY_VIEWER_TOKEN</code>, reads drafts for Live Preview) and an <strong>editor</strong> token (<code>SANITY_API_TOKEN</code>, writes contact-form submissions and seeds). Neither is ever in code or public (decision 0005).</dd>
+
+	<dt id="g-turbopack">Turbopack</dt>
+	<dd>The bundler Next.js 16 uses by default: the part that turns the source files into what the browser loads.</dd>
+
+	<dt id="g-vercel">Vercel deploy</dt>
+	<dd>Vercel hosts each client site. It's connected to the client's GitHub repo and builds and publishes the site every time you push. So "push" and "deploy" are the same act here.</dd>
+</dl>
+
+<!-- ============ 3. FLOW ============ -->
+<h2 id="flow">3. Starting a client, start to finish</h2>
+<p>The order matters: each step uses what the previous one made. The tick-box version is <a href="/start-here" data-file="START-HERE.html">START-HERE</a>.</p>
+
+<div class="card" id="step-new-client">
+	<h3>Step 1. Create the client project <span class="tag you">You</span> <span class="tag script">Script</span></h3>
+	<div class="kv">
+		<div>You do</div><div>From the starter folder (on <code>main</code>, pulled): <code>npm run new-client -- --name "Client Name" --domain clientdomain.com</code>. Then open the new folder (it lands next to the starter) in VS Code and trust it.</div>
+		<div>Behind it</div><div><code>scripts/new-client.mjs</code> copies the starter's committed files of the current branch, sets the client name in <code>package.json</code>, <code>sanity/branding.js</code> and <code>data/config/contact.js</code>, records <code>latzStarter</code>, removes the starter-only scripts (<code>new-client</code>, <code>bump</code>), runs <code>npm ci</code>, then in Sanity creates the organization, project, dataset, CORS origins and both tokens, writes <code>.env.local</code>, and makes the first commit. Nothing is pushed.</div>
+		<div>Check</div><div><code>npm run dev</code>: the site loads with placeholder content, <code>/latz-studio</code> lets you log in. Add <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code> to <code>.env.local</code>.</div>
+	</div>
+</div>
+
+<div class="card" id="step-docs">
+	<h3>Step 2. Put the source material in <code>docs/</code> <span class="tag you">You</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Figma screenshots, one per section, named <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code> (for example <code>01-home-page-landing-hero.png</code>). The style guide in <code>docs/style-guide/</code>. Optional: overview, wireframe, content draft, design brief.</div>
+		<div>Behind it</div><div><code>npm run docs</code> reads the folder and shows every page and section it found, what each maps to (schema group, component), which background docs it found, and any misnamed screenshot.</div>
+		<div>Check</div><div><code>npm run docs</code> lists no problems. The file name is the contract (decision 0013): the scripts derive everything from it.</div>
+	</div>
+</div>
+
+<div class="card" id="step-theme">
+	<h3>Step 3. Design system: <code>/theme</code> <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Type <code>/theme</code>. Check the token summary (colors, fonts, type sizes) and approve. Later, check the buttons.</div>
+		<div>Behind it</div><div>Claude reads the style guide and writes <code>docs/style-guide/tokens.json</code>, then pauses. After your OK it runs <code>npm run theme</code>, which rewrites the <a href="#g-gen">@gen regions</a> of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code>. Then Claude restyles <code>components/ui/ButtonLink.js</code> from the guide's buttons, deletes its marker line, and pauses again.</div>
+		<div>Check</div><div>See step 4.</div>
+	</div>
+</div>
+
+<div class="card" id="step-design">
+	<h3>Step 4. Check <code>/design</code> <span class="tag you">You</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Open <code>localhost:3000/design</code>: the Buttons, Colors and Typography tabs show this client's real system.</div>
+		<div>Check</div><div>Hexes match the guide, type sizes look right on desktop and phone, every button variant reads on its background. Fix now: every section is built on top of this.</div>
+	</div>
+</div>
+
+<div class="card" id="step-schema">
+	<h3>Step 5. Content structure: <code>/schema</code> <span class="tag claude">Claude</span> <span class="tag you">You decide</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Type <code>/schema</code>. Read the analysis and answer its behavior questions (what's editable, what's a collection, who edits what). Approve each of the three phases.</div>
+		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code>. <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
+		<div>Check</div><div>After Phase 1, open <code>/latz-studio</code> and look for red or yellow warnings on each new document (the build can't see these). Read the seed files like you read the schemas. After Phase 3, every route loads.</div>
+	</div>
+</div>
+
+<div class="card" id="step-seed">
+	<h3>Step 6. Seed the copy <span class="tag you">You</span> <span class="tag script">Script</span></h3>
+	<div class="kv">
+		<div>You do</div><div><code>npm run seed -- --dry-run</code>, read it, then <code>npm run seed</code>.</div>
+		<div>Behind it</div><div><code>scripts/seed.mjs</code> reads <code>docs/seed/*.json</code> and the token from <code>.env.local</code>, fills only empty fields, and publishes. It lists every Studio draft it touched and every image it skipped (images go in by hand in Studio for now).</div>
+		<div>Check</div><div>Open <code>/latz-studio</code>: the copy is there. A second dry run says "nothing to do".</div>
+	</div>
+</div>
+
+<div class="card" id="step-section">
+	<h3>Step 7. Build each section: <code>/section</code> <span class="tag claude">Claude</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Type <code>/section home landing-hero</code> (page, then section; a loose name like <code>hero</code> works if it's unique).</div>
+		<div>Behind it</div><div>Claude reads that one screenshot, the page's query and schema, and the client's real design system. <code>npm run new-section</code> creates the component stub and places it on the page in screenshot order. Claude builds the real component, runs build and lint, then <code>npm run report -- &lt;page&gt;</code> to prove the section reads <code>done</code>.</div>
+		<div>Check</div><div>The note it ends with says what to look at on localhost.</div>
+	</div>
+</div>
+
+<div class="card" id="step-localhost">
+	<h3>Step 8. Check it on localhost <span class="tag you">You</span></h3>
+	<p>Compare against the screenshot at phone width and the widest design width: layout, spacing, type, image crops, hover and motion. If the section is editable, change a word in Live Preview and see it update.</p>
+</div>
+
+<div class="card" id="step-review">
+	<h3>Step 9. <code>/review</code>, then fix <span class="tag claude">Claude</span> <span class="tag you">You pick</span></h3>
+	<p>Type <code>/review</code>. A separate, read-only reviewer checks the change against your own words and the house rules. You say which findings to fix ("fix 1 and 3"). Repeat steps 7–9 per section.</p>
+</div>
+
+<div class="card" id="step-retro">
+	<h3>Step 10. <code>/retro</code> at the end of a session <span class="tag claude">Claude</span> <span class="tag you">You approve</span></h3>
+	<p>Turns the corrections you made this session into lasting rules, so the same mistake doesn't come back. See <a href="#skill-retro">/retro</a>.</p>
+</div>
+
+<div class="card" id="step-check">
+	<h3>Step 11. Report and pre-launch check <span class="tag you">You</span> <span class="tag script">Script</span></h3>
+	<p><code>npm run report</code> any time: what is built, section by section. Before launch: <code>npm run check</code> (exits with an error while a blocker remains), then <code>npm run build</code> and <code>npm run lint</code>. Also fill in the per-client settings: <code>sanity/branding.js</code> (Studio logo, CMS guide link), <code>public/cms-guide.html</code>, <code>data/config/contact.js</code>, <code>data/config/redirects.mjs</code>, and Studio → SEO Settings.</p>
+</div>
+
+<div class="card" id="step-launch">
+	<h3>Step 12. Launch <span class="tag you">You</span> <span class="tag web">Browser</span></h3>
+	<ul>
+		<li>Delete <code>app/(site)/design/checklist</code> (<code>/design</code> itself stays; it's noindexed).</li>
+		<li>Create the GitHub repo, add it as <code>origin</code>, push.</li>
+		<li>Import it in Vercel; copy every <code>.env.local</code> value into Vercel (Production and Preview), then redeploy. For Node to match your local 22, set <code>"engines": { "node": "22.x" }</code> in that client's <code>package.json</code>.</li>
+		<li>Sanity CORS for the live domain and www, with credentials (already done if you passed <code>--domain</code>).</li>
+		<li>Send a real contact-form message: the email arrives and the submission shows in Studio.</li>
+		<li>Invite the client in sanity.io/manage as Editor. At handover, transfer the Sanity organization to them.</li>
+	</ul>
+</div>
+
+<!-- ============ 4. SKILLS ============ -->
+<h2 id="skills">4. Every skill</h2>
+<p>All six skills run only when you type them (decision 0008). <code>/theme</code>, <code>/schema</code>, <code>/section</code> and <code>/retro</code> stop with a message if you run them in the starter. <code>/review</code> works anywhere. <code>/promote</code> runs from a client with the starter added. (<code>/page</code>, <code>/site</code> and <code>/legal</code> are ideas, not built.)</p>
+
+<div class="card" id="skill-theme">
+	<h3>/theme</h3>
+	<div class="kv">
+		<div>For</div><div>Turning the client's style guide into the design system: colors, type, radius, fonts, buttons.</div>
+		<div>When</div><div>Once per client, first, before <code>/schema</code>. Again if the style guide changes.</div>
+		<div>Reads</div><div>The screenshots in <code>docs/style-guide/</code>; the existing <code>tokens.json</code> on a re-theme.</div>
+		<div>Writes</div><div><code>docs/style-guide/tokens.json</code>; through the script, the @gen regions of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code>, <code>data/config/theme.js</code>; <code>components/ui/ButtonLink.js</code>.</div>
+		<div>Scripts</div><div><code>npm run theme</code>, <code>npm run build</code>, <code>npm run lint</code>.</div>
+		<div>Pauses</div><div>After writing <code>tokens.json</code> (check the hexes and values). After styling the buttons (check <code>/design</code>).</div>
+		<div>Never</div><div>Renames the six button variants, invents colors outside the six slots, or guesses buttons when the guide shows none (it asks).</div>
+	</div>
+</div>
+
+<div class="card" id="skill-schema">
+	<h3>/schema</h3>
+	<div class="kv">
+		<div>For</div><div>Turning the Figma design into the content structure: Sanity schemas, queries, page files, and the seed copy.</div>
+		<div>When</div><div>Once per client after <code>/theme</code>. You can limit it to some pages: <code>/schema home about</code>.</div>
+		<div>Reads</div><div><code>npm run docs -- --json</code>, every page screenshot, the optional docs, and the real files (schemas, structure, presentation, queries, navigation and contact config, page files).</div>
+		<div>Writes</div><div><code>sanity/schemaTypes/*</code>, <code>sanity/structure.js</code>, <code>sanity/presentation.js</code>, <code>data/queries/**</code>, <code>app/(site)/**/page.js</code>, <code>docs/seed/*.json</code>, and the "Shared components" list in <code>CLAUDE.md</code>.</div>
+		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-page</code>, <code>npm run remove-page</code> (after asking), <code>node scripts/check-icon.mjs</code>, <code>npm run seed -- --init</code>, <code>npm run seed -- --dry-run --offline</code>, build, lint.</div>
+		<div>Pauses</div><div>After the analysis (your answers). After Phase 1 (schemas + seed files), Phase 2 (queries), Phase 3 (page files).</div>
+		<div>Never</div><div>Follows a background doc over Figma silently, invents copy or uses lorem ipsum, runs a real seed, touches <code>seoSettings.js</code>, <code>seoField.js</code> or <code>sanity.config.js</code>, or builds section components.</div>
+	</div>
+</div>
+
+<div class="card" id="skill-section">
+	<h3>/section</h3>
+	<div class="kv">
+		<div>For</div><div>Building one section component from its screenshot, against the page's real data.</div>
+		<div>When</div><div>After the seed, once per section: <code>/section &lt;page&gt; &lt;section&gt;</code>.</div>
+		<div>Reads</div><div>That one screenshot (and the design brief if any), the page file, its query and schema, <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>IMAGE_PRESETS</code>, <code>ButtonLink.js</code>, <code>app/layout.js</code>, the shared-components list.</div>
+		<div>Writes</div><div><code>components/sections/&lt;Page&gt;/&lt;Section&gt;.js</code>, the page file, shared components in <code>components/ui/</code>, new image presets.</div>
+		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-section</code>, build, lint, <code>npm run report -- &lt;page&gt;</code>.</div>
+		<div>Pauses</div><div>Only if a field the design needs is missing from the schema or query: it stops and tells you instead of hardcoding.</div>
+		<div>Never</div><div>Edits <code>Section.js</code>, uses a <code>.text-*</code> class not in this client's <code>globals.css</code>, hardcodes CMS content, or runs <code>npm run dev</code>.</div>
+	</div>
+</div>
+
+<div class="card" id="skill-review">
+	<h3>/review</h3>
+	<div class="kv">
+		<div>For</div><div>A second opinion from a reviewer that didn't write the code.</div>
+		<div>When</div><div>After <code>/schema</code>, after each <code>/section</code>, or after any change. <code>/review main..HEAD</code> reviews a range of commits instead of uncommitted work.</div>
+		<div>Reads</div><div>Runs <code>npm run build</code>, <code>npm run lint</code>, <code>npm run report</code>, <code>git status --short</code>, <code>git diff</code>; quotes your request word for word.</div>
+		<div>Writes</div><div>Nothing.</div>
+		<div>Hands off to</div><div>The <a href="#reviewer-hook">reviewer subagent</a>, with the raw output and nothing else (no hints, no opinions).</div>
+		<div>Pauses</div><div>At the end: "Tell me which findings to fix."</div>
+		<div>Never</div><div>Fixes anything, rewords or reranks the reviewer's findings.</div>
+	</div>
+</div>
+
+<div class="card" id="skill-retro">
+	<h3>/retro</h3>
+	<div class="kv">
+		<div>For</div><div>Making sure each correction you made this session either becomes a lasting rule in the right place, or is let go on purpose.</div>
+		<div>When</div><div>At the end of a client session.</div>
+		<div>Reads</div><div>This session's conversation (your corrections, quoted); <code>docs/decisions/</code> for numbering.</div>
+		<div>Writes</div><div>Only what you approve, only in this client: <code>CLAUDE.md</code> lines, decision records <code>0100+</code>, lint rules in <code>eslint.config.mjs</code>, checks in <code>report</code>/<code>check</code>, reviewer checklist lines.</div>
+		<div>Pauses</div><div>After proposing a table of corrections, classes and where each goes. Asks when it can't tell taste from a house rule.</div>
+		<div>Never</div><div>Edits the starter, treats design taste as a house rule, or writes an item you didn't approve. It lists house rules under "Run /promote for these".</div>
+	</div>
+</div>
+
+<div class="card" id="skill-promote">
+	<h3>/promote</h3>
+	<div class="kv">
+		<div>For</div><div>Carrying a fix found in a client back into the starter, in a generic form, so the next client doesn't rediscover it.</div>
+		<div>When</div><div>After a fix or a <code>/retro</code> house rule that every client should have.</div>
+		<div>Setup</div><div>In the client, create <code>.claude/settings.local.json</code> with <code>{ "permissions": { "additionalDirectories": ["../latz-starter-2027-v1"] } }</code>, then Reload Window. Remove the file afterwards.</div>
+		<div>Reads</div><div>The fix's diff in the client, the starter's matching files, <code>CHANGELOG.md</code>, the client's <code>latzStarter</code>.</div>
+		<div>Writes</div><div>The starter's files (client values stripped), its <code>CLAUDE.md</code> or skills if the fix changes them, and the version and CHANGELOG through <code>npm run bump</code>.</div>
+		<div>Scripts</div><div>In the starter: <code>npm run build</code>, <code>npm run lint</code>, <code>npm run bump</code>.</div>
+		<div>Never</div><div>Commits or pushes, copies client design or content into the starter, or touches any other client.</div>
+	</div>
+</div>
+
+<!-- ============ 5. REVIEWER + HOOK ============ -->
+<h2 id="reviewer-hook">5. The reviewer subagent and the lint hook</h2>
+
+<div class="card">
+	<h3>The reviewer <span class="tag claude">Claude</span></h3>
+	<p><strong>What it is.</strong> A separate Claude defined in <code>.claude/agents/reviewer.md</code>. It can only read files (Read, Grep, Glob): no shell, no edits. It reviews work someone else did, so it has no reason to defend it.</p>
+	<p><strong>When it runs.</strong> Only through <code>/review</code>.</p>
+	<p><strong>What it checks.</strong> <em>Spec</em>: did the change do what you asked, judged against your quoted words (missing pieces, extras, edits to starter-owned files). <em>Standards</em>: the house rules against this project's real files: only the six color slots, <code>.text-*</code> classes that exist, spacing and radius keys, spread props, compound-query reads, <code>&lt;Section&gt;</code> and <code>&lt;ButtonLink&gt;</code> use and contrast, <code>stegaClean</code>, images through <code>SanityImage</code> with real alt text, hardcoded copy, one <code>h1</code>, schema conventions, and anything build, lint or report flagged. It ends with a "merge danger" line: can this be undone, and how much does it touch.</p>
+	<p><strong>What it can't do.</strong> See the page. It reads code, so it can't tell whether spacing matches the screenshot or a crop looks right: that's your localhost check. It also can't run anything, so it relies on the output <code>/review</code> hands it.</p>
+</div>
+
+<div class="card">
+	<h3>The lint hook <span class="tag script">Script</span></h3>
+	<p><strong>What it is.</strong> <code>scripts/hooks/lint-edited.mjs</code>, wired in <code>.claude/settings.json</code> to run after every Edit or Write Claude makes.</p>
+	<p><strong>What it does.</strong> If the edited file is <code>.js</code>, <code>.mjs</code> or <code>.jsx</code> inside the project, it runs <code>eslint --fix</code> on that one file and hands any remaining <em>errors</em> back to Claude, which fixes them before moving on. Catching a mistake right after the edit is cheaper than finding it at build time.</p>
+	<p><strong>What it skips.</strong> Warnings; files in <code>node_modules</code>, <code>.next</code> and <code>public</code>; files outside the project (so starter files edited during <code>/promote</code>). It lists at most 20 errors and counts the rest. It never blocks Claude and never breaks a session: on any failure it stays quiet.</p>
+	<p><strong>The Node catch.</strong> Claude Code runs hooks with the Node on the Windows PATH, not nvm's. On Node below 18.18 the hook says "lint hook skipped"; with no usable Node it can't run at all and you see nothing. Install Node 22.12+ system-wide (check <code>node -v</code> in PowerShell). The hook also needs <a href="#g-trust">folder trust</a>.</p>
+	<p><strong>What it can't catch.</strong> Anything ESLint doesn't know about: wrong Tailwind classes, a prop the query doesn't send, Studio schema warnings. Those are for build, report, the reviewer and you.</p>
+</div>
+
+<!-- ============ 6. SCRIPTS ============ -->
+<h2 id="scripts">6. Every script</h2>
+<p>All run with <code>npm run &lt;name&gt;</code> from the project folder. Flags go after <code>--</code> (<code>npm run seed -- --dry-run</code>). <strong>Safe</strong> means read-only: run it any time. <strong>Changes</strong> means it writes files or data.</p>
+
+<div class="table-wrap"><table>
+	<thead><tr><th>Command</th><th>What it does</th><th>Reads → writes</th><th>Who</th><th>Flags</th><th>Where</th><th>Kind</th></tr></thead>
+	<tbody>
+		<tr><td><code>npm run dev</code></td><td>Dev server on :3000: site, Studio, <code>/start-here</code>, <code>/handbook</code></td><td>project → nothing</td><td>You only</td><td>–</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run build</code></td><td>Production build, then <code>postbuild</code> makes the sitemap and robots.txt</td><td>project → <code>.next/</code>, <code>public/sitemap*.xml</code>, <code>robots.txt</code> (ignored by git)</td><td>Either</td><td>–</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm start</code></td><td>Runs a finished build (what Vercel does)</td><td>.next → nothing</td><td>You</td><td>–</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run lint</code></td><td>ESLint over the whole project</td><td>code → nothing</td><td>Either</td><td>–</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run sitemap</code> / <code>postbuild</code></td><td>Sitemap and robots.txt (runs automatically after build)</td><td>build → <code>public/</code></td><td>Automatic</td><td>–</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run email:dev</code></td><td>Preview the contact-form emails on :3001</td><td>emails → nothing</td><td>You</td><td>–</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run docs</code></td><td>What <code>/schema</code> and <code>/section</code> will read in <code>docs/</code>; flags misnamed screenshots (exits 1 if any)</td><td>docs → nothing</td><td>Either</td><td><code>--json</code></td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run report</code></td><td>What is actually built, per page and section, plus copy state and traps. Always exits 0</td><td>docs, schemas, queries, pages, components, seed → nothing</td><td>Either</td><td><code>&lt;slug&gt;…</code>, <code>--json</code></td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run check</code></td><td>Pre-launch check: blockers (exit 1) and warnings, plus the off-machine list</td><td>project, names in <code>.env.local</code> (never values) → nothing</td><td>You (Claude may)</td><td>–</td><td>Both (meant for clients)</td><td>Safe</td></tr>
+		<tr><td class="wrap"><code>node scripts/check-icon.mjs &lt;names&gt;</code></td><td>Confirms <code>@sanity/icons</code> names exist and prints the import line</td><td>node_modules → nothing</td><td>Either</td><td>icon names</td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run theme</code></td><td>tokens.json → the @gen regions</td><td><code>docs/style-guide/tokens.json</code> → <code>tailwind.config.js</code>, <code>globals.css</code>, <code>layout.js</code>, <code>theme.js</code></td><td>Either</td><td><code>--init</code> (blank tokens file), <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
+		<tr><td><code>npm run new-page</code></td><td>Stub schema + query + page file, registered in <code>index.js</code>, <code>structure.js</code>, <code>presentation.js</code>. Skips what exists</td><td>→ those files</td><td>Either</td><td><code>&lt;slug&gt;</code>, <code>--title "…"</code>, <code>--icon Name</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
+		<tr><td><code>npm run remove-page</code></td><td>Deletes a page's schema, query, page folder and section components, and unregisters it. Leaves navigation content alone. Runs without asking when you run it</td><td>→ deletes files</td><td>You, or Claude after asking</td><td><code>&lt;slug&gt;</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
+		<tr><td><code>npm run new-section</code></td><td>Section component stub, imported and placed on the page in screenshot order</td><td>docs → component + page file</td><td>Either</td><td><code>&lt;page&gt; &lt;section&gt;</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
+		<tr><td><code>npm run seed</code></td><td>Writes <code>docs/seed/*.json</code> into Sanity as published content, fill-empty only</td><td>seed files, <code>.env.local</code> → Sanity</td><td>You only (Claude: dry runs and <code>--init</code>)</td><td><code>--dry-run</code>, <code>--dry-run --offline</code>, <code>&lt;slug&gt;…</code>, <code>--force</code>, <code>--init &lt;slug&gt;</code>, <code>--help</code></td><td>Client (refuses in starter)</td><td>Changes (dry runs are safe)</td></tr>
+		<tr><td><code>npm run bump</code></td><td>Version + CHANGELOG entry; appends if a bump is already uncommitted. Warns if HANDBOOK.html misses a skill or script</td><td>→ <code>package.json</code>, lockfile, <code>CHANGELOG.md</code></td><td>Either (via <code>/promote</code>)</td><td><code>patch|minor|major "&lt;line&gt;"</code>, <code>--section Fixed</code></td><td><span class="tag plain">Starter only</span></td><td>Changes</td></tr>
+		<tr><td><code>npm run new-client</code></td><td>Creates a client project (see step 1)</td><td>starter → new folder, Sanity, <code>.env.local</code></td><td>You only</td><td><code>--name</code> (required), <code>--domain</code>, <code>--dir</code>, <code>--org</code>, <code>--skip-sanity</code>, <code>--skip-install</code></td><td><span class="tag plain">Starter only</span></td><td>Changes</td></tr>
+		<tr><td><code>scripts/hooks/lint-edited.mjs</code></td><td>The lint hook (section 5)</td><td>edited file → fixes it</td><td>Automatic</td><td>–</td><td>Both</td><td>Changes (auto-fixes)</td></tr>
+	</tbody>
+</table></div>
+<p><code>new-client</code> removes <code>new-client</code> and <code>bump</code> from every client copy. Shared helpers live in <code>scripts/lib/</code> (argument parsing, name conversions, newline-safe file edits, reading <code>docs/</code>, the report and seed logic, the handbook check).</p>
+
+<!-- ============ 7. CHECKS ============ -->
+<h2 id="checks">7. Checks and tests</h2>
+<p>No single check proves a section is right. Each one sees a different slice.</p>
+<div class="table-wrap"><table>
+	<thead><tr><th>Check</th><th>When</th><th>Proves</th><th>Doesn't prove</th></tr></thead>
+	<tbody>
+		<tr><td><code>npm run build</code></td><td>After every change (Claude runs it)</td><td>The site compiles: imports resolve, no syntax errors, pages render with or without Sanity</td><td>That it looks right; Studio schema warnings (unknown group, duplicate field)</td></tr>
+		<tr><td><code>npm run lint</code></td><td>After every change</td><td>No ESLint errors across the project</td><td>Wrong Tailwind classes, wrong data wiring</td></tr>
+		<tr><td>Lint hook</td><td>Automatically, every edit</td><td>The file Claude just touched has no lint errors</td><td>Anything beyond that one file; warnings</td></tr>
+		<tr><td><code>npm run docs</code></td><td>Whenever <code>docs/</code> changes</td><td>Screenshot names are valid and unique</td><td>That the screenshots are the final design</td></tr>
+		<tr><td><code>npm run report</code></td><td>Any time; <code>/section</code> ends with it</td><td>Per section: schema group, query, component, real (not stub), on the page, props spread. Compound-query traps. Open <code>_todo</code> notes</td><td>That the fields used are the right ones, or the layout matches</td></tr>
+		<tr><td><code>npm run seed -- --dry-run --offline</code></td><td>After editing seed files</td><td>Seed files are valid JSON and their keys exist in the schemas</td><td>Anything about Sanity</td></tr>
+		<tr><td><code>npm run seed -- --dry-run</code></td><td>Before every real seed; to see if copy is in Sanity</td><td>Exactly what would be written and which drafts touched; "nothing to do" means seeded</td><td>That the copy is correct</td></tr>
+		<tr><td><code>/review</code> + reviewer</td><td>After each <code>/schema</code> or <code>/section</code></td><td>The change matches your words and the house rules, as far as code can show</td><td>Visual match, behavior in the browser</td></tr>
+		<tr><td>Studio</td><td>After schema changes</td><td>No red or yellow warnings on documents</td><td>–</td></tr>
+		<tr><td>Localhost</td><td>After each section</td><td>It looks and behaves like the design</td><td>–</td></tr>
+		<tr><td><code>npm run check</code></td><td>Before launch</td><td>Env names set, placeholders replaced, buttons styled, theme run, checklist page gone, pages registered, seed files present</td><td>Anything off the machine (it lists those)</td></tr>
+	</tbody>
+</table></div>
+
+<div class="card">
+	<h3>Before you call a section done</h3>
+	<ol>
+		<li><code>npm run build</code> and <code>npm run lint</code> pass.</li>
+		<li><code>npm run report -- &lt;page&gt;</code> shows the section as <code>done</code> and the page has no trap.</li>
+		<li>It matches the screenshot on localhost at phone and full width, including hover and motion.</li>
+		<li>If editable, a change in Live Preview shows up on the page.</li>
+		<li><code>/review</code> run and the findings you care about fixed.</li>
+	</ol>
+</div>
+
+<div class="card">
+	<h3>Before launch</h3>
+	<ol>
+		<li><code>npm run report</code>: every section <code>done</code>, no traps, no open notes.</li>
+		<li><code>npm run seed -- --dry-run</code> says "nothing to do".</li>
+		<li><code>npm run check</code>: no blockers; warnings reviewed.</li>
+		<li><code>npm run build</code> and <code>npm run lint</code> pass.</li>
+		<li><code>app/(site)/design/checklist</code> deleted.</li>
+		<li>The off-machine list: CORS, Vercel env vars, real contact-form test, client invited.</li>
+	</ol>
+</div>
+
+<!-- ============ 8. SAFETY ============ -->
+<h2 id="safety">8. Safety rails</h2>
+<p>The rules live in <code>.claude/settings.json</code>. Type <code>/permissions</code> in Claude Code to see them. Each rule exists for Git Bash and again for PowerShell.</p>
+<div class="table-wrap"><table>
+	<thead><tr><th>List</th><th>Commands</th><th>Why</th></tr></thead>
+	<tbody>
+		<tr><td><strong>Allowed</strong> (no prompt)</td><td class="wrap"><code>npm run build</code>, <code>lint</code>, <code>theme</code>, <code>docs</code>, <code>new-page</code>, <code>new-section</code>, <code>check</code>, <code>report</code>, <code>bump</code>; <code>npm run seed -- --dry-run …</code> and <code>npm run seed -- --init …</code>; <code>node scripts/check-icon.mjs</code>; <code>git status</code>, <code>git diff</code>, <code>git log</code>, <code>git show</code></td><td>Read-only, or writes local files you review in the diff</td></tr>
+		<tr><td><strong>Ask</strong> (your OK each time)</td><td class="wrap"><code>npm install</code>, <code>npm ci</code>, <code>npm run remove-page</code>, <code>git commit</code></td><td>Change dependencies, delete files, or record history</td></tr>
+		<tr><td><strong>Denied</strong></td><td class="wrap"><code>git push</code>, <code>vercel</code>, <code>npx vercel</code>; reading <code>.env</code>, <code>.env.local</code>, <code>.env.*.local</code>, <code>.env.production</code>, <code>.env.development</code></td><td>A push is a deploy (0007); secrets stay out of the conversation (0005)</td></tr>
+		<tr><td><strong>Anything else</strong></td><td>A real <code>npm run seed</code>, <code>--force</code>, <code>git add</code>, switching branches…</td><td>Not listed, so Claude asks</td></tr>
+	</tbody>
+</table></div>
+<p>A rule matches the command exactly as written. <code>npm run build 2>&amp;1</code> or <code>npm run lint &amp;&amp; …</code> no longer matches the allow rule and prompts, which is why Claude is told to run commands plain, and through Git Bash. File edits follow the permission mode you pick in Claude Code.</p>
+<p>Some rules are only in <code>CLAUDE.md</code>, not enforced: Claude never starts <code>npm run dev</code>, never edits the starter in a normal session, commits only when asked. Claude follows them; nothing technically stops it.</p>
+<div class="warn">
+	<strong class="head">Guardrails, not a vault</strong>
+	These rules prevent mistakes. They don't make the machine secure: a command not covered by a rule could still read a file, and you can approve anything. So secrets stay out of the repo and out of code, and tokens are never <code>NEXT_PUBLIC_</code>.
+</div>
+<p><strong>What lives only on your machine</strong> (git ignores it, so it's never in a client copy or on GitHub): <code>.env.local</code> (also in Vercel's settings), <code>.claude/settings.local.json</code>, your Sanity login, <code>node_modules</code>, the build output.</p>
+
+<!-- ============ 9. IMPROVE ============ -->
+<h2 id="improve">9. How the system gets better</h2>
+
+<h3>Decision records</h3>
+<p>Write one when you make a choice someone might later want to undo, with a reason worth keeping: a structural choice, a "we don't do X", a trade-off. Five to fifteen lines: Status, Decision, Why, Consequences. Starter records are <code>0001</code>–<code>0099</code>; a client's own start at <code>0100</code> so the two never collide. To change a decision, never work around it quietly: write a new record, set the old one's Status to "Superseded by NNNN", and leave its text alone. Read them before changing anything structural; Claude and the reviewer do.</p>
+
+<h3>From a correction to a rule: /retro</h3>
+<p><code>/retro</code> sorts each correction into one class:</p>
+<div class="table-wrap"><table>
+	<thead><tr><th>Class</th><th>What it is</th><th>Where it goes</th></tr></thead>
+	<tbody>
+		<tr><td>Design taste</td><td>How something looks: spacing, sizes, colors, motion</td><td>This client only, if at all. Never the starter: every client's Figma is different.</td></tr>
+		<tr><td>Client decision</td><td>Behavior or content structure for this client</td><td>A client decision record (<code>0100+</code>)</td></tr>
+		<tr><td>House rule</td><td>How you build every site. Needs evidence: said twice in the session, or "always"/"never"/"every client"</td><td>Applied in this client, then listed for <code>/promote</code></td></tr>
+		<tr><td>One-off</td><td>A normal mistake, no pattern</td><td>Nothing</td></tr>
+	</tbody>
+</table></div>
+<p>A house rule takes the strongest form that works, in this order: a lint rule (caught on every edit), a script check (<code>report</code> or <code>check</code>), a line in the reviewer's checklist, a <code>CLAUDE.md</code> line, a decision record. A check that runs automatically beats an instruction Claude might forget.</p>
+
+<h3>How a fix gets into the starter</h3>
+<ol>
+	<li>The fix happens in a client (or <code>/retro</code> makes a house rule there).</li>
+	<li><code>/promote</code> ports a generic version to the starter, strips client values, runs build and lint there, and bumps the version.</li>
+	<li>You review the starter's <code>git diff</code>, commit and push it.</li>
+</ol>
+<p>The only other way the starter changes is a <strong>release build</strong> like this handbook: done on a branch on your explicit instruction (decision 0010).</p>
+
+<h3>Versions and the CHANGELOG <span class="tag plain">Starter only</span></h3>
+<p>Patch for a fix, minor for a new feature, major for anything that breaks existing client code. <code>npm run bump</code> updates <code>package.json</code> and the lockfile and adds the dated CHANGELOG entry; a second bump before you commit appends to the same entry instead of bumping twice. It also warns when HANDBOOK.html doesn't mention a skill or an npm script, so this handbook doesn't drift.</p>
+
+<h3>Why old clients don't update automatically</h3>
+<p>Each client is a full copy that has been themed, built and edited. There is no link back to the starter, and merging a starter change into a finished site could break it. So a starter fix only reaches new clients. To bring one into an existing client, port it by hand, one project at a time, checking against the CHANGELOG since that client's <code>latzStarter</code> version.</p>
+
+<!-- ============ 10. HABITS ============ -->
+<h2 id="habits">10. Working habits</h2>
+<div class="table-wrap"><table>
+	<thead><tr><th>Habit</th><th>Why</th></tr></thead>
+	<tbody>
+		<tr><td><strong>Plan first</strong> for anything bigger than a small fix (<code>/plan</code> or the mode indicator)</td><td>A wrong plan costs a minute to correct; wrong code costs a rewrite.</td></tr>
+		<tr><td><strong>One session per task</strong>: <code>/theme</code>, <code>/schema</code>, or a few sections</td><td>Claude works best with only what the task needs in its <a href="#g-context">context</a>. Old material crowds out the details that matter now.</td></tr>
+		<tr><td><strong>Start fresh</strong> when the context indicator shows the window filling up</td><td>Past that point older detail gets summarized and Claude can lose track of rules. Everything durable is in files, so a new session loses nothing.</td></tr>
+		<tr><td><strong>Commit before big steps</strong></td><td><a href="#g-rewind">Rewind</a> doesn't undo what scripts or Bash changed (<code>npm run theme</code>, <code>new-page</code>, <code>new-section</code>). A commit does.</td></tr>
+		<tr><td><strong>Effort</strong>: medium by default, higher for debugging and hard problems</td><td>Higher effort thinks longer: worth it when the problem is hard, wasted when it isn't.</td></tr>
+		<tr><td><strong>Model</strong>: Opus 5.5 on medium for building (<code>/theme</code>, <code>/schema</code>, <code>/section</code>, <code>/retro</code>); high effort for audits and hard debugging; Sonnet for straightforward doc and text edits</td><td>Building needs judgment; plain text edits don't, and a lighter model is faster and cheaper there.</td></tr>
+		<tr><td><strong>After each section</strong>: check on localhost, <code>/review</code>, fix what matters. <code>/retro</code> at the end of the session</td><td>Problems are cheapest to fix while the section is fresh, and the retro keeps them from coming back.</td></tr>
+	</tbody>
+</table></div>
+
+<!-- ============ 11. TROUBLESHOOTING ============ -->
+<h2 id="trouble">11. Troubleshooting</h2>
+<div class="table-wrap"><table>
+	<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+	<tbody>
+		<tr><td>The lint hook never reports anything, or says "lint hook skipped"</td><td>The Node on the Windows PATH is too old or missing. Hooks use it, not nvm's Node.</td><td>Run <code>node -v</code> in PowerShell (not Git Bash). Install Node 22.12+ system-wide, then restart VS Code.</td></tr>
+		<tr><td>Claude asks permission for everything and the lint hook never runs</td><td>The folder isn't <a href="#g-trust">trusted</a>, so <code>.claude/settings.json</code> is ignored.</td><td>Trust the folder when VS Code / Claude Code asks (or in VS Code's Workspace Trust settings), then reload.</td></tr>
+		<tr><td>Claude prompts for a command that should be allowed</td><td>The command was decorated (<code>2>&amp;1</code>, <code>&amp;&amp;</code>, <code>; echo</code>), run in PowerShell with a different form, or simply isn't on the list.</td><td>Ask Claude to run it exactly as the skill writes it, through the Bash tool. Check <code>/permissions</code>.</td></tr>
+		<tr><td>Hundreds of "tarball data … seems to be corrupted" or <code>TAR_ENTRY_ERROR</code> during install</td><td>A corrupted npm cache, not the project.</td><td><code>npm cache clean --force</code>, delete <code>node_modules</code>, <code>npm ci</code>.</td></tr>
+		<tr><td><code>npm ci</code> refuses with an engine error</td><td>Node is older than 22.12 (<code>engine-strict</code> in <code>.npmrc</code>).</td><td>Upgrade Node.</td></tr>
+		<tr><td>A skill or script says "This is the starter"</td><td>You're in the starter folder, or Claude is.</td><td>Open the client folder. Client work never happens in the starter.</td></tr>
+		<tr><td>The starter shows up in a normal client session (Claude can see or edit it)</td><td><code>.claude/settings.local.json</code> from a <code>/promote</code> is still there.</td><td>Delete that file in the client, Reload Window.</td></tr>
+		<tr><td>A page shows its placeholder title even though Sanity has content</td><td>The compound-query trap: the query returns <code>{ page, … }</code> but the page reads <code>data?.title</code>.</td><td><code>npm run report</code> names the trap. Read from <code>data?.page</code>.</td></tr>
+		<tr><td>A prop is always empty</td><td>The query's projection doesn't include that field.</td><td>Add it to the query (or ask <code>/schema</code>).</td></tr>
+		<tr><td>Studio shows red or yellow warnings, but the build passed</td><td>The build only checks that files compile; Sanity checks the schema when Studio loads it (unknown group, duplicate field).</td><td>Open <code>/latz-studio</code> after every schema change and fix what it shows.</td></tr>
+		<tr><td>A <code>.text-*</code> class (or <code>text-lg</code>) does nothing</td><td>It isn't defined in this client's <code>app/globals.css</code>; Tailwind's sizes are switched off.</td><td>Use a class that exists (see <code>/design</code>), or add the style through <code>/theme</code>.</td></tr>
+		<tr><td><code>npm run theme</code> fails with "missing @gen markers"</td><td>Someone edited inside a generated region and removed its markers.</td><td>Restore the marker lines (from git, or from the starter).</td></tr>
+		<tr><td>Live Preview only updates when you publish</td><td>The refresh handler for draft edits broke, usually after a next-sanity upgrade.</td><td>Check <code>components/ui/VisualEditingClient.js</code>.</td></tr>
+		<tr><td>Studio won't load on the live domain</td><td>The domain isn't in Sanity CORS, or "Allow credentials" is off.</td><td><code>npx sanity cors add https://domain --credentials</code> (and www).</td></tr>
+		<tr><td><code>npm run seed</code> fails with HTTP 401 or 403</td><td><code>SANITY_API_TOKEN</code> is missing or isn't an Editor token for this project.</td><td>Make an Editor token in sanity.io/manage → API → Tokens and put it in <code>.env.local</code>.</td></tr>
+		<tr><td>A screenshot is ignored, or a section is missing from the report</td><td>Its file name doesn't match the pattern.</td><td><code>npm run docs</code> lists it; rename it.</td></tr>
+	</tbody>
+</table></div>
+
+<!-- ============ 12. QUICK REFERENCE ============ -->
+<h2 id="quick">12. Quick reference</h2>
+<div class="card">
+	<h3>The flow</h3>
+	<div class="flow" role="img" aria-label="The per-client flow">
+		<div class="box script"><b>1</b>new-client</div><div class="arrow"></div>
+		<div class="box you"><b>2</b>docs/</div><div class="arrow"></div>
+		<div class="box claude"><b>3</b>/theme</div><div class="arrow"></div>
+		<div class="box you"><b>4</b>/design</div><div class="arrow"></div>
+		<div class="box claude"><b>5</b>/schema</div><div class="arrow"></div>
+		<div class="box you"><b>6</b>seed</div><div class="arrow"></div>
+		<div class="box claude"><b>7</b>/section · /review</div><div class="arrow"></div>
+		<div class="box you"><b>8</b>check · launch</div>
+	</div>
+</div>
+<div class="card">
+	<h3>Commands</h3>
+	<div class="table-wrap"><table>
+		<tbody>
+			<tr><td><code>npm run dev</code></td><td>Dev server (you only)</td></tr>
+			<tr><td><code>npm run docs</code></td><td>What's in <code>docs/</code></td></tr>
+			<tr><td><code>npm run theme</code></td><td>Tokens → design system</td></tr>
+			<tr><td><code>npm run new-page -- &lt;slug&gt;</code></td><td>Scaffold a page</td></tr>
+			<tr><td><code>npm run new-section -- &lt;page&gt; &lt;section&gt;</code></td><td>Scaffold a section</td></tr>
+			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page</td></tr>
+			<tr><td><code>npm run seed -- --dry-run</code> then <code>npm run seed</code></td><td>Copy into Sanity</td></tr>
+			<tr><td><code>npm run report</code></td><td>What's built</td></tr>
+			<tr><td><code>npm run check</code></td><td>Pre-launch</td></tr>
+			<tr><td><code>npm run build</code> · <code>npm run lint</code></td><td>Build, lint</td></tr>
+		</tbody>
+	</table></div>
+</div>
+<div class="card">
+	<h3>Skills</h3>
+	<div class="table-wrap"><table>
+		<tbody>
+			<tr><td><code>/theme</code></td><td>Style guide → colors, type, buttons. Once per client.</td></tr>
+			<tr><td><code>/schema</code></td><td>Figma → schemas, queries, pages, seed files. Three approved phases.</td></tr>
+			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>One section component.</td></tr>
+			<tr><td><code>/review [range]</code></td><td>Read-only second opinion. You pick the fixes.</td></tr>
+			<tr><td><code>/retro</code></td><td>Corrections → lasting rules. End of session.</td></tr>
+			<tr><td><code>/promote</code></td><td>Client fix → starter.</td></tr>
+		</tbody>
+	</table></div>
+</div>
+
+<!-- ============ 13. IDEAS ============ -->
+<h2 id="ideas">13. Ideas behind it</h2>
+<div class="card">
+	<h3>Tactical vs strategic programming</h3>
+	<p>Tactical work gets today's site out the door; strategic work makes the next site easier. Every client build is tactical. <code>/retro</code>, <code>/promote</code> and the decision records are the strategic part: a little time each session so the system gets better instead of piling up workarounds.</p>
+</div>
+<div class="card">
+	<h3>Deterministic over instructions</h3>
+	<p>A script or a lint rule does the same thing every time; an instruction in a document can be skipped, misread or forgotten. So anything that can be checked or done mechanically is a script, and the house-rule ladder prefers a lint rule over a <code>CLAUDE.md</code> line.</p>
+</div>
+<div class="card">
+	<h3>Small context</h3>
+	<p>Claude does its best work when it holds only what the task needs. That's why it's one session per task, one section at a time, and why scripts summarize (<code>docs</code>, <code>report</code>) instead of Claude reading every file.</p>
+</div>
+<div class="card">
+	<h3>A reviewer that didn't write the code</h3>
+	<p>Whoever wrote something tends to see what they meant, not what's there. The reviewer starts fresh, reads only your words and the real files, and can't edit, so it has nothing to defend. You still decide what gets fixed.</p>
+</div>
+<div class="card">
+	<h3>Decisions in the repo</h3>
+	<p>The reasons behind the build live next to the code in <code>docs/decisions/</code>, not in someone's memory or a chat. Anyone (you in a year, Claude in a new session, a future helper) can see why before changing it, and a change of mind is written down instead of quietly worked around.</p>
+</div>
+
+<p class="back"><a href="#how-to-read">Back to top</a> · <a href="/start-here" data-file="START-HERE.html">Start Here checklist</a></p>
+
+</main>
+</div>
+
+<script>
+(function () {
+	// Opened straight from disk: point dev-server links at the sibling file.
+	if (location.protocol === 'file:') {
+		document.querySelectorAll('a[data-file]').forEach(function (a) {
+			a.setAttribute('href', a.getAttribute('data-file'));
+		});
+	}
+})();
+</script>
+</body>
+</html>
