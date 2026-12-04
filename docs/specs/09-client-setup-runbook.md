@@ -48,7 +48,7 @@ npm run new-client -- --name "Client Name" --domain clientdomain.com
 - Slug comes from the name. Folder: `latz-v2/<year>/<slug>` (from `LATZ_CLIENTS_DIR`); `--dir <path>` overrides it and always wins.
 - `--org <sanityOrgId>` puts the Sanity project in an existing org. Without it, a new org is created.
 - `--domain` is the client's live domain **without** www. It sets `NEXT_PUBLIC_SITE_URL=https://www.<domain>` in `.env.local` (www is canonical) and the Sanity CORS origins. Without it, it warns: set both by hand (A4 / B3).
-- **Sanity CORS** (all with credentials): `http://localhost:3000`, `https://<domain>`, `https://www.<domain>` and the dev preview `https://<slug>.latzwebdesign.com`. Apex and www are harmless before launch and save a launch step; the preview origin is removed at B3. (The preview origin is added by `new-client` from 1.7.0 + Pass 1b; until then add it by hand: `npx sanity cors add https://<slug>.latzwebdesign.com --credentials`.)
+- **Sanity CORS** (all with credentials): `http://localhost:3000`, `https://<domain>`, `https://www.<domain>` and the dev preview `https://<slug>.latzwebdesign.com`. Apex and www are harmless before launch and save a launch step; the preview origin is removed at B3.
 - It may open a Sanity login in the browser.
 
 **Check the output:** `✓ latz-starter v1.7.0 (<commit>)`, `✓ Spam honeypot field: f_xxxxxx`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: ...` for each origin above, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `Committed on main (not pushed)`. LF/CRLF warnings are harmless.

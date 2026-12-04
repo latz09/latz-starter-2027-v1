@@ -3,7 +3,7 @@
 **Latz Web Design, Claude Code project**
 **Started:** Dec 4, 2026, from the read-only audit of latz-starter 1.6.2 (Claude Code, Dec 3-4). Planned as 1.6.3, released as **1.7.0** (new features: `email-domain`, `check --launch`). The file keeps its name because other docs link to it.
 **Rule (Jordan, Dec 4):** everything in this list is fixed and patched in the starter **before** the starter is used on a real client. Only the starter template is in scope (no checks on existing live clients).
-**Status:** Pass 1 (code + checks) **done**, commit `6745a40` on `release/1.7.0`. Pass 2 (docs) **done** on the same branch. **Pass 1b** (small code follow-ups, below) to do on this branch before the merge. Then verification on a fresh throwaway client.
+**Status:** Pass 1 (code + checks) **done**, commit `6745a40` on `release/1.7.0`. Pass 2 (docs) **done** on the same branch. **Pass 1b** (small code follow-ups, below) **done** on the same branch. Then verification on a fresh throwaway client.
 
 **Plan:** a release build per decision 0010 on `release/1.7.0`: (1) code + checks, (2) docs pass driven by runbook 09, (1b) the code follow-ups the docs pass found. Then run the verification list (bottom) on a **fresh throwaway client made from 1.7.0** (`npm run new-client -- --org obe0ky18u ...`), following the new runbook end to end, not on `insights-test`. Then Jordan sends runbook 09, spec 07 and this doc to the claude.ai Project chat, which updates the Project copies.
 
@@ -55,7 +55,7 @@
 
 ## Pass 2: docs (driven by runbook 09): done Dec 4
 
-Decided in the docs pass (Jordan): one numbering everywhere, the runbook's A1-A6 (A5.1-A5.6 for the build) and B1-B6; 0005, 0015, 0017 and 0018 get full superseding records (0022-0025) rather than notes; `email-domain` stays Jordan-only, so it is **not** in the allow list (the line below said otherwise).
+Decided in the docs pass (Jordan): one numbering everywhere, the runbook's A1-A6 (A5.1-A5.6 for the build) and B1-B6; 0005, 0015, 0017 and 0018 get full superseding records (0022-0025) rather than notes; `email-domain` stays Jordan-only, so it is **not** in the allow list (the line below said otherwise). Resend ownership (B6, decision 0020): the account belongs to the client, noted in the hand-off; Jordan keeps the login unless the client wants their own.
 
 - One step numbering across runbook, START-HERE, HANDBOOK, README; cross-references fixed.
 - Order: `check` after transfer/Neon/domain (B4), in CLAUDE.md, HANDBOOK and README too.

@@ -40,6 +40,15 @@ const STARTER_PRIVACY_DATE = 'December 3, 2026';
 // Never a client's sending domain or live URL host.
 const NOT_CLIENT_HOST = /(^|\.)(latzwebdesign\.com|resend\.dev|vercel\.app)$/i;
 const SANITY_API_VERSION = 'v2025-02-19';
+// This client's dev preview host (decision 0021): package.json name is the
+// client slug new-client wrote.
+let PREVIEW_HOST = '<client-slug>.latzwebdesign.com';
+try {
+	const slug = JSON.parse(read('package.json') || '{}').name;
+	if (slug) PREVIEW_HOST = `${slug}.latzwebdesign.com`;
+} catch {
+	// keep the placeholder
+}
 
 // Rejects after `ms`, so a slow service never hangs the check.
 const timeout = (ms) =>
@@ -87,9 +96,10 @@ if (LAUNCH) await checkLeadsPrivate(env);
 checkPrivacyDate();
 if (LAUNCH) {
 	const seoFetch = read('utils/cms/fetchSeoSettings.js') || '';
-	blocker(!/revalidate:\s*10\b/.test(seoFetch), /revalidate:\s*10\b/.test(seoFetch)
-		? 'utils/cms/fetchSeoSettings.js still caches for 10 s: set revalidate to 300 for launch'
-		: 'SEO settings cache raised for launch (fetchSeoSettings.js)');
+	const seoCache = seoFetch.match(/revalidate:\s*(\d+)/)?.[1];
+	blocker(seoCache === '300', seoCache === '300'
+		? 'SEO settings cache raised for launch (fetchSeoSettings.js)'
+		: `utils/cms/fetchSeoSettings.js ${seoCache ? `caches for ${seoCache} s` : 'has no revalidate value'}: set revalidate to 300 for launch`);
 }
 
 // ── Client Insights (decision 0018) ─────────────────────────────────────────
@@ -140,7 +150,7 @@ function parseEnv(text) {
 // must be the real https address, not a placeholder.
 function checkSiteUrl(url) {
 	if (!url) {
-		blocker(false, 'NEXT_PUBLIC_SITE_URL is set (sitemap and metadata fall back to example.com without it; new-client sets it from --domain)');
+		blocker(false, 'NEXT_PUBLIC_SITE_URL is set (the sitemap falls back to example.com without it; new-client sets it from --domain)');
 		return;
 	}
 	blocker(true, 'NEXT_PUBLIC_SITE_URL is set');
@@ -399,7 +409,8 @@ function print() {
 
 	console.log(c.bold('\nStill to do off the machine (check by hand):'));
 	for (const m of [
-		'Add the live domain to Sanity CORS (Allow credentials)',
+		`Preview domain ${PREVIEW_HOST} removed from the Vercel project before the transfer (B1)`,
+		`Sanity CORS is exactly localhost, apex and www (with credentials): preview origin https://${PREVIEW_HOST} removed (B3)`,
 		'Copy every .env.local value into Vercel (all three environments), FORM_TOKEN_SECRET and CRON_SECRET included; never an empty DATABASE_URL (Neon creates it)',
 		'Journey store: project moved to the client\'s Pro team first (integrations don\'t move with a transfer), then Neon added there (D.C. region, all three environments, no prefix), npm run insights-db, then redeploy',
 		'Vercel → Deployment Protection = Only Preview Deployments (production public); Web Analytics enabled',

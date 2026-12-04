@@ -231,6 +231,11 @@ export function loadSeedFiles(root, { only = [] } = {}) {
 			}
 			const id = raw._id || (Array.isArray(json) ? undefined : type);
 			if (!id) return problems.push(`${where}: list items need an "_id" (a stable id keeps re-runs from duplicating)`);
+			// Leads come only from the contact form API, with private leads.<uuid>
+			// IDs (decision 0019). A seeded lead would have a public root ID.
+			if (type === 'contactForm' || String(id).startsWith('leads.')) {
+				return problems.push(`${where}: leads (contactForm) are never seeded; they come only from the contact form API (decision 0019)`);
+			}
 			const schema = schemas.get(type);
 			if (!schema) return problems.push(`${where}: no document type "${type}" in sanity/schemaTypes/`);
 			const n = normalizeDoc(raw, { type, id, knownNames: schema.names });

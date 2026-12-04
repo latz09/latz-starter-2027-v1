@@ -22,7 +22,9 @@
 //                          <LATZ_CLIENTS_DIR>/<current year>/<client-slug> if that
 //                          environment variable is set (the year folder is created
 //                          if needed), else ../<client-slug>, next to the starter
-//   --domain <domain>      live domain, added to Sanity CORS (https://domain + https://www.domain)
+//   --domain <domain>      live domain, added to Sanity CORS (https://domain + https://www.domain).
+//                          The dev preview origin https://<client-slug>.latzwebdesign.com is
+//                          always added (decision 0021); it comes off at launch (runbook B3)
 //   --org <orgId>          use an existing Sanity organization instead of creating one
 //   --skip-sanity          copy + install + commit only, no Sanity provisioning
 //   --skip-install         skip npm ci (Sanity steps need it, so this implies --skip-sanity)
@@ -167,7 +169,7 @@ if (major < 22 || (major === 22 && minor < 12)) {
 console.log(c.bold(`\nNew Latz client: ${clientName}`));
 console.log(c.dim(`  folder: ${targetDir} (${targetSource})`));
 if (domain) console.log(c.dim(`  domain: ${domain}`));
-else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (sitemap and metadata fall back to example.com). Set it by hand later.'));
+else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (the sitemap falls back to example.com). Set it by hand later.'));
 if (skipSanity) console.log(c.dim('  Sanity: skipped'));
 
 // ── 1. copy ────────────────────────────────────────────────────────────────
@@ -240,14 +242,27 @@ replaceInFile(path.join(targetDir, 'data/config/contact.js'), [
 	["autoResponseClosing: 'CLIENT_NAME'", `autoResponseClosing: ${jsString(clientName)}`],
 	["honeypotField: 'f_starter'", `honeypotField: '${honeypotField}'`],
 ]);
+// The dev preview (<slug>.latzwebdesign.com) is not a new source: a click from
+// it after launch keeps the visitor's session and last touch (decision 0021).
+// Only this client's preview host, not all of latzwebdesign.com.
+const previewHost = `${slug}.latzwebdesign.com`;
+const insightsPath = path.join(targetDir, 'data/config/insights.js');
+const REFERRERS_STARTER = "ignoredReferrers: ['calendly.com']";
+const insightsSrc = readFileSync(insightsPath, 'utf8');
+const referrersSet = insightsSrc.includes(REFERRERS_STARTER);
+if (referrersSet) {
+	replaceInFile(insightsPath, [[REFERRERS_STARTER, `ignoredReferrers: ['calendly.com', '${previewHost}']`]]);
+}
 
 // Starter-only scripts: the client repo doesn't need them.
 for (const f of ['scripts/new-client.mjs', 'scripts/bump-version.mjs']) {
 	const fp = path.join(targetDir, f);
 	if (existsSync(fp)) rmSync(fp);
 }
-ok('package.json, sanity/branding.js, data/config/contact.js');
+ok('package.json, sanity/branding.js, data/config/contact.js, data/config/insights.js');
 ok(`Spam honeypot field: ${honeypotField}`);
+if (referrersSet) ok(`Ignored referrer: ${previewHost} (the dev preview)`);
+else warn(`Couldn't find ignoredReferrers in data/config/insights.js. Add '${previewHost}' to it by hand.`);
 
 // ── 3. install ─────────────────────────────────────────────────────────────
 
@@ -311,8 +326,11 @@ if (skipSanity) {
 	ok(`Project created: ${projectId} (dataset: ${dataset})`);
 
 	// CORS: the embedded Studio needs credentials allowed on every origin it runs on.
+	// Apex and www are harmless before launch; the preview origin is removed at
+	// launch (runbook B3, decision 0021).
 	const origins = ['http://localhost:3000'];
 	if (domain) origins.push(`https://${domain}`, `https://www.${domain}`);
+	origins.push(`https://${previewHost}`);
 	for (const origin of origins) {
 		try {
 			sanity(['cors', 'add', origin, '--credentials', '--project', projectId, '--yes']);
@@ -371,7 +389,7 @@ const rel = path.relative(process.cwd(), targetDir) || '.';
 const nextSteps = [
 	`Sign up a separate Resend account as ${slug}@latzwebdesign.com, then in .env.local: RESEND_API_KEY = its full-access key,\n     CLIENT_EMAIL = the Resend account's login email during dev (the test sender only delivers there).\n     data/config/contact.js email.fromDomain stays empty until final review (npm run email-domain)`,
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
-	"Import it in your Vercel Hobby account (the dev project) and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     Optional Integrations: skip all three (Neon, Sanity, Resend). No DATABASE_URL during development: Neon is added at launch, in the client's Pro team",
+	`Import it in your Vercel Hobby account (the dev project) and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     Then set NEXT_PUBLIC_SITE_URL in Vercel to https://${previewHost} (overrides the www value; the www value comes back at launch)\n     and add ${previewHost} under Settings → Domains (wildcard DNS, no DNS step).\n     Optional Integrations: skip all three (Neon, Sanity, Resend). No DATABASE_URL during development: Neon is added at launch, in the client's Pro team`,
 	'Full setup and launch steps: START-HERE.html, or docs/specs/09-client-setup-runbook.md',
 ];
 if (!domain) nextSteps.push('No --domain given: set NEXT_PUBLIC_SITE_URL in .env.local and Vercel once the live URL is known (npm run check flags it)');
