@@ -94,18 +94,21 @@ submit under 2 seconds counts as a bot.
 **Client Insights** (decision 0018): leads carry where they came from and the
 pages the person viewed, and every visit's path goes to the client's own Neon
 Postgres. `CRON_SECRET` is already filled in too (the monthly cleanup that
-deletes journeys after 13 months); copy it to Vercel. For journeys, add Neon in
-the client's Vercel project (Optional Integrations → Neon → Add at import, Free plan; it creates `DATABASE_URL`), copy
-that one value into `.env.local` by hand (never pull into `.env.local`) and run
-`npm run insights-db`. Without `DATABASE_URL` the site works; journeys just
-aren't stored. Full launch steps: `docs/specs/09-client-setup-runbook.md`.
+deletes journeys after 13 months); copy it to Vercel. **No Neon during
+development:** you build on your Vercel Hobby account without `DATABASE_URL` (the
+site works, journeys just aren't stored, and `npm run check` only warns). At
+launch, move the project to the client's Vercel Pro team, then add Neon there
+(Storage → Create Database → Neon, Free plan; it creates `DATABASE_URL`;
+integrations don't move with a transfer, so not before), copy that one value into
+`.env.local` by hand (never pull into `.env.local`) and run `npm run insights-db`.
+Full development and launch steps: `docs/specs/09-client-setup-runbook.md`.
 
 ### 4. GitHub + Vercel
 
 1. Create the client's GitHub repo, then `git remote add origin <url> && git push -u origin main`
-2. Import the repo in Vercel
-3. Copy **every** value from `.env.local` into Vercel → Settings → Environment Variables (Production, Preview and Development), except `DATABASE_URL`: never add it by hand, not even empty (an empty one blocks the Neon integration). On the Optional Integrations screen: Neon Add, Sanity Skip, Resend Skip. `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after adding them.
-4. Deployment Protection → Only Preview Deployments (production must be public), Analytics → Enable Web Analytics.
+2. Import the repo in Vercel: your Hobby account during development (at launch the project moves to the client's Pro team)
+3. Copy **every** value from `.env.local` into Vercel → Settings → Environment Variables (Production, Preview and Development), except `DATABASE_URL`: never add it by hand, not even empty (an empty one blocks the Neon integration at launch). On the Optional Integrations screen skip all three (Neon is added at launch; Sanity and Resend are always skipped). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after adding them.
+4. Deployment Protection → Only Preview Deployments (production must be public at launch), Analytics → Enable Web Analytics.
 
 ### 5. Live domain in Sanity CORS
 

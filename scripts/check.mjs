@@ -192,7 +192,7 @@ function checkInsights(env) {
 	try { crons = JSON.parse(read('vercel.json') || '{}').crons || []; } catch { /* reported below */ }
 	warn(crons.some((cron) => cron.path === '/api/insights/cleanup'), 'vercel.json runs the monthly journey cleanup (/api/insights/cleanup)');
 	if (env) {
-		warn(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : "DATABASE_URL not set: journeys are not stored (add Neon in Vercel, copy Neon's DATABASE_URL into .env.local by hand, then npm run insights-db)");
+		warn(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : "DATABASE_URL not set: journeys are not stored. Expected during development; at launch, after moving the project to the client's Pro team, add Neon there, copy Neon's DATABASE_URL into .env.local by hand, then npm run insights-db");
 		warn(!!env.CRON_SECRET, env.CRON_SECRET ? 'CRON_SECRET is set (journey cleanup)' : 'CRON_SECRET not set: the 13-month journey cleanup refuses to run');
 	}
 }
@@ -266,12 +266,12 @@ function print() {
 	for (const m of [
 		'Add the live domain to Sanity CORS (Allow credentials)',
 		'Copy every .env.local value into Vercel (all three environments), FORM_TOKEN_SECRET and CRON_SECRET included; never an empty DATABASE_URL (Neon creates it)',
-		'Journey store: Neon added in Vercel (D.C. region, all three environments, no prefix), npm run insights-db, then redeploy',
+		'Journey store: project moved to the client\'s Pro team first (integrations don\'t move with a transfer), then Neon added there (D.C. region, all three environments, no prefix), npm run insights-db, then redeploy',
 		'Vercel → Deployment Protection = Only Preview Deployments (production public); Web Analytics enabled',
 		'Studio → SEO Settings: phone, email and site name filled in and published',
 		'Invite the client in sanity.io/manage → Members',
 		'Send a real contact form submission and confirm the email + Studio submission',
-		'Client Insights: live check with the two Neon queries (docs/specs/09-client-setup-runbook.md step 9) and Vercel → Analytics → Events',
+		'Client Insights: live check with the two Neon queries (docs/specs/09-client-setup-runbook.md B5) and Vercel → Analytics → Events',
 	]) console.log(`  ${c.dim('·')} ${m}`);
 
 	console.log('');

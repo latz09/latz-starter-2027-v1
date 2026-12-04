@@ -6,6 +6,11 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.6.2 (2026-12-04)
+
+### Changed
+- Setup and launch split into Part A, development on Jordan's Vercel Hobby account with no Neon, and Part B, launch on the client's Vercel Pro team, where Neon is added after the project transfer (integrations don't move with a transfer). START-HERE (A1-A8, B1-B6), HANDBOOK (flow, step 1b dev project, step 12 launch, glossary, scripts, troubleshooting), README and .env.example follow docs/specs/09-client-setup-runbook.md. The Neon-during-setup messages in check.mjs, new-client.mjs and insights-db.mjs are reworded to match; a missing DATABASE_URL stays a warning in npm run check.
+
 ## 1.6.1 (2026-12-03)
 
 ### Fixed
