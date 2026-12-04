@@ -13,6 +13,7 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ### Changed
 - Docs: runbook 09 (A0 section, header, step IDs A0-A6, A5.6 points to the build plan's off-site domains), CLAUDE.md (A0 in the per-client order, a Build plan slot in the Client project section, npm run docs row, docs/build-plan.md in the tree), START-HERE (A0 card, A5.1), HANDBOOK (A0 card, flow, A5.1, /schema, npm run docs, quick reference), README and docs/README. Existing clients: copy docs/build-plan.md and the /schema skill changes by hand if wanted.
+- Runbook 09 A1 and START-HERE A1: the expected new-client output is `✓ latz-starter v<version> (<commit>)`, the version in the starter's package.json, instead of a hardcoded version that went stale on every bump.
 
 ## 1.7.0 (2026-12-04)
 

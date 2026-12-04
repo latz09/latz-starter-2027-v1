@@ -66,7 +66,7 @@ npm run new-client -- --name "Client Name" --domain clientdomain.com
 - **Sanity CORS** (all with credentials): `http://localhost:3000`, `https://<domain>`, `https://www.<domain>` and the dev preview `https://<slug>.latzwebdesign.com`. Apex and www are harmless before launch and save a launch step; the preview origin is removed at B3.
 - It may open a Sanity login in the browser.
 
-**Check the output:** `✓ latz-starter v1.7.0 (<commit>)`, `✓ Spam honeypot field: f_xxxxxx`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: ...` for each origin above, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `Committed on main (not pushed)`. LF/CRLF warnings are harmless.
+**Check the output:** `✓ latz-starter v<version> (<commit>)` (`<version>` is the starter's `package.json` version, the newest entry in `CHANGELOG.md`), `✓ Spam honeypot field: f_xxxxxx`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: ...` for each origin above, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `Committed on main (not pushed)`. LF/CRLF warnings are harmless.
 
 ## A2. Local env (`.env.local`) and the client's Resend account ✅
 
