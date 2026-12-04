@@ -1,6 +1,6 @@
 # 0018. Client Insights tracking is first-party and cookieless
 
-**Status:** Accepted (starter 1.6.0)
+**Status:** Superseded by 0025 (starter 1.7.0). Was: Accepted (starter 1.6.0)
 
 **Decision:** Every site records, from launch day, where each lead came from,
 the path every visitor takes, and key actions (spec `docs/specs/07`, Phase 1).

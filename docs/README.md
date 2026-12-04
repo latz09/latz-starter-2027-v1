@@ -1,12 +1,21 @@
 # docs/
 
 Per-client source material. Claude Code commands read from here, so nothing
-gets pasted into chat. In the starter it holds only this file, `style-guide/`
-and `decisions/`. Fill it at the start of each client build.
+gets pasted into chat. In the starter it holds only this file, `style-guide/`,
+`decisions/` and `specs/`. Fill it at the start of each client build (runbook
+step A5.1).
 
 `decisions/` is not source material: it is the decision records (why the build
 is the way it is), shipped with the starter. Add this client's own records from
 `0100` up. See `decisions/README.md`.
+
+`specs/` isn't source material either. It holds the starter's own specs, shipped
+with it:
+- `07-client-insights-spec.md`: Client Insights (Phase 1 as built, the dashboard phases still to come)
+- `09-client-setup-runbook.md`: every setup and launch step, A1–A6 and B1–B6. It's the source of truth for setup.
+- `10-starter-1.6.3-fixes.md`: the 1.7.0 fix list from the pre-client audit, with its decisions
+
+`npm run docs` ignores both folders.
 
 Run `npm run docs` any time to see exactly what `/schema` and `/section` will
 read: the Figma design, the optional background docs found, every page and

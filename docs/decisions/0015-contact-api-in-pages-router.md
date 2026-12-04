@@ -1,6 +1,6 @@
 # 0015. Contact form API stays in `pages/api`
 
-**Status:** Accepted (starter 1.0.0)
+**Status:** Superseded by 0023 (starter 1.7.0). Was: Accepted (starter 1.0.0)
 
 **Decision:** The contact form endpoint stays at `pages/api/submitContactForm.js`
 (Pages Router API route), next to the App Router site. A move to an App Router

@@ -129,27 +129,27 @@
 	<ul>
 		<li><strong>Figma screenshots exported</strong>, one per section, no comment pins or annotation UI. This is the only required input.</li>
 		<li><strong>Style guide done</strong> (colors, fonts, buttons, spacing), ready to drop in <code>docs/style-guide/</code>.</li>
-		<li><strong>Client name</strong> and <strong>live domain</strong>, if you have them.</li>
+		<li><strong>Client name</strong> and <strong>live domain</strong> (without www), if you have them.</li>
 		<li><strong>Optional background:</strong> overview, wireframe, content draft, design brief. If any of these disagree with Figma, Figma wins.</li>
 		<li><strong>Machine check:</strong> Node 22.12 or newer installed system-wide, not only through nvm (<code>node -v</code> in PowerShell: Claude Code's hooks use that Node), latest starter pulled (<code>git checkout main</code> then <code>git pull</code>), logged in to Sanity.</li>
 	</ul>
 </div>
 
 <div class="card">
-	<p><strong>What each client gets</strong> (the client owns all of it):</p>
+	<p><strong>What each client gets</strong>:</p>
 	<table>
 		<thead><tr><th>Thing</th><th>Where</th><th>Plan</th></tr></thead>
 		<tbody>
 			<tr><td>Code</td><td><code>latz-v2/&lt;year&gt;/&lt;slug&gt;</code> + a private GitHub repo</td><td>—</td></tr>
 			<tr><td>Sanity project + <code>production</code> dataset</td><td>Made by <code>new-client</code> in the client's Sanity org (or <code>--org &lt;id&gt;</code>)</td><td>Free unless they need more</td></tr>
-			<tr><td>Vercel project</td><td>Development: your Hobby account. Launch: moved to the client's own Vercel team</td><td><strong>Pro</strong> at launch (custom events in Web Analytics)</td></tr>
-			<tr><td>Neon Postgres (journeys)</td><td>Added at launch, through Vercel in the client's team</td><td>Free</td></tr>
-			<tr><td>Resend</td><td>The client's own API key</td><td>—</td></tr>
+			<tr><td>Vercel project</td><td>Development: your Hobby account, on <code>&lt;slug&gt;.latzwebdesign.com</code>. Launch: moved to the client's own Vercel team, on <code>www.&lt;domain&gt;</code></td><td><strong>Pro</strong> at launch (custom events in Web Analytics)</td></tr>
+			<tr><td>Neon Postgres (journeys)</td><td>Added at launch, through Vercel in the client's team</td><td>Free, 0.25 CU, scale-to-zero</td></tr>
+			<tr><td>Resend</td><td>Its own Resend account per client, signed up as <code>&lt;slug&gt;@latzwebdesign.com</code>; sends from <code>mail.&lt;domain&gt;</code> once verified (A6)</td><td>Free</td></tr>
 		</tbody>
 	</table>
-	<p style="margin-top:10px"><strong>Two stages.</strong> <strong>Part A, development:</strong> the project lives on your Vercel Hobby account with <strong>no Neon</strong> (the journey collector skips silently without <code>DATABASE_URL</code>; lead attribution and Status still work, they're saved on the lead in Sanity). <strong>Part B, launch:</strong> the project moves to the client's Pro team and Neon is added there. Neon comes last because integrations don't move with a project transfer, and the client's journey history should start clean on launch day. (Want journey data during dev? Add a throwaway Neon to the Hobby project and delete it before launch. Not required.)</p>
+	<p style="margin-top:10px"><strong>Two stages.</strong> <strong>Part A, development:</strong> the project lives on your Vercel Hobby account, on the preview subdomain <code>&lt;slug&gt;.latzwebdesign.com</code> (noindexed; clients never see a vercel.app URL), with <strong>no Neon</strong> (the journey collector skips silently without <code>DATABASE_URL</code>; lead attribution and Status still work, they're saved on the lead in Sanity). Emails go out from Resend's test sender until the client's sending domain is verified at final review (A6). <strong>Part B, launch:</strong> the project moves to the client's Pro team on <code>www.&lt;domain&gt;</code>, and Neon is added there. Neon comes last because integrations don't move with a project transfer, and the client's journey history should start clean on launch day. (Want journey data during dev? Add a throwaway Neon to the Hobby project and delete it before launch. Not required.)</p>
 	<p>Test or throwaway clients: Sanity project in the "Latz Test Client" org (<code>--org obe0ky18u</code>). Hobby can't show custom events; everything else works.</p>
-	<p>The full runbook, with every gotcha we hit: <code>docs/specs/09-client-setup-runbook.md</code>.</p>
+	<p>The step IDs (A1–A6, B1–B6) are the same in the runbook, the Handbook, the README and CLAUDE.md. The full runbook, with every gotcha we hit: <code>docs/specs/09-client-setup-runbook.md</code>.</p>
 </div>
 
 <div class="warn">
@@ -159,20 +159,20 @@
 
 <!-- ============ STEPS ============ -->
 <h2>Part A: Development</h2>
-<p>On your Vercel Hobby account, no Neon. <code>npm run check</code> warns about <code>DATABASE_URL</code> and the journey store the whole time: expected until launch, never a blocker.</p>
+<p>On your Vercel Hobby account, no Neon. <code>npm run check</code> warns about <code>DATABASE_URL</code>, the journey store and the empty sending domain the whole time: expected until A6 and launch, never a blocker.</p>
 
 <div class="card step" data-id="a1">
 	<input type="checkbox" aria-label="Done">
 	<div>
 		<h3>A1. Create the client project <span class="tag you">You</span></h3>
-		<p>Run this from the <strong>starter</strong> folder (not a client folder), on <strong>main</strong>, with nothing uncommitted: it copies the current branch's committed code. It installs, creates the Sanity org and project, writes <code>.env.local</code>, picks the form's random spam-honeypot name, and makes the first commit. It never pushes.</p>
+		<p>Run this from the <strong>starter</strong> folder (not a client folder), on <strong>main</strong>, with nothing uncommitted: it copies the current branch's committed code. It installs, creates the Sanity org and project with its CORS origins, writes <code>.env.local</code>, picks the form's random spam-honeypot name, and makes the first commit. It never pushes.</p>
 		<div class="cmd"><span>npm run new-client -- --name "Client Name" --domain clientdomain.com</span><button type="button">Copy</button></div>
 		<ul>
+			<li><code>--domain</code> is the live domain without www. It writes <code>NEXT_PUBLIC_SITE_URL=https://www.&lt;domain&gt;</code> (www is the canonical URL) and adds the Sanity CORS origins.</li>
 			<li><code>--org &lt;sanityOrgId&gt;</code> puts the project in an existing Sanity org; without it a new org is made. It may open a Sanity login in the browser.</li>
-			<li>Leave <code>--domain</code> out only if there's no domain yet. It warns, and you set <code>NEXT_PUBLIC_SITE_URL</code> by hand later (A2, B3), or the sitemap and metadata use example.com.</li>
+			<li>Leave <code>--domain</code> out only if there's no domain yet. It warns, and you set <code>NEXT_PUBLIC_SITE_URL</code> and the CORS origins by hand later (A4, B3); until then the sitemap uses example.com.</li>
 		</ul>
-		<p><strong>Check the output:</strong> <code>✓ latz-starter v&lt;version&gt;</code> is the version you expect; <code>✓ Spam honeypot field: f_…</code>; <code>✓ Project created</code>, <code>✓ CORS: http://localhost:3000</code>, viewer and editor tokens; <code>✓ FORM_TOKEN_SECRET generated</code>, <code>✓ CRON_SECRET generated</code>; <code>Committed on main (not pushed)</code>. The LF/CRLF warnings on Windows are harmless.</p>
-		<p><strong>Local env:</strong> <code>.env.local</code> is in the client's root folder (a hidden dot file, gitignored; never paste its values into chat). Fill in <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code> (the inbox for new leads). The "from" address must use a domain verified in that Resend account, or emails fail (the lead still saves). <strong>No <code>DATABASE_URL</code> during development, and never an empty <code>DATABASE_URL=</code> line:</strong> it comes from Neon at launch (B2). Then <code>npm run dev</code>: <code>localhost:3000</code> and <code>/latz-studio</code> should both load.</p>
+		<p><strong>Check the output:</strong> <code>✓ latz-starter v&lt;version&gt;</code> is the version you expect (1.7.0 or later); <code>✓ Spam honeypot field: f_…</code>; <code>✓ Project created</code>; <code>✓ CORS:</code> for <code>http://localhost:3000</code>, <code>https://&lt;domain&gt;</code>, <code>https://www.&lt;domain&gt;</code> and the preview <code>https://&lt;slug&gt;.latzwebdesign.com</code>; viewer and editor tokens; <code>✓ FORM_TOKEN_SECRET generated</code>, <code>✓ CRON_SECRET generated</code>; <code>Committed on main (not pushed)</code>. The LF/CRLF warnings on Windows are harmless.</p>
 		<p>The script prints the folder it will use. With the <code>LATZ_CLIENTS_DIR</code> environment variable set, that is <code>&lt;LATZ_CLIENTS_DIR&gt;/&lt;year&gt;/&lt;client-slug&gt;</code> (for example <code>C:/LatzWebDesign/CODE/Client-Code/latz-v2/2026/client-name</code>); without it, next to the starter. <code>--dir</code> overrides both.</p>
 		<p>Open that folder in VS Code with Claude Code. Add the starter folder only when you need <code>/promote</code>, by its full path (<code>C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter</code>): clients no longer sit next to it.</p>
 	</div>
@@ -181,34 +181,59 @@
 <div class="card step" data-id="a2">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A2. GitHub and the Vercel dev project (Hobby) <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
-		<p>Create a <strong>private</strong> repo for the client, then in the client folder:</p>
-		<div class="cmd"><span>git remote add origin &lt;url&gt;</span><button type="button">Copy</button></div>
-		<div class="cmd"><span>git push -u origin main</span><button type="button">Copy</button></div>
+		<h3>A2. Local env and the client's Resend account <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
+		<p><code>.env.local</code> is in the client's root folder (a hidden dot file, gitignored; never paste its values into chat). It already has the Sanity values, <code>FORM_TOKEN_SECRET</code>, <code>CRON_SECRET</code> and <code>NEXT_PUBLIC_SITE_URL</code>.</p>
 		<ol>
-			<li>In <strong>your Hobby account</strong>: Add New → Project → import the repo.</li>
-			<li><strong>Environment variables:</strong> copy every value from <code>.env.local</code> (Sanity values, <code>FORM_TOKEN_SECRET</code>, <code>CRON_SECRET</code>, <code>RESEND_API_KEY</code>, <code>CLIENT_EMAIL</code>) into Production, Preview and Development. Add <code>NEXT_PUBLIC_SITE_URL</code> = the <code>https://&lt;project&gt;.vercel.app</code> URL (it's read at build time). <strong>Never add <code>DATABASE_URL</code></strong>, not even empty: Neon creates it at launch, and an empty one blocks the integration.</li>
-			<li><strong>"Optional Integrations" screen</strong> (shows on every client, Vercel detects the packages): <strong>skip all three for now.</strong>
-				<ul>
-					<li><strong>Neon: Skip.</strong> It's added at launch, in the client's team (B2).</li>
-					<li><strong>Sanity: Skip.</strong> <code>new-client</code> already made the project, tokens and CORS; the integration would make duplicates.</li>
-					<li><strong>Resend: Skip.</strong> The client's own key is in the env vars.</li>
-				</ul>
-			</li>
-			<li>Deploy. Optionally <strong>Analytics tab → Enable Web Analytics</strong> (page views only on Hobby).</li>
-			<li><strong>Sanity CORS</strong> for the exact vercel.app URL, with credentials (no wildcard):
-				<div class="cmd"><span>npx sanity cors add https://&lt;project&gt;.vercel.app --credentials</span><button type="button">Copy</button></div>
-			</li>
-			<li><strong>Deployment Protection:</strong> your choice during dev. If the client reviews the dev URL, set Vercel Authentication = Only Preview Deployments so production is viewable.</li>
-			<li><strong>Node version:</strong> an open <code>engines</code> range builds on the newest Node. To match local Node 22, set <code>"22.x"</code> in that client's <code>package.json</code>.</li>
+			<li><strong>Sign up a new Resend account</strong> (free plan) as <code>&lt;slug&gt;@latzwebdesign.com</code>. It's a catch-all address: the confirmation lands in your inbox, the client does nothing.</li>
+			<li>Create an API key with <strong>Full access</strong> (<code>npm run email-domain</code> adds a domain at A6; a sending-only key can't).</li>
+			<li>In <code>.env.local</code>: <code>RESEND_API_KEY</code> = that key, <code>CLIENT_EMAIL</code> = <code>&lt;slug&gt;@latzwebdesign.com</code>. <code>CLIENT_EMAIL</code> switches to the client's real inbox at launch (B3).</li>
 		</ol>
+		<p><strong>Test mode until A6:</strong> <code>email.fromDomain</code> in <code>data/config/contact.js</code> stays empty, so the form sends from Resend's test sender <code>onboarding@resend.dev</code>, which only delivers to the account's own address. Notification only; the auto-response is skipped (a <code>[contact-email]</code> log line says so). The lead saves either way.</p>
+		<p><strong>No <code>DATABASE_URL</code> during development, and never an empty <code>DATABASE_URL=</code> line:</strong> it comes from Neon at launch (B2). Then <code>npm run dev</code>: <code>localhost:3000</code> and <code>/latz-studio</code> should both load.</p>
 	</div>
 </div>
 
 <div class="card step" data-id="a3">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A3. Drop the source material in <code>docs/</code> <span class="tag you">You</span></h3>
+		<h3>A3. GitHub <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
+		<p>Create a <strong>private</strong> repo for the client, then in the client folder:</p>
+		<div class="cmd"><span>git remote add origin &lt;url&gt;</span><button type="button">Copy</button></div>
+		<div class="cmd"><span>git push -u origin main</span><button type="button">Copy</button></div>
+	</div>
+</div>
+
+<div class="card step" data-id="a4">
+	<input type="checkbox" aria-label="Done">
+	<div>
+		<h3>A4. Vercel dev project (Hobby) on the preview subdomain <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
+		<ol>
+			<li>In <strong>your Hobby account</strong>: Add New → Project → import the repo.</li>
+			<li><strong>Environment variables:</strong> copy every value from <code>.env.local</code> (Sanity values, <code>FORM_TOKEN_SECRET</code>, <code>CRON_SECRET</code>, <code>RESEND_API_KEY</code>, <code>CLIENT_EMAIL</code>, <code>NEXT_PUBLIC_SITE_URL</code>) into Production, Preview and Development. <strong>Then set <code>NEXT_PUBLIC_SITE_URL</code> to <code>https://&lt;slug&gt;.latzwebdesign.com</code></strong>, overriding the www value from <code>.env.local</code> (it's read at build time; www comes back at B3). <strong>Never add <code>DATABASE_URL</code></strong>, not even empty: Neon creates it at launch, and an empty one blocks the integration.</li>
+			<li><strong>"Optional Integrations" screen</strong> (shows on every client, Vercel detects the packages): <strong>skip all three.</strong>
+				<ul>
+					<li><strong>Neon: Skip.</strong> It's added at launch, in the client's team (B2).</li>
+					<li><strong>Sanity: Skip.</strong> <code>new-client</code> already made the project, tokens and CORS; the integration would make duplicates.</li>
+					<li><strong>Resend: Skip.</strong> The key from the client's own Resend account is in the env vars.</li>
+				</ul>
+			</li>
+			<li>Deploy.</li>
+			<li><strong>Preview domain:</strong> Settings → Domains → add <code>&lt;slug&gt;.latzwebdesign.com</code>. No DNS step: <code>*.latzwebdesign.com</code> has a wildcard record. Redeploy if the first build ran before the site URL was set.</li>
+			<li><strong>Sanity CORS:</strong> nothing to do; <code>new-client</code> added the preview origin at A1. Studio works at <code>https://&lt;slug&gt;.latzwebdesign.com/latz-studio</code>. The preview is noindexed (<code>proxy.js</code>).</li>
+			<li>Optionally <strong>Analytics tab → Enable Web Analytics</strong> (page views only on Hobby).</li>
+			<li><strong>Deployment Protection:</strong> your choice during dev. If the client reviews the preview, set Vercel Authentication = Only Preview Deployments so production (the preview subdomain) is viewable.</li>
+			<li><strong>Node version:</strong> an open <code>engines</code> range builds on the newest Node. To match local Node 22, set <code>"22.x"</code> in that client's <code>package.json</code>.</li>
+		</ol>
+	</div>
+</div>
+
+<h3 style="margin-top:28px">A5. Build the site</h3>
+<p>A5.1 to A5.6, in this order.</p>
+
+<div class="card step" data-id="a5-1">
+	<input type="checkbox" aria-label="Done">
+	<div>
+		<h3>A5.1. Drop the source material in <code>docs/</code> <span class="tag you">You</span></h3>
 		<ul>
 			<li><strong>Figma screenshots</strong> go straight in <code>docs/</code>. Name them <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code>, for example <code>01-home-page-landing-hero.png</code>. The number keeps top-to-bottom order.</li>
 			<li><strong>Style guide</strong> goes in <code>docs/style-guide/</code>.</li>
@@ -219,10 +244,10 @@
 	</div>
 </div>
 
-<div class="card step" data-id="a4">
+<div class="card step" data-id="a5-2">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A4. Build the design system <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
+		<h3>A5.2. Build the design system <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
 		<p>In Claude Code run <code>/theme</code>. It covers colors, type and buttons. It reads the style guide, writes <code>docs/style-guide/tokens.json</code>, and <strong>pauses for your review</strong>. Approve it and it runs the theme script (Tailwind config, <code>globals.css</code>, fonts, theme config). Then it styles the button variants in <code>components/ui/ButtonLink.js</code> from the guide's buttons and <strong>pauses again</strong>.</p>
 		<p>Start <code>npm run dev</code> in your terminal and open <code>/design</code> to check buttons, colors and typography.</p>
 		<p>Manual version without Claude (colors and type; the buttons you style by hand in <code>ButtonLink.js</code>, deleting its first-line marker):</p>
@@ -232,10 +257,10 @@
 	</div>
 </div>
 
-<div class="card step" data-id="a5">
+<div class="card step" data-id="a5-3">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A5. Schemas, queries and page files <span class="tag claude">Claude</span> <span class="tag you">You approve</span></h3>
+		<h3>A5.3. Schemas, queries and page files <span class="tag claude">Claude</span> <span class="tag you">You approve</span></h3>
 		<p>Run <code>/schema</code>. It shows an analysis first (including where optional docs disagree with Figma) and asks behavior questions. Then it builds in <strong>three phases</strong>. Approve each phase before it moves on. At the end of Phase 1 it writes the page copy to <code>docs/seed/</code>.</p>
 		<p>Need a page or section by hand:</p>
 		<div class="cmd"><span>npm run new-page -- &lt;slug&gt;</span><button type="button">Copy</button></div>
@@ -244,11 +269,11 @@
 	</div>
 </div>
 
-<div class="card step" data-id="a6">
+<div class="card step" data-id="a5-4">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A6. Seed the copy into Sanity <span class="tag you">You</span></h3>
-		<p>Only after <code>/schema</code> Phase 3. Always in this order. Seeding is fill-empty only and never overwrites Studio edits.</p>
+		<h3>A5.4. Seed the copy into Sanity <span class="tag you">You</span></h3>
+		<p>Only after <code>/schema</code> Phase 3. Always in this order. Seeding is fill-empty only and never overwrites Studio edits. It never creates leads: they come only from the contact form.</p>
 		<div class="cmd"><span>npm run seed -- --dry-run --offline</span><button type="button">Copy</button></div>
 		<p>Checks the seed files themselves, no network.</p>
 		<div class="cmd"><span>npm run seed -- --dry-run</span><button type="button">Copy</button></div>
@@ -262,10 +287,10 @@
 	</div>
 </div>
 
-<div class="card step" data-id="a7">
+<div class="card step" data-id="a5-5">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A7. Build each section <span class="tag claude">Claude</span> <span class="tag you">You review on localhost</span></h3>
+		<h3>A5.5. Build each section <span class="tag claude">Claude</span> <span class="tag you">You review on localhost</span></h3>
 		<p>One section at a time, from its screenshot, against the page's real query:</p>
 		<div class="cmd"><span>/section home landing-hero</span><button type="button">Copy</button></div>
 		<p>It ends with what to check on localhost. Claude runs build and lint after each, and a hook lints every file Claude edits. Then, per section:</p>
@@ -278,24 +303,37 @@
 	</div>
 </div>
 
-<div class="card step" data-id="a8">
+<div class="card step" data-id="a5-6">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>A8. Per-client settings <span class="tag you">You</span></h3>
+		<h3>A5.6. Per-client settings <span class="tag you">You</span></h3>
 		<ul>
 			<li><code>sanity/branding.js</code>: Studio title, logo, CMS guide URL.</li>
-			<li><code>public/cms-guide.html</code>: replace the placeholder with the client's editing guide. Keep its <code>noindex</code> meta tag.</li>
-			<li><code>data/config/contact.js</code>: form fields, colors, email copy. Leave <code>spam.honeypotField</code> as <code>new-client</code> set it (random, never a word autofill recognizes).</li>
-			<li><code>data/config/insights.js</code>: if the client uses a booking or payment provider that sends visitors back to the site, add its domain to <code>ignoredReferrers</code> (calendly.com is already there), so the return trip doesn't count as a new visit or a new source.</li>
+			<li><code>public/cms-guide.html</code>: replace the placeholder with the client's editing guide, <strong>including the Leads section</strong> (Status New → Contacted → Won/Lost, job value, notes, the Source tab, UTM links). Keep its <code>noindex</code> meta tag.</li>
+			<li><code>data/config/contact.js</code>: form fields, colors, email copy, <code>email.timeZone</code>. Leave <code>spam.honeypotField</code> as <code>new-client</code> set it (random, never a word autofill recognizes), and leave <code>email.fromDomain</code> empty (A6 writes it).</li>
+			<li><code>data/config/insights.js</code>: if the client uses a booking or payment provider that sends visitors back to the site, add its domain to <code>ignoredReferrers</code> (calendly.com and the client's preview host are already there), so the return trip doesn't count as a new visit or a new source.</li>
 			<li><code>data/config/redirects.mjs</code>: old URLs, for rebuilds.</li>
+			<li>Privacy policy: set its effective date (<code>check -- --launch</code> blocks on the starter's date).</li>
 			<li>Test the Presentation tool (live preview and click to edit).</li>
-			<li>Test the contact form end to end. Wait a few seconds after the page loads before you submit: a submit under 2 seconds counts as a bot. The lead's Source tab in Studio shows its attribution (that works in dev; only the journey store waits for launch).</li>
+			<li>Test the contact form end to end. Wait a few seconds after the page loads before you submit: a submit under 2 seconds counts as a bot. The email arrives at <code>&lt;slug&gt;@latzwebdesign.com</code> from <code>onboarding@resend.dev</code>, and the lead's Source tab in Studio shows its attribution (that works in dev; only the journey store waits for launch).</li>
 		</ul>
 	</div>
 </div>
 
+<div class="card step" data-id="a6">
+	<input type="checkbox" aria-label="Done">
+	<div>
+		<h3>A6. Sending domain (final review, once you have DNS access) <span class="tag you">You</span></h3>
+		<p>The client's emails come from <code>forms@mail.&lt;domain&gt;</code>. Only the <code>mail.</code> subdomain is touched, so the client's current website and email keep working. Claude doesn't run these: they write to Resend and to <code>contact.js</code>.</p>
+		<div class="cmd"><span>npm run email-domain</span><button type="button">Copy</button></div>
+		<p>Adds <code>mail.&lt;domain&gt;</code> to the client's Resend account if it isn't there yet and prints the DNS records (domain from <code>NEXT_PUBLIC_SITE_URL</code> in <code>.env.local</code>; <code>--domain &lt;domain&gt;</code> overrides it). Safe to rerun. Add the records at the client's registrar / DNS host.</p>
+		<div class="cmd"><span>npm run email-domain -- --verify</span><button type="button">Copy</button></div>
+		<p>Asks Resend to check. Once verified it writes <code>email.fromDomain</code> into <code>data/config/contact.js</code>; until then it changes nothing (DNS can take a while, rerun). Commit and push the config change, then test a submit on the preview: the notification comes from <code>forms@mail.&lt;domain&gt;</code>. The auto-response is a paid add-on, off by default: it's only sent when <code>features.autoResponseEmail</code> is <code>true</code> and the lead gave an email.</p>
+	</div>
+</div>
+
 <h2>Part B: Launch</h2>
-<p>The project moves to the client's Vercel Pro team, and Neon is added there. Do the steps in this order: integrations don't move with a transfer, so Neon comes after B1.</p>
+<p>The project moves to the client's Vercel Pro team, and Neon is added there. Do the steps in this order: integrations don't move with a transfer, so Neon comes after B1, and the launch check (B4) comes after the transfer, Neon and the domain.</p>
 
 <div class="card step" data-id="b1">
 	<input type="checkbox" aria-label="Done">
@@ -303,6 +341,7 @@
 		<h3>B1. Move the project to the client's Pro team <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<ol>
 			<li>The client's Vercel team is on <strong>Pro</strong> (created by or for the client; you're a member).</li>
+			<li><strong>Remove the preview domain first:</strong> Settings → Domains → remove <code>&lt;slug&gt;.latzwebdesign.com</code>. It's your domain and must not move to the client's team.</li>
 			<li>Dev project → Settings → General → <strong>Transfer</strong> → pick the client's team. Env vars, deployments and domains come along; <strong>integrations don't</strong> (that's why Neon is added after this step).</li>
 			<li>Check Settings → Environment Variables in the new team: all values present.</li>
 			<li>If a transfer gives trouble: import the GitHub repo fresh in the client's team and re-enter the env vars from <code>.env.local</code> (still never <code>DATABASE_URL</code>).</li>
@@ -322,6 +361,7 @@
 				<tr><td>Managed Better Auth</td><td><strong>Off</strong></td></tr>
 				<tr><td>Realtime</td><td><strong>Off</strong></td></tr>
 				<tr><td>Plan</td><td><strong>Free</strong></td></tr>
+				<tr><td>Compute</td><td><strong>0.25 CU, scale-to-zero on</strong> (the smallest size; keeps a small site inside the free compute hours). If this screen doesn't offer it, set it in Neon's console.</td></tr>
 				<tr><td>Environments</td><td><strong>Development, Production and Preview: all three</strong></td></tr>
 				<tr><td>Custom prefix</td><td><strong>Leave empty</strong> (the code reads <code>DATABASE_URL</code>; a prefix renames it)</td></tr>
 				<tr><td>Sensitive</td><td>Optional (on = you can't read the value back in the dashboard)</td></tr>
@@ -347,20 +387,21 @@
 <div class="card step" data-id="b3">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>B3. Domain, site URL, protection, CORS, SEO Settings <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
+		<h3>B3. Domain, site URL, email, protection, CORS, SEO Settings <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<ol>
-			<li><strong>Custom domain:</strong> Settings → Domains → add the client's domain, follow the DNS instructions.</li>
-			<li><strong><code>NEXT_PUBLIC_SITE_URL</code></strong> (Production) = <code>https://clientdomain.com</code>. <code>NEXT_PUBLIC_*</code> values are baked in at build time (the tracking's own-hostname list too), so the redeploy below is what applies it.</li>
+			<li><strong>Custom domain:</strong> Settings → Domains → add <code>www.&lt;domain&gt;</code> and <code>&lt;domain&gt;</code>, follow the DNS instructions. <strong>Primary = www</strong>; the apex redirects to it.</li>
+			<li><strong><code>NEXT_PUBLIC_SITE_URL</code></strong> (all environments) = <code>https://www.&lt;domain&gt;</code>, overwriting the preview URL. <code>NEXT_PUBLIC_*</code> values are baked in at build time (the tracking's own-hostname list too), so the redeploy below is what applies it.</li>
+			<li><strong><code>CLIENT_EMAIL</code></strong> = the client's real inbox, in Vercel and in <code>.env.local</code>.</li>
 			<li><strong>Deployment Protection:</strong> Settings → Deployment Protection → Vercel Authentication = <strong>Only Preview Deployments</strong>, so production is public (the server-side <code>lead_submitted</code> event 401s on a protected deployment).</li>
-			<li><strong>Sanity CORS</strong> for the domain (and www if used), with Allow credentials (sanity.io/manage → project → API → CORS origins, or):
-				<div class="cmd"><span>npx sanity cors add https://clientdomain.com --credentials</span><button type="button">Copy</button></div>
-				<div class="cmd"><span>npx sanity cors add https://www.clientdomain.com --credentials</span><button type="button">Copy</button></div>
-				Remove the dev <code>*.vercel.app</code> origin once it's no longer used. <strong>No wildcard</strong> like <code>https://*.vercel.app</code>.
+			<li><strong>Sanity CORS:</strong> apex and www are already there from A1. Remove the preview origin (sanity.io/manage → project → API → CORS origins, or):
+				<div class="cmd"><span>npx sanity cors delete https://&lt;slug&gt;.latzwebdesign.com</span><button type="button">Copy</button></div>
+				The list should be exactly localhost, apex and www, all with credentials. <strong>No wildcards.</strong>
 			</li>
+			<li><strong>SEO Settings cache:</strong> in <code>utils/cms/fetchSeoSettings.js</code> set <code>revalidate</code> to <code>300</code> (dev uses <code>10</code> so Studio edits show at once), commit.</li>
 			<li><strong>Analytics tab → Enable Web Analytics</strong> (on Pro, custom events show up).</li>
 			<li><strong>Studio → SEO Settings:</strong> the client's phone, email and site name (the footer's <code>tel:</code>/<code>mailto:</code> links and the email branding come from here), Site URL (must match <code>NEXT_PUBLIC_SITE_URL</code>), Email Logo. Publish.</li>
-			<li><strong>Booking or payment provider?</strong> Add its domain to <code>data/config/insights.js</code> <code>ignoredReferrers</code> if A8 didn't already, commit.</li>
-			<li><strong>Redeploy</strong> (Deployments → latest → ⋯ → Redeploy) so production has <code>DATABASE_URL</code> and the final site URL.</li>
+			<li><strong>Booking or payment provider?</strong> Add its domain to <code>data/config/insights.js</code> <code>ignoredReferrers</code> if A5.6 didn't already, commit.</li>
+			<li><strong>Redeploy</strong> (Deployments → latest → ⋯ → Redeploy) so production has <code>DATABASE_URL</code>, the www site URL and the real <code>CLIENT_EMAIL</code>.</li>
 		</ol>
 	</div>
 </div>
@@ -368,11 +409,11 @@
 <div class="card step" data-id="b4">
 	<input type="checkbox" aria-label="Done">
 	<div>
-		<h3>B4. Pre-launch check <span class="tag you">You</span></h3>
-		<div class="cmd"><span>npm run check</span><button type="button">Copy</button></div>
+		<h3>B4. Launch check <span class="tag you">You</span></h3>
+		<div class="cmd"><span>npm run check -- --launch</span><button type="button">Copy</button></div>
 		<div class="cmd"><span>npm run build</span><button type="button">Copy</button></div>
 		<div class="cmd"><span>npm run lint</span><button type="button">Copy</button></div>
-		<p>Fix everything they report. From now on the <code>DATABASE_URL</code> and journey-store lines must be green: <code>npm run check</code> connects to the journey database and shows its tables and session count, and a warning there now means a wrong <code>DATABASE_URL</code> or a skipped <code>npm run insights-db</code>. Remove <code>app/(site)/design/checklist</code> at launch (<code>/design</code> itself stays, noindexed). Update the privacy policy's effective date if its text changed.</p>
+		<p>Fix everything they report. With <code>--launch</code> every launch item blocks: the journey store (connects, shows tables and session count), the honeypot (not <code>f_starter</code>), the site URL is <code>https://www.&lt;domain&gt;</code>, <code>CLIENT_EMAIL</code> isn't <code>@latzwebdesign.com</code>, <code>email.fromDomain</code> is verified in Resend (A6), <strong>leads aren't publicly readable</strong> and none has a root ID, the privacy date isn't the starter's, and the SEO cache is 300. It reads only and never prints values. Then do the off-machine list it prints. Remove <code>app/(site)/design/checklist</code> at launch (<code>/design</code> itself stays, noindexed).</p>
 	</div>
 </div>
 
@@ -382,7 +423,8 @@
 		<h3>B5. Verify tracking on the live site <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<p>About 10 minutes. A fresh Chrome incognito window per run (close all incognito windows first). Firefox and Brave private windows send Global Privacy Control, so no journey is recorded there, by design.</p>
 		<ol>
-			<li><strong>Campaign lead:</strong> open <code>https://&lt;site&gt;/?utm_source=test&amp;utm_medium=email&amp;utm_campaign=launch</code> → 2–3 pages (wait for each to load) → fill in the contact form → submit. In Studio the newest lead shows Status New, the Source tab shows test / email / launch, and a journey line. The email arrives at <code>CLIENT_EMAIL</code>.</li>
+			<li><strong>Campaign lead:</strong> open <code>https://www.&lt;domain&gt;/?utm_source=test&amp;utm_medium=email&amp;utm_campaign=launch</code> → 2–3 pages (wait for each to load) → fill in the contact form → submit. In Studio the newest lead shows Status New, the Source tab shows test / email / launch, and a journey line. The notification arrives at <code>CLIENT_EMAIL</code> from <code>forms@mail.&lt;domain&gt;</code>; the auto-response only if <code>features.autoResponseEmail</code> is on (paid add-on, off by default).</li>
+			<li><strong>Leads are private:</strong> in another incognito window, open <code>https://&lt;projectId&gt;.api.sanity.io/v2025-02-19/data/query/production?query=*[_type=="contactForm"]{_id}</code>. Expect <code>"result":[]</code>.</li>
 			<li><strong>Neon data</strong> (Vercel → Storage → the database → Open in Neon → SQL Editor):
 				<div class="cmd"><span>SELECT id, started_at, source, medium, device, converted, page_count, exit_path FROM sessions ORDER BY started_at DESC LIMIT 5;</span><button type="button">Copy</button></div>
 				<div class="cmd"><span>SELECT seq, type, path, label FROM events WHERE session_id = (SELECT id FROM sessions ORDER BY started_at DESC LIMIT 1) ORDER BY seq;</span><button type="button">Copy</button></div>
@@ -400,8 +442,9 @@
 		<h3>B6. Hand-off <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<ul>
 			<li><strong>Invite the client:</strong> sanity.io/manage → their organization → project → Members → Invite as Editor.</li>
-			<li>Show them Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads, emails and flyers (the CMS guide's "Leads" section).</li>
+			<li>Walk them through the CMS guide's <strong>Leads</strong> section: Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads, emails and flyers. Leads appear only from the form; Studio can't create them.</li>
 			<li><strong>At handover:</strong> transfer the Sanity organization's billing and ownership to the client.</li>
+			<li><strong>Resend:</strong> the account (<code>&lt;slug&gt;@latzwebdesign.com</code>) belongs to the client. Note it in the hand-off. If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.</li>
 		</ul>
 	</div>
 </div>
@@ -417,10 +460,12 @@
 			<tr><td><code>npm run theme</code></td><td>Style guide tokens to design system</td></tr>
 			<tr><td><code>npm run new-page -- &lt;slug&gt;</code></td><td>Scaffold and register a page</td></tr>
 			<tr><td><code>npm run new-section -- &lt;page&gt; &lt;section&gt;</code></td><td>Scaffold a section and wire it in</td></tr>
-			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page (files + registration). Runs straight away when you type it; Claude asks you before running it.</td></tr>
+			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page (files, its section components, registration). Runs straight away when you type it; Claude asks you before running it.</td></tr>
 			<tr><td><code>npm run seed</code></td><td>Write <code>docs/seed/*.json</code> to Sanity. Flags: <code>--dry-run</code>, <code>--offline</code>, <code>--force</code>, <code>--init &lt;slug&gt;</code>, or a slug to seed one file</td></tr>
 			<tr><td><code>npm run report</code></td><td>What is actually built, read from the files: each section's schema, query, component (stub or real) and page wiring, plus copy state and traps. <code>-- home</code> for one page</td></tr>
-			<tr><td><code>npm run check</code></td><td>Pre-launch check. Also connects to the journey database: table names and session count, never the URL. During development (no Neon yet) the <code>DATABASE_URL</code> lines are warnings, not blockers</td></tr>
+			<tr><td><code>npm run check</code></td><td>Pre-launch check during the build. Also connects to the journey database: table names and session count, never the URL. During development (no Neon yet) the <code>DATABASE_URL</code> and sending-domain lines are warnings, not blockers</td></tr>
+			<tr><td><code>npm run check -- --launch</code></td><td>The launch check (B4): every launch item blocks</td></tr>
+			<tr><td><code>npm run email-domain</code></td><td>Sending domain (A6): adds <code>mail.&lt;domain&gt;</code> to Resend and prints DNS records; <code>-- --verify</code> writes <code>email.fromDomain</code> once verified. You only</td></tr>
 			<tr><td><code>npm run insights-db</code></td><td>Creates the journey tables in the client's Neon (safe to rerun). <code>-- --dry-run</code> prints the SQL only</td></tr>
 			<tr><td><code>npm run build</code> / <code>lint</code></td><td>Production build, ESLint</td></tr>
 			<tr><td><code>npm run email:dev</code></td><td>React Email preview on :3001</td></tr>
@@ -432,9 +477,9 @@
 	<table>
 		<thead><tr><th>Claude Code command</th><th>When</th></tr></thead>
 		<tbody>
-			<tr><td><code>/theme</code></td><td>A4, once per client: colors, type and buttons</td></tr>
-			<tr><td><code>/schema</code></td><td>A5, once per client (three approval phases)</td></tr>
-			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>A7, once per section</td></tr>
+			<tr><td><code>/theme</code></td><td>A5.2, once per client: colors, type and buttons</td></tr>
+			<tr><td><code>/schema</code></td><td>A5.3, once per client (three approval phases)</td></tr>
+			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>A5.5, once per section</td></tr>
 			<tr><td><code>/review [range]</code></td><td>After <code>/schema</code>, after each <code>/section</code>, or any change. Runs build, lint, report and git diff, quotes your request, and hands it to the read-only <code>reviewer</code> subagent. Shows its findings; fixes nothing until you pick.</td></tr>
 			<tr><td><code>/retro</code></td><td>End of a session. Turns your corrections into lasting rules: design taste stays with this client, a house rule (said twice, or "always") is applied here and listed for <code>/promote</code>. Proposes first, writes only what you approve.</td></tr>
 			<tr><td><code>/promote</code></td><td>A fix in this client should go back into the starter. Needs the starter added as a second folder through <code>.claude/settings.local.json</code>. Never commits or pushes: review the starter's <code>git diff</code> and push yourself.</td></tr>
@@ -448,13 +493,15 @@
 	<ul>
 		<li><strong>Lots of "tarball corrupted" or <code>TAR_ENTRY_ERROR</code> during install:</strong> bad npm cache. Run <code>npm cache clean --force</code>, delete <code>node_modules</code>, run <code>npm ci</code>.</li>
 		<li><strong>Live preview only updates on publish:</strong> check <code>components/ui/VisualEditingClient.js</code> (the debounced refresh handler).</li>
-		<li><strong>Studio won't load on the live domain:</strong> the domain is missing from Sanity CORS, or Allow credentials is off.</li>
+		<li><strong>Studio won't load on the preview or live domain:</strong> the origin is missing from Sanity CORS, or Allow credentials is off.</li>
 		<li><strong>Studio says "needs site data allowed for this domain":</strong> the browser blocks site storage for that site. Allow it; the public site and the form work either way.</li>
+		<li><strong>No email in dev:</strong> while <code>email.fromDomain</code> is empty, Resend's test sender only delivers to the account's own address: <code>CLIENT_EMAIL</code> must be <code>&lt;slug&gt;@latzwebdesign.com</code>. Every Resend failure logs one <code>[contact-email]</code> line in the Vercel logs.</li>
 		<li><strong>A test lead never shows up but the form said success:</strong> the spam honeypot was filled. Check <code>contactConfig.spam.honeypotField</code> is a random <code>f_…</code> name (<code>npm run check</code> flags it) and look for a <code>[form-guard]</code> line in the Vercel logs.</li>
+		<li><strong>No "Create" button for leads in Studio:</strong> by design. Leads come only from the contact form, with private IDs (<code>leads.&lt;id&gt;</code>); Studio could only make public ones.</li>
 		<li><strong>Two test visits merged into one session:</strong> a new campaign or 30 idle minutes starts a new one in the same tab, but a plain reload or a referrer from the site itself doesn't. Use a fresh incognito window per test.</li>
 		<li><strong>No referrer on localhost:</strong> https → http drops it. Test referrers on the live site.</li>
 		<li><strong>Vercel Hobby shows no custom events:</strong> expected during development. They show up once the project is on the client's Pro team (B1); until then, use the browser console locally.</li>
-			<li><strong>Neon missing after the transfer:</strong> integrations don't move with a project. Add Neon after B1, in the client's team (B2).</li>
+		<li><strong>Neon missing after the transfer:</strong> integrations don't move with a project. Add Neon after B1, in the client's team (B2).</li>
 		<li><strong>Dev mode double-clicks:</strong> first page loads compile for about a second; wait before clicking. The same page is never recorded twice in a row.</li>
 		<li><strong>The lint hook never reports anything, or says "lint hook skipped":</strong> the Node on the Windows PATH is too old or missing. Run <code>node -v</code> in PowerShell (not Git Bash); install Node 22.12+ system-wide.</li>
 		<li><strong>Claude asks about every command and the lint hook never runs:</strong> the folder isn't trusted, so <code>.claude/settings.json</code> is ignored. Trust it and reload.</li>
@@ -463,6 +510,7 @@
 		<li>Anything else: the README has the full reference.</li>
 	</ul>
 </div>
+
 
 </main>
 

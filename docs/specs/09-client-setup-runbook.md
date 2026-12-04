@@ -1,23 +1,25 @@
-# 09: New client setup runbook (starter 1.6.x)
+# 09: New client setup runbook (starter 1.7.x)
 
 **Latz Web Design**
-**Written:** Dec 3, 2026, from the `insights-test` throwaway run (the first full setup with Client Insights Phase 1). **Updated:** Dec 3, 2026: split into **development (Jordan's Vercel Hobby)** and **launch (client's Vercel Pro team)**, which is how real clients run.
-**Purpose:** every step from "new client" to "live site with leads and tracking working", in order, with the gotchas we hit. The master copy is in the claude.ai "Claude Code" Project (`claude/09-client-setup-runbook.md`); this copy lives in the starter at `docs/specs/09-client-setup-runbook.md`, and START-HERE and HANDBOOK are written from it. If they disagree, fix the starter and update both copies.
+**Written:** Dec 3, 2026, from the `insights-test` throwaway run (the first full setup with Client Insights Phase 1). **Updated:** Dec 3, 2026: split into **development (Jordan's Vercel Hobby)** and **launch (client's Vercel Pro team)**. **Updated:** Dec 4, 2026, for starter 1.7.0: a per-client Resend account (A2), the dev preview on `<slug>.latzwebdesign.com` instead of vercel.app (A4), the sending domain at final review (A6), www as the canonical URL, `npm run check -- --launch` at B4 (spec 10, decisions 0019-0021).
+**Purpose:** every step from "new client" to "live site with leads and tracking working", in order, with the gotchas we hit. This copy lives in the starter at `docs/specs/09-client-setup-runbook.md`; the master copy is in the claude.ai "Claude Code" Project (`claude/09-client-setup-runbook.md`). START-HERE, HANDBOOK, README and CLAUDE.md are written from this file and use its step IDs (A1-A6, A5.1-A5.6, B1-B6). If they disagree, fix the starter, then send this file to the Project chat so it updates the Project copy.
 
-**Status:** ✅ verified on `insights-test` · ⏳ not yet verified end to end (first real client).
+**Status:** ✅ verified on `insights-test` · ⏳ not yet verified end to end (first throwaway client on 1.7.0, then the first real client).
 
 ---
 
 ## The shape of it
 
-| Stage | Vercel | Journey database (Neon) | Custom events in Vercel |
-|---|---|---|---|
-| **Development** | Jordan's account, Hobby | **None.** Not needed: the collector skips silently without `DATABASE_URL`. | Not on Hobby (dev console only) |
-| **Launch** | Project moved to the **client's own Vercel team, Pro** | **Added at launch**, in the client's Pro team | Yes |
+| Stage | Vercel | Site URL | Journey database (Neon) | Custom events in Vercel |
+|---|---|---|---|---|
+| **Development** | Jordan's account, Hobby | `https://<slug>.latzwebdesign.com` (preview, noindexed) | **None.** Not needed: the collector skips silently without `DATABASE_URL`. | Not on Hobby (dev console only) |
+| **Launch** | Project moved to the **client's own Vercel team, Pro** | `https://www.<domain>` (apex redirects to www) | **Added at launch**, in the client's Pro team | Yes |
 
 **Why Neon is added at launch, not during dev:** moving a project between Vercel teams does not carry its integrations along (they must be added again after the transfer), and moving a Marketplace database between teams is a separate step that doesn't always work. Dev traffic is test data anyway, so the client's journey history should start clean on launch day. Lead attribution (source, campaign, journey line, Status) works the whole time: it's saved on the lead in Sanity, not in Neon.
 
 Optional: if you want to see journey data during dev, add a throwaway Neon in your Hobby project and delete it before launch. Not required.
+
+**Clients never see a vercel.app URL.** The dev preview is `<slug>.latzwebdesign.com` on Jordan's domain (decision 0021). `proxy.js` sends `X-Robots-Tag: noindex` on every `*.latzwebdesign.com` and `*.vercel.app` host, so the preview is never indexed.
 
 ## What each client ends up with
 
@@ -26,10 +28,10 @@ Optional: if you want to see journey data during dev, add a throwaway Neon in yo
 | Code | `C:/LatzWebDesign/CODE/Client-Code/latz-v2/<year>/<slug>` + private GitHub repo | Client (handed over) | — |
 | Sanity project + `production` dataset | Created by `new-client` (client's Sanity org, or `--org <id>`) | Client | Free unless they need more |
 | Vercel project | Dev: Jordan's Hobby. Launch: the client's own Vercel team | Client | **Pro** at launch |
-| Neon Postgres (journeys) | Added at launch through the Vercel Marketplace in the client's team | Client | Free (spec 07, "Journey store cost") |
-| Resend | Client's own API key | Client | — |
+| Neon Postgres (journeys) | Added at launch through the Vercel Marketplace in the client's team | Client | Free, 0.25 CU, scale-to-zero (spec 07, "Journey store cost") |
+| Resend | Its own Resend account, signed up as `<slug>@latzwebdesign.com` (catch-all, no client step); sends from `mail.<domain>` once verified at A6 (decision 0020) | Client (created by Jordan, who keeps the login unless the client wants their own, B6) | Free |
 
-Test/throwaway clients: Sanity in the "Latz Test Client" org (`--org obe0ky18u`). Current sandbox: `insights-test` (Hobby, with Neon, for Phase 2a).
+Test/throwaway clients: Sanity in the "Latz Test Client" org (`--org obe0ky18u`). Phase 2a design sandbox: `insights-test` (Hobby, with Neon).
 
 ---
 
@@ -43,21 +45,27 @@ Starter folder, on **main**, pushed and clean (`new-client` clones the current b
 npm run new-client -- --name "Client Name" --domain clientdomain.com
 ```
 
-- Slug comes from the name. Folder: `latz-v2/<year>/<slug>` (from `LATZ_CLIENTS_DIR`).
+- Slug comes from the name. Folder: `latz-v2/<year>/<slug>` (from `LATZ_CLIENTS_DIR`); `--dir <path>` overrides it and always wins.
 - `--org <sanityOrgId>` puts the Sanity project in an existing org. Without it, a new org is created.
-- Without `--domain` it warns: set `NEXT_PUBLIC_SITE_URL` by hand (A4 / B3).
+- `--domain` is the client's live domain **without** www. It sets `NEXT_PUBLIC_SITE_URL=https://www.<domain>` in `.env.local` (www is canonical) and the Sanity CORS origins. Without it, it warns: set both by hand (A4 / B3).
+- **Sanity CORS** (all with credentials): `http://localhost:3000`, `https://<domain>`, `https://www.<domain>` and the dev preview `https://<slug>.latzwebdesign.com`. Apex and www are harmless before launch and save a launch step; the preview origin is removed at B3. (The preview origin is added by `new-client` from 1.7.0 + Pass 1b; until then add it by hand: `npx sanity cors add https://<slug>.latzwebdesign.com --credentials`.)
 - It may open a Sanity login in the browser.
 
-**Check the output:** `✓ latz-starter v1.6.1+ (<commit>)`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: http://localhost:3000`, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `✓ honeypot field f_xxxxxx`, `Committed on main (not pushed)`. LF/CRLF warnings are harmless.
+**Check the output:** `✓ latz-starter v1.7.0 (<commit>)`, `✓ Spam honeypot field: f_xxxxxx`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: ...` for each origin above, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `Committed on main (not pushed)`. LF/CRLF warnings are harmless.
 
-## A2. Local env (`.env.local`) ✅
+## A2. Local env (`.env.local`) and the client's Resend account ✅
 
-Created by `new-client` in the client's root folder (hidden dot file; open the folder in VS Code). Gitignored. Never paste its values into chat.
+`.env.local` is created by `new-client` in the client's root folder (hidden dot file; open the folder in VS Code). Gitignored. Never paste its values into chat. It already has the Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET` and `NEXT_PUBLIC_SITE_URL`.
+
+**Resend, one account per client** (decision 0020):
+1. Sign up a new Resend account (free plan) as `<slug>@latzwebdesign.com`. It's a catch-all address, so the confirmation lands in your inbox and the client does nothing.
+2. Create an API key with **Full access** (`email-domain` at A6 adds a domain; a sending-only key can't).
 
 Fill in by hand:
-- `RESEND_API_KEY`: the client's Resend key.
-- `CLIENT_EMAIL`: the inbox that gets new-lead notifications.
-- The contact config's "from" address must use a domain verified in that Resend account, or emails fail (the lead still saves).
+- `RESEND_API_KEY`: that full-access key.
+- `CLIENT_EMAIL`: **`<slug>@latzwebdesign.com`** (the Resend login) during dev. It switches to the client's real inbox at launch (B3).
+
+**Test mode until A6:** `data/config/contact.js` `email.fromDomain` stays empty. The form then sends from Resend's test sender `onboarding@resend.dev`, which Resend only delivers to the account's own address (that's why `CLIENT_EMAIL` is the login during dev). Notification only: the auto-response is skipped with a `[contact-email] test mode` log line. The lead saves either way.
 
 No `DATABASE_URL` during dev. Don't add an empty one.
 
@@ -71,20 +79,41 @@ git remote add origin <url>
 git push -u origin main
 ```
 
-## A4. Vercel dev project (Hobby) ✅
+## A4. Vercel dev project (Hobby) and the preview subdomain
 
 1. Your Hobby account: Add New → Project → import the repo.
-2. **Environment variables:** every value from `.env.local` (Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `CLIENT_EMAIL`), all three environments. Add `NEXT_PUBLIC_SITE_URL` = the `https://<project>.vercel.app` URL (it's read at build time).
-3. **"Optional Integrations" screen:** **skip all three for now** (Neon is added at launch; Sanity and Resend are always skipped: `new-client` already set up Sanity, and clients use their own Resend key).
-4. Deploy. Optionally enable Web Analytics (page views only on Hobby).
-5. **Sanity CORS** for the vercel.app URL: `npx sanity cors add https://<project>.vercel.app --credentials` (client folder), or sanity.io/manage → project → API → CORS origins, Allow credentials.
-6. **Deployment Protection:** your choice during dev. If the client reviews the dev URL, set Vercel Authentication = Only Preview Deployments so production is viewable.
+2. **Environment variables:** every value from `.env.local` (Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `CLIENT_EMAIL`, `NEXT_PUBLIC_SITE_URL`), all three environments. **Then set `NEXT_PUBLIC_SITE_URL` to `https://<slug>.latzwebdesign.com`** in Vercel, overriding the www value copied from `.env.local` (it's read at build time; the www value comes back at B3).
+3. **"Optional Integrations" screen:** **skip all three** (Neon is added at launch; Sanity and Resend are always skipped: `new-client` already set up Sanity, and the client's own Resend key is in the env vars).
+4. Deploy.
+5. **Preview domain:** Settings → Domains → add `<slug>.latzwebdesign.com`. No DNS step: `*.latzwebdesign.com` has a wildcard record. Redeploy if the first build ran before the site URL was set.
+6. **Sanity CORS:** nothing to do, `new-client` added the preview origin at A1. Studio works at `https://<slug>.latzwebdesign.com/latz-studio`.
+7. Optionally enable Web Analytics (page views only on Hobby).
+8. **Deployment Protection:** your choice during dev. If the client reviews the preview, set Vercel Authentication = Only Preview Deployments so production (the preview subdomain) is viewable.
 
-`npm run check` during dev shows warnings for `DATABASE_URL` / journey store. That's expected until launch.
+The preview is noindexed (`proxy.js`). `npm run check` during dev shows warnings for `DATABASE_URL` / journey store and for the empty `email.fromDomain`. That's expected until A6 and launch.
 
 ## A5. Build the site
 
-Starter build steps (START-HERE build steps: `/theme`, `/schema`, `/section`, seed, etc.). Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit).
+START-HERE has the detail for each sub-step:
+
+- **A5.1** Put the source material in `docs/` (style guide screenshots in `docs/style-guide/`, the Figma section screenshots, optional overview/wireframe/content draft/brief). `npm run docs` shows what was found.
+- **A5.2** `/theme`, then check `localhost:3000/design` (buttons, colors, type).
+- **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
+- **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
+- **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
+- **A5.6** Per-client settings: Studio branding and logo, the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft, booking/payment domains in `data/config/insights.js`.
+
+Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at `<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
+
+## A6. Sending domain (final review, once you have DNS access) ⏳
+
+The client's emails come from `forms@mail.<domain>`. Only the `mail.` subdomain is touched, so the client's current website and email keep working.
+
+1. Client folder: `npm run email-domain`. It reads `RESEND_API_KEY` and `NEXT_PUBLIC_SITE_URL` from `.env.local` (`--domain <domain>` overrides the domain), adds `mail.<domain>` to the client's Resend account if it isn't there yet, and prints the DNS records. Safe to rerun.
+2. Add the printed records at the client's registrar / DNS host, on `mail.<domain>`.
+3. `npm run email-domain -- --verify`: asks Resend to check. Once Resend says verified, it writes `email.fromDomain: 'mail.<domain>'` into `data/config/contact.js`; until then it exits 1 and changes nothing. DNS can take a while: rerun until verified.
+4. Commit `data/config/contact.js` and push.
+5. Test a submit on the preview: the notification arrives from `forms@mail.<domain>` (still at `CLIENT_EMAIL` = `<slug>@latzwebdesign.com` until launch). The auto-response is a paid add-on, off by default: it's only sent when `contactConfig.features.autoResponseEmail` is `true` and the lead gave an email.
 
 ---
 
@@ -93,9 +122,10 @@ Starter build steps (START-HERE build steps: `/theme`, `/schema`, `/section`, se
 ## B1. Move the project to the client's Pro team ⏳
 
 1. Client's Vercel team on **Pro** (created by or for the client; you're a member).
-2. Dev project → Settings → General → **Transfer** → pick the client's team. Env vars, deployments and domains come along; **integrations don't** (that's why Neon is added after this step).
-3. Check Settings → Environment Variables in the new team: all values present.
-4. Alternative if a transfer gives trouble: import the GitHub repo fresh in the client's team and re-enter the env vars from `.env.local`.
+2. **Remove the preview domain first:** Settings → Domains → remove `<slug>.latzwebdesign.com`. It's Jordan's domain and must not move to the client's team.
+3. Dev project → Settings → General → **Transfer** → pick the client's team. Env vars, deployments and domains come along; **integrations don't** (that's why Neon is added after this step).
+4. Check Settings → Environment Variables in the new team: all values present.
+5. Alternative if a transfer gives trouble: import the GitHub repo fresh in the client's team and re-enter the env vars from `.env.local`.
 
 ## B2. Add Neon (journey database) ✅ (settings verified on `insights-test`)
 
@@ -107,6 +137,7 @@ Client's team → project → Storage → Create Database → **Neon**:
 | Managed Better Auth | **Off** |
 | Realtime | **Off** |
 | Plan | **Free** |
+| Compute | **0.25 CU, scale-to-zero on** (the smallest size; keeps a small site inside the free compute hours, spec 07). ⏳ Confirm the label on the first client: it may sit in Neon's console rather than this screen. |
 | Environments | **Development, Production and Preview: check all three** |
 | Custom prefix | **Leave empty** (the code reads `DATABASE_URL`) |
 | Sensitive | Optional |
@@ -122,34 +153,46 @@ Client's team → project → Storage → Create Database → **Neon**:
 
 **Create the tables** (client folder): `npm run insights-db` → 2 tables, 2 indexes, "0 sessions recorded so far".
 
-## B3. Domain, site URL, protection, CORS, SEO Settings ✅ (verified with a vercel.app URL)
+## B3. Domain, site URL, email, protection, CORS, SEO Settings ⏳ (verified with a vercel.app URL in 1.6.x)
 
-1. Settings → Domains → add the client's domain, follow the DNS instructions.
-2. `NEXT_PUBLIC_SITE_URL` (Production) = `https://clientdomain.com`. Read at build time (the tracking's own-hostname list), so redeploy after setting it.
-3. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).
-4. **Sanity CORS** for the domain (and www if used), Allow credentials: `npx sanity cors add https://clientdomain.com --credentials`.
-5. **Analytics tab → Enable Web Analytics** (on Pro now, custom events show up).
-6. **Studio → SEO Settings:** phone, email, site name, publish. The footer shows phone and email as tracked links; email branding comes from here.
-7. **Booking or payment provider?** Add its domain to `data/config/insights.js` (`ignoredReferrers`; starts with `calendly.com`), commit.
-8. **Redeploy** (Deployments → latest → ⋯ → Redeploy) so production has `DATABASE_URL` and the final site URL.
+1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021).
+2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. Read at build time (the tracking's own-hostname list), so redeploy after setting it. `.env.local` already has the www value from A1.
+3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
+4. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).
+5. **Sanity CORS:** apex and www are already there from A1. **Remove the preview origin:** `npx sanity cors delete https://<slug>.latzwebdesign.com` (client folder), or sanity.io/manage → project → API → CORS origins. Check the list is exactly localhost, apex and www.
+6. **SEO Settings cache for launch:** in `utils/cms/fetchSeoSettings.js` set `revalidate` to `300` (dev uses `10` so Studio edits show at once), commit.
+7. **Analytics tab → Enable Web Analytics** (on Pro now, custom events show up).
+8. **Studio → SEO Settings:** phone, email, site name, publish. The footer shows phone and email as tracked links; email branding comes from here.
+9. **Booking or payment provider?** Add its domain to `data/config/insights.js` (`ignoredReferrers`; starts with `calendly.com` and the client's preview host), commit.
+10. **Redeploy** (Deployments → latest → ⋯ → Redeploy) so production has `DATABASE_URL`, the www site URL and the real `CLIENT_EMAIL`.
 
-## B4. Check before launch ✅
+## B4. Check before launch
 
 ```
-npm run check
+npm run check -- --launch
 ```
-- Must pass: `InsightsCapture` mounted, attribution saved, `cta_click`, cleanup cron in `vercel.json`, `DATABASE_URL` and `CRON_SECRET` set, **journey store reachable** (tables + count), honeypot autofill-safe / unique / inert, `NEXT_PUBLIC_SITE_URL` set (https, not example.com/localhost).
-- Launch blockers cleared: CMS guide, ButtonLink styled, design checklist page removed, etc.
-- Privacy policy effective date correct.
+Every launch item blocks (exit 1) instead of warning. It reads only and never prints values. Must pass:
+- Insights: `InsightsCapture` mounted, attribution saved, `cta_click`, cleanup cron in `vercel.json`, `DATABASE_URL` and `CRON_SECRET` set, **journey store reachable** (tables + count).
+- Form: honeypot autofill-safe, unique, inert and not the `f_starter` placeholder.
+- `NEXT_PUBLIC_SITE_URL` is `https://www.<domain>` (not the preview subdomain, vercel.app, example.com or localhost).
+- `CLIENT_EMAIL` is not `@latzwebdesign.com`.
+- `email.fromDomain` is set and **verified** in the client's Resend account (A6).
+- **Leads are private:** an unauthenticated `contactForm` query finds none, and the editor token finds no lead outside `leads.*` (decision 0019).
+- Privacy policy effective date is not the starter's.
+- `fetchSeoSettings` revalidate is 300 (B3, item 6).
+- The plain `check` blockers: CMS guide, ButtonLink styled, design checklist page removed, `CLIENT_NAME` gone, required env vars.
+
+Then the off-machine list it prints (Vercel env vars, Deployment Protection, a real form send, ...).
 
 ## B5. Verify tracking on the live site ✅ (on vercel.app) ⏳ (on a custom domain + Pro)
 
 10 minutes, fresh incognito window per run.
 
-1. **Campaign lead:** `https://clientdomain.com/?utm_source=test&utm_medium=email&utm_campaign=launch` → 2-3 pages → contact form → submit (autofill is fine).
+1. **Campaign lead:** `https://www.<domain>/?utm_source=test&utm_medium=email&utm_campaign=launch` → 2-3 pages → contact form → submit (autofill is fine).
    - Studio: newest lead → Status New, Source tab test/email/launch, journey line.
-   - Email arrives at `CLIENT_EMAIL`.
-2. **Neon** (Vercel → Storage → database → Open in Neon → Postgres database → **SQL Editor**):
+   - The notification arrives at `CLIENT_EMAIL` (the client's inbox now) from `forms@mail.<domain>`. The auto-response only if `features.autoResponseEmail` is on (paid add-on, off by default).
+2. **Leads are private:** in another incognito window, `https://<projectId>.api.sanity.io/v2025-02-19/data/query/production?query=*[_type=="contactForm"]{_id}` → `"result":[]`.
+3. **Neon** (Vercel → Storage → database → Open in Neon → Postgres database → **SQL Editor**):
    ```sql
    SELECT id, started_at, source, medium, device, converted, page_count, exit_path
    FROM sessions ORDER BY started_at DESC LIMIT 5;
@@ -160,24 +203,29 @@ npm run check
    ORDER BY seq;
    ```
    Top session: test / email / converted = true / correct page count.
-3. **Vercel → Analytics → Events** (a few minutes): `lead_submitted`, `cta_click`, `form_start`. ⏳ First time on Pro: confirm on the first real client.
-4. **Clean up:** delete the test lead in Studio. Optionally clear test sessions: `DELETE FROM events; DELETE FROM sessions;` (only right after launch, before real traffic).
+4. **Vercel → Analytics → Events** (a few minutes): `lead_submitted`, `cta_click`, `form_start`. ⏳ First time on Pro: confirm on the first real client.
+5. **Clean up:** delete the test lead in Studio. Optionally clear test sessions: `DELETE FROM events; DELETE FROM sessions;` (only right after launch, before real traffic).
 
 ## B6. Hand-off ⏳
 
 - Invite the client: sanity.io/manage → project → Members.
-- Teach Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads/emails/flyers (CMS guide "Leads" section).
+- The CMS guide (`public/cms-guide.html`) must include the **Leads** section: Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads/emails/flyers. Walk the client through it.
+- Resend: the account (`<slug>@latzwebdesign.com`) belongs to the client. Note it in the hand-off. If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.
+- Remove `app/(site)/design/checklist` if `check` hasn't made you already.
 
 ---
 
-## Gotchas we hit (Dec 3 test)
+## Gotchas we hit
 
+- **Leads come only from the contact API** (1.7.0). They're created with a private path ID (`leads.<uuid>`), which nobody can read without a token even in a public dataset. Studio can only create root IDs (public), so it has no Create or Duplicate for leads (`sanity/leads.js`): never re-enable them, never seed a lead. Edit, publish and delete still work.
+- **Test-mode email** (1.7.0): while `email.fromDomain` is empty, Resend's test sender only delivers to the account's own address. If no email arrives in dev, check `CLIENT_EMAIL` is `<slug>@latzwebdesign.com`. Every Resend failure logs one `[contact-email]` line (Vercel logs).
+- **The preview is noindexed** by host (`proxy.js`: `*.latzwebdesign.com`, `*.vercel.app`), so leaving it up during dev is safe. It's still removed at B1.
 - **Chrome autofill could fill the spam honeypot** and silently drop the lead (fake success). Fixed in 1.6.1: a random per-client field name (`f_` + 6 characters, written by `new-client`), the label "Leave this field empty", `inert` and password-manager opt-outs. Projects made before 1.6.1: set a random name by hand.
-- **One tab = one visit, until something new arrives.** From 1.6.1 a new campaign (different UTMs, click ID or external referrer) or 30 minutes without a page view starts a new session in the same tab. A referrer from the site itself, its `*.vercel.app` URLs, localhost or a domain in `data/config/insights.js` (`ignoredReferrers`, starts with calendly.com) never does. Still use a fresh incognito window per test for clean data.
-- **Dev mode is slow on first page loads** (~1s compile): wait before clicking. From 1.6.1 the same page is never recorded twice in a row (reload, remount, Strict Mode).
-- **`npm run check` connects to the journey database** (1.6.1): it reports the table names and the session count, and warns on a wrong `DATABASE_URL` or a skipped `npm run insights-db`. During development (no Neon yet) these are warnings, not blockers.
-- **Firefox/Brave private windows send Global Privacy Control:** no journey is recorded (by design). Use Chrome incognito for normal tests.
-- **Blocking site storage breaks Studio** (it needs localStorage); the public site and form still work. From 1.6.1 Studio shows "Studio needs site data allowed for this domain" instead of the Next.js error.
+- **One tab = one visit, until something new arrives.** A new campaign (different UTMs, click ID or external referrer) or 30 minutes without a page view starts a new session in the same tab. A referrer from the site itself, its `*.vercel.app` URLs, localhost or a domain in `data/config/insights.js` (`ignoredReferrers`: `calendly.com` and the client's preview host) never does. Still use a fresh incognito window per test for clean data.
+- **Dev mode is slow on first page loads** (~1s compile): wait before clicking. The same page is never recorded twice in a row (reload, remount, Strict Mode).
+- **`npm run check` connects to the journey database:** it reports the table names and the session count, and warns on a wrong `DATABASE_URL` or a skipped `npm run insights-db`. During development (no Neon yet) these are warnings, not blockers; `-- --launch` makes them blockers.
+- **Firefox/Brave private windows send Global Privacy Control:** no journey is recorded, and the lead has first/last touch but no journey line (by design). Use Chrome incognito for normal tests.
+- **Blocking site storage breaks Studio** (it needs localStorage); the public site and form still work. Studio shows "Studio needs site data allowed for this domain" instead of the Next.js error.
 - **Referrer can't be tested on localhost** (https → http drops it); test on the live site.
 - **Vercel Hobby can't show custom events** in the dashboard; they appear once the project is on Pro.
 - **Integrations don't move with a project transfer:** add Neon after moving to the client's team (B1 → B2).
