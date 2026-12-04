@@ -351,7 +351,7 @@ const env = readFileSync(path.join(targetDir, '.env.example'), 'utf8')
 writeFileSync(path.join(targetDir, '.env.local'), env);
 ok('FORM_TOKEN_SECRET generated (contact form spam guard)');
 ok('CRON_SECRET generated (monthly journey cleanup)');
-ok(projectId ? 'Sanity values filled in. Add RESEND_API_KEY and CLIENT_EMAIL.' : 'Template copied, Sanity values empty.');
+ok(projectId ? 'Sanity values filled in. Add RESEND_API_KEY and CLIENT_EMAIL (next steps).' : 'Template copied, Sanity values empty.');
 
 // ── 6. git ─────────────────────────────────────────────────────────────────
 
@@ -369,7 +369,7 @@ ok('Committed on main (not pushed)');
 
 const rel = path.relative(process.cwd(), targetDir) || '.';
 const nextSteps = [
-	'Add RESEND_API_KEY and CLIENT_EMAIL to .env.local',
+	`Sign up a separate Resend account as ${slug}@latzwebdesign.com, then in .env.local: RESEND_API_KEY = its full-access key,\n     CLIENT_EMAIL = the Resend account's login email during dev (the test sender only delivers there).\n     data/config/contact.js email.fromDomain stays empty until final review (npm run email-domain)`,
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
 	"Import it in your Vercel Hobby account (the dev project) and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     Optional Integrations: skip all three (Neon, Sanity, Resend). No DATABASE_URL during development: Neon is added at launch, in the client's Pro team",
 	'Full setup and launch steps: START-HERE.html, or docs/specs/09-client-setup-runbook.md',

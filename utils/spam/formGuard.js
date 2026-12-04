@@ -106,11 +106,21 @@ export function cleanSubmission(body, fields) {
 // ── Score ───────────────────────────────────────────────────────────────────
 
 // Cleaned values in, { score, reasons, blocked } out. Blocked at BLOCK_SCORE.
+//
+// Strong signals (gibberish 3, links 2, dotted Gmail 2) add their points.
+// Weak ones (blank message, one-word name, first select options) are common in
+// real leads ("Sarah", no message, first option), so together they add at
+// most 1: weak signals alone never block, they only tip a strong one over.
 export function scoreSubmission(values, fields, { nameField, messageField } = {}) {
-	let score = 0;
+	let strong = 0;
+	let weak = 0;
 	const reasons = [];
 	const add = (points, reason) => {
-		score += points;
+		strong += points;
+		reasons.push(reason);
+	};
+	const addWeak = (reason) => {
+		weak = 1;
 		reasons.push(reason);
 	};
 
@@ -126,7 +136,7 @@ export function scoreSubmission(values, fields, { nameField, messageField } = {}
 	const hasMessage = messageField && fields.some((f) => f.name === messageField);
 	if (hasMessage) {
 		const message = values[messageField] || '';
-		if (!message) add(1, 'blank-message');
+		if (!message) addWeak('blank-message');
 		if (message.length >= 10 && !/\s/.test(message) && /[a-z]/.test(message) && /[A-Z]/.test(message)) {
 			add(3, 'gibberish-message');
 		}
@@ -135,13 +145,14 @@ export function scoreSubmission(values, fields, { nameField, messageField } = {}
 
 	if (nameField && fields.some((f) => f.name === nameField)) {
 		const name = values[nameField] || '';
-		if (name && name.split(/\s+/).length === 1) add(1, 'one-word-name');
+		if (name && name.split(/\s+/).length === 1) addWeak('one-word-name');
 	}
 
 	const selects = fields.filter((f) => f.type === 'select' && optionValues(f).length >= 2);
 	if (selects.length && selects.every((f) => values[f.name] === optionValues(f)[0])) {
-		add(1, 'first-options');
+		addWeak('first-options');
 	}
 
+	const score = strong + weak;
 	return { score, reasons, blocked: score >= BLOCK_SCORE };
 }

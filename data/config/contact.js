@@ -23,9 +23,25 @@ export const contactConfig = {
 		},
 	},
 
+	email: {
+		// The verified sending domain (mail.<client domain>). Leave it empty
+		// during development: the form then sends from Resend's test sender,
+		// notification only, and CLIENT_EMAIL = the Resend account's login email
+		// during dev (the test sender only delivers there). Each client has its
+		// own Resend account, signed up as <slug>@latzwebdesign.com. At final
+		// review, `npm run email-domain` adds mail.<domain> to Resend and prints
+		// the DNS records; `npm run email-domain -- --verify` writes the domain
+		// here once Resend says it's verified. `npm run check -- --launch` blocks
+		// until it is.
+		fromDomain: '',
+		// Time zone of the "submitted at" time in the notification email.
+		timeZone: 'America/Chicago',
+	},
+
 	features: {
 		// Auto-response to the person who filled out the form is a paid add-on.
-		// Off by default — flip to true once the client's paid for it.
+		// Off by default — flip to true once the client's paid for it. Never
+		// sent in test mode (empty email.fromDomain) or when the lead gave no email.
 		autoResponseEmail: false,
 	},
 

@@ -110,15 +110,30 @@ const SubmitContactForm = () => {
 			// Empty when storage is blocked; the submission never depends on it.
 			const attribution = getAttributionPayload();
 
-			const response = await fetch('/api/submitContactForm', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ ...formData, formToken: tokenRef.current.token, attribution }),
-			});
+			const post = async () => {
+				const response = await fetch('/api/submitContactForm', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify({ ...formData, formToken: tokenRef.current.token, attribution }),
+				});
+				return response.json();
+			};
 
-			const result = await response.json();
+			let result = await post();
+
+			// The token was too old (a laptop slept with the form open) or too new
+			// (a quick resend after an error): get a fresh one, let it age the
+			// 2 seconds the API needs, and send once more before showing an error.
+			if (!result.success && result.retry) {
+				const fresh = await fetchFormToken();
+				if (fresh.ok) {
+					tokenRef.current = fresh;
+					await wait(MIN_TOKEN_AGE_MS);
+					result = await post();
+				}
+			}
 
 			if (result.success) {
 				// A lead event only for a lead that was actually saved. The honeypot's

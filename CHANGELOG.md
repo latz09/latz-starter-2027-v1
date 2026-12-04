@@ -6,6 +6,17 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.7.0 (2026-12-04)
+
+### Added
+- npm run email-domain (scripts/email-domain.mjs): at final review adds mail.<domain> to the client's own Resend account (signed up as <slug>@latzwebdesign.com, full-access key) and prints the DNS records; --verify writes contactConfig.email.fromDomain once Resend says verified. Idempotent, refuses latzwebdesign.com, resend.dev and vercel.app, refuses to run in the starter. npm run check -- --launch (runbook B4): every launch item blocks (attribution, cta_click, cleanup cron, DATABASE_URL, CRON_SECRET, journey store, honeypot not f_starter, https site URL), plus www site URL (not the preview subdomain or vercel.app), CLIENT_EMAIL not @latzwebdesign.com, email.fromDomain set and verified in Resend, an unauthenticated contactForm query on api.sanity.io finds none and the editor token finds no root-ID lead, privacy effective date not the starter's, fetchSeoSettings revalidate raised to 300. Allowed for Claude (Bash + PowerShell); email-domain is Jordan's. From the 1.6.2 pre-client audit (docs/specs/10).
+
+### Fixed
+- Leads are no longer publicly readable: pages/api/submitContactForm.js creates them with a path ID (leads.<uuid>), private even in a public dataset; Studio has no Create or Duplicate for contactForm (new sanity/leads.js, wired in sanity.config.js) since Studio only makes public root IDs. The contact form sends from contactConfig.email.fromDomain; empty = test mode (onboarding@resend.dev, notification only, auto-response skipped and logged; CLIENT_EMAIL = the Resend account's login email during dev). Every Resend result is checked ({ data, error } never throws): one [contact-email] line per failure, addresses masked. The route returns 500 with the contact-us-directly message when neither the email nor the Sanity save worked, and falls back to contactConfig.branding when seoSettings can't be read. Spam score: weak signals (blank message, one-word name, first select options) add at most 1 together, so they never block alone. [form-guard] lines no longer log IP or user agent. npm run check requires SANITY_API_TOKEN. .env.neon is denied to Claude. Under DNT/GPC the form no longer sends the pages viewed (matches the privacy policy).
+
+### Changed
+- Minor fixes from the audit: a 404 landing keeps its UTMs/click ID (captureTouch exported from browserStore, called by InsightsCapture); journey batches sent early at 25 events (stays under the 16kb collector limit); a token rejected as too old or too new gets one automatic retry with a fresh token (the API answers retry: true, never the reason); the notification time zone is contactConfig.email.timeZone; no replyTo or auto-response when the lead gave no email; footer clicks are located before header/nav; check warns while the privacy date is the starter's; new-client's next steps describe the per-client Resend account. CLAUDE.md and HANDBOOK.html: rows for npm run check -- --launch and npm run email-domain (the rest of the docs follow in the docs pass). Existing clients: apply by hand (path IDs, Studio rules, fromDomain block, Resend checks).
+
 ## 1.6.2 (2026-12-04)
 
 ### Changed

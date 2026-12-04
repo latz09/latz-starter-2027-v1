@@ -1,10 +1,16 @@
 #!/usr/bin/env node
-// scripts/check.mjs  (npm run check)
+// scripts/check.mjs  (npm run check, npm run check -- --launch)
 // Pre-launch check: catches the things easy to forget before a client goes
-// live. Read-only. Blockers exit 1; warnings don't. It reads .env.local only to
-// see WHICH keys are set and NEVER prints a value — just names and presence.
+// live. Read-only: it never writes a file or to a service. Blockers exit 1;
+// warnings don't. It reads .env.local and NEVER prints a value or a URL, only
+// names, presence and counts. It uses some values to connect:
+//   - DATABASE_URL: the journey store (table names + session count)
+//   - --launch only: the Sanity project ID (an unauthenticated query: leads
+//     must not be public) and SANITY_API_TOKEN (no lead with a public root ID),
+//     and RESEND_API_KEY (the sending domain is verified in Resend)
 //
-//   npm run check
+//   npm run check               during the build: launch items are warnings
+//   npm run check -- --launch   runbook B4: every launch item is a blocker
 //
 // It can't verify anything off the machine (Sanity CORS, Vercel env vars,
 // inviting the client, the contact form actually sending) — those are listed at
@@ -20,16 +26,33 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
 const read = (rel) => (existsSync(P(rel)) ? readFileSync(P(rel), 'utf8') : null);
 
+const LAUNCH = process.argv.slice(2).includes('--launch');
+
 const results = []; // { level: 'blocker'|'warn', ok, msg }
 const blocker = (ok, msg) => results.push({ level: 'blocker', ok, msg });
 const warn = (ok, msg) => results.push({ level: 'warn', ok, msg });
+// A launch item: a warning while building, a blocker under --launch.
+const launch = (ok, msg) => (LAUNCH ? blocker : warn)(ok, msg);
+
+// The privacy policy's effective date as the starter ships it. A client
+// still on it hasn't reviewed the policy.
+const STARTER_PRIVACY_DATE = 'December 3, 2026';
+// Never a client's sending domain or live URL host.
+const NOT_CLIENT_HOST = /(^|\.)(latzwebdesign\.com|resend\.dev|vercel\.app)$/i;
+const SANITY_API_VERSION = 'v2025-02-19';
+
+// Rejects after `ms`, so a slow service never hangs the check.
+const timeout = (ms) =>
+	new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), ms).unref());
 
 // Checks run after all helpers are defined (see run() at the bottom).
 async function run() {
 // ── Env vars (names + presence only, never values) ──────────────────────────
 const env = parseEnv(read('.env.local'));
-const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'RESEND_API_KEY', 'CLIENT_EMAIL', 'FORM_TOKEN_SECRET'];
-const RECOMMENDED = ['SANITY_VIEWER_TOKEN', 'SANITY_API_TOKEN', 'NEXT_PUBLIC_SANITY_DATASET'];
+// SANITY_API_TOKEN is required: without it leads aren't stored (no Status,
+// no Source tab) and the visit is never marked converted.
+const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'SANITY_API_TOKEN', 'RESEND_API_KEY', 'CLIENT_EMAIL', 'FORM_TOKEN_SECRET'];
+const RECOMMENDED = ['SANITY_VIEWER_TOKEN', 'NEXT_PUBLIC_SANITY_DATASET'];
 if (env === null) {
 	blocker(false, '.env.local not found (run new-client, or copy .env.example)');
 } else {
@@ -55,6 +78,19 @@ warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone fille
 
 // ── Contact form spam guard (decision 0017) ─────────────────────────────────
 checkSpamGuard(contact);
+
+// ── Contact form email and leads ────────────────────────────────────────────
+await checkEmail(env, contact);
+if (LAUNCH) await checkLeadsPrivate(env);
+
+// ── Privacy policy and SEO cache ────────────────────────────────────────────
+checkPrivacyDate();
+if (LAUNCH) {
+	const seoFetch = read('utils/cms/fetchSeoSettings.js') || '';
+	blocker(!/revalidate:\s*10\b/.test(seoFetch), /revalidate:\s*10\b/.test(seoFetch)
+		? 'utils/cms/fetchSeoSettings.js still caches for 10 s: set revalidate to 300 for launch'
+		: 'SEO settings cache raised for launch (fetchSeoSettings.js)');
+}
 
 // ── Client Insights (decision 0018) ─────────────────────────────────────────
 checkInsights(env);
@@ -108,8 +144,108 @@ function checkSiteUrl(url) {
 		return;
 	}
 	blocker(true, 'NEXT_PUBLIC_SITE_URL is set');
-	warn(/^https:\/\//.test(url) && !/example\.com|localhost/.test(url),
+	launch(/^https:\/\//.test(url) && !/example\.com|localhost/.test(url),
 		'NEXT_PUBLIC_SITE_URL is the live https address (not http, localhost or example.com)');
+	if (LAUNCH) {
+		let host = '';
+		try {
+			host = new URL(url).hostname.toLowerCase();
+		} catch {
+			// reported as not a live https address above
+		}
+		blocker(host.startsWith('www.') && !NOT_CLIENT_HOST.test(host),
+			"NEXT_PUBLIC_SITE_URL is the client's www address (https://www.<domain>, not the preview subdomain or a vercel.app URL)");
+	}
+}
+
+// The contact form's sender (contactConfig.email.fromDomain) and inbox. Empty
+// fromDomain = Resend's test sender (development). At launch it must be the
+// client's verified mail.<domain>, and CLIENT_EMAIL the client's own inbox.
+async function checkEmail(env, contact) {
+	const fromDomain = (contact.match(/fromDomain:\s*'([^']*)'/)?.[1] || '').trim().toLowerCase();
+	if (!LAUNCH) {
+		warn(!!fromDomain, fromDomain
+			? `contact form sends from ${fromDomain}`
+			: 'contact form sends from the Resend test sender (email.fromDomain empty): fine in development, npm run email-domain at final review');
+		return;
+	}
+	const clientEmail = env?.CLIENT_EMAIL || '';
+	blocker(!!clientEmail && !/@latzwebdesign\.com$/i.test(clientEmail.trim()),
+		"CLIENT_EMAIL is the client's own inbox (not the <slug>@latzwebdesign.com Resend login)");
+	if (!fromDomain || NOT_CLIENT_HOST.test(fromDomain)) {
+		blocker(false, fromDomain
+			? `email.fromDomain is ${fromDomain}: it must be the client's mail.<domain> (npm run email-domain)`
+			: 'email.fromDomain is set in data/config/contact.js (npm run email-domain, then -- --verify)');
+		return;
+	}
+	const apiKey = env?.RESEND_API_KEY;
+	if (!apiKey) return; // RESEND_API_KEY already blocks above
+	try {
+		const { Resend } = await import('resend');
+		const { data, error } = (await Promise.race([new Resend(apiKey).domains.list(), timeout(15000)])) || {};
+		if (error) {
+			blocker(false, error.name === 'restricted_api_key'
+				? `can't check ${fromDomain} in Resend: RESEND_API_KEY is sending-only (use the client's full-access key)`
+				: `can't check ${fromDomain} in Resend (${error.name})`);
+			return;
+		}
+		const domain = (data?.data || []).find((d) => d.name === fromDomain);
+		blocker(domain?.status === 'verified', domain
+			? `${fromDomain} is ${domain.status} in Resend${domain.status === 'verified' ? '' : ' (npm run email-domain -- --verify)'}`
+			: `${fromDomain} isn't in this Resend account (npm run email-domain)`);
+	} catch (error) {
+		blocker(false, `can't check ${fromDomain} in Resend (${error?.code || error?.name || 'error'})`);
+	}
+}
+
+// Leads must never be public (path IDs: submitContactForm.js, sanity/leads.js). Two queries:
+// unauthenticated (what anyone can read) and, with the editor token, leads
+// with a root ID (made before path IDs, or by hand). Counts only.
+async function checkLeadsPrivate(env) {
+	const projectId = env?.NEXT_PUBLIC_SANITY_PROJECT_ID;
+	if (!projectId) return; // already a blocker
+	const dataset = env?.NEXT_PUBLIC_SANITY_DATASET || 'production';
+	const query = async (groq, token) => {
+		const url = `https://${projectId}.api.sanity.io/${SANITY_API_VERSION}/data/query/${dataset}?query=${encodeURIComponent(groq)}`;
+		const res = await Promise.race([
+			fetch(url, token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+			timeout(15000),
+		]);
+		return { status: res.status, result: res.ok ? (await res.json())?.result : undefined };
+	};
+	try {
+		const open = await query('count(*[_type == "contactForm"])');
+		if (open.status === 401 || open.status === 403) {
+			blocker(true, 'leads are not publicly readable (private dataset)');
+		} else {
+			blocker(open.result === 0, open.result === 0
+				? 'leads are not publicly readable (unauthenticated query finds none)'
+				: `${open.result ?? '?'} lead(s) publicly readable: delete or re-create them with a leads.<uuid> ID`);
+		}
+	} catch (error) {
+		blocker(false, `couldn't query Sanity for public leads (${error?.code || error?.name || 'error'})`);
+	}
+	if (!env?.SANITY_API_TOKEN) return; // already a blocker
+	try {
+		const root = await query('count(*[_type == "contactForm" && !(_id in path("leads.**")) && !(_id in path("drafts.**"))])', env.SANITY_API_TOKEN);
+		blocker(root.result === 0, root.result === 0
+			? 'every lead has a private leads.<uuid> ID'
+			: root.result === undefined
+				? `couldn't count root-ID leads (HTTP ${root.status})`
+				: `${root.result} lead(s) with a public root ID (test leads from before 1.7.0?): delete them in Studio`);
+	} catch (error) {
+		blocker(false, `couldn't count root-ID leads (${error?.code || error?.name || 'error'})`);
+	}
+}
+
+// The privacy policy's effective date must be reviewed per client.
+function checkPrivacyDate() {
+	const policy = read('app/(site)/legal/privacy-policy/page.js') || '';
+	const date = policy.match(/effectiveDate\s*=\s*'([^']*)'/)?.[1];
+	if (!date) return;
+	launch(date !== STARTER_PRIVACY_DATE, date === STARTER_PRIVACY_DATE
+		? `privacy policy effective date is still the starter's (${STARTER_PRIVACY_DATE}): review the policy and set the client's date`
+		: `privacy policy effective date set (${date})`);
 }
 
 // Words browser autofill recognizes. A honeypot named or labeled like a real
@@ -131,7 +267,7 @@ function checkSpamGuard(contact) {
 		blocker(!AUTOFILL_WORDS.test(honeypot), AUTOFILL_WORDS.test(honeypot)
 			? `honeypot field '${honeypot}' contains a word browser autofill fills (real leads get dropped): use f_ + 6 random characters`
 			: 'honeypot field name is autofill-safe');
-		warn(honeypot !== 'f_starter', honeypot === 'f_starter'
+		launch(honeypot !== 'f_starter', honeypot === 'f_starter'
 			? "honeypot field is still the starter placeholder 'f_starter' (new-client sets a random one; set f_ + 6 random characters by hand)"
 			: 'honeypot field name is unique to this client');
 	}
@@ -147,7 +283,7 @@ function checkSpamGuard(contact) {
 
 // Connects to the journey store and reports table names and the session
 // count. Names and counts only: never the URL, never an error message (it can
-// contain the host). A warning, never a blocker.
+// contain the host). A warning while building, a blocker under --launch.
 async function checkJourneyStore(env) {
 	const url = process.env.DATABASE_URL || env?.DATABASE_URL;
 	if (!url) return; // checkInsights already warned
@@ -156,10 +292,9 @@ async function checkJourneyStore(env) {
 		const { neon } = await import('@neondatabase/serverless');
 		sql = neon(url);
 	} catch (error) {
-		warn(false, `journey store: couldn't load the database driver (${error?.code || error?.name || 'error'})`);
+		launch(false, `journey store: couldn't load the database driver (${error?.code || error?.name || 'error'})`);
 		return;
 	}
-	const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), ms).unref());
 	try {
 		const rows = await Promise.race([
 			sql.query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('sessions', 'events') ORDER BY table_name"),
@@ -168,13 +303,13 @@ async function checkJourneyStore(env) {
 		const tables = rows.map((r) => r.table_name);
 		const missing = ['events', 'sessions'].filter((t) => !tables.includes(t));
 		if (missing.length) {
-			warn(false, `journey store reachable, but table(s) missing: ${missing.join(', ')} (run npm run insights-db)`);
+			launch(false, `journey store reachable, but table(s) missing: ${missing.join(', ')} (run npm run insights-db)`);
 			return;
 		}
 		const [{ n }] = await Promise.race([sql.query('SELECT count(*)::int AS n FROM sessions'), timeout(15000)]);
-		warn(true, `journey store reachable: tables ${tables.join(', ')} · ${n} session${n === 1 ? '' : 's'} recorded`);
+		launch(true, `journey store reachable: tables ${tables.join(', ')} · ${n} session${n === 1 ? '' : 's'} recorded`);
 	} catch (error) {
-		warn(false, `journey store: couldn't connect (${error?.code || error?.name || 'error'}). Check DATABASE_URL in .env.local is Neon's current one`);
+		launch(false, `journey store: couldn't connect (${error?.code || error?.name || 'error'}). Check DATABASE_URL in .env.local is Neon's current one`);
 	}
 }
 
@@ -184,16 +319,16 @@ function checkInsights(env) {
 	const shell = strip(read('components/layout/SiteShell.js'));
 	blocker(/<InsightsCapture\b/.test(shell), 'InsightsCapture is in SiteShell (lead source, journeys and events are recorded)');
 	const route = strip(read('pages/api/submitContactForm.js'));
-	warn(/cleanAttribution\(/.test(route) && /\.\.\.attribution/.test(route), 'contact route saves attribution on the lead (cleanAttribution)');
+	launch(/cleanAttribution\(/.test(route) && /\.\.\.attribution/.test(route), 'contact route saves attribution on the lead (cleanAttribution)');
 	const oldCta = ['components/ui/ButtonLink.js', 'components/layout/navigation/DesktopNavbar.js', 'components/layout/navigation/MobileNavbar.js']
 		.filter((f) => /CTA Click - /.test(strip(read(f))));
-	warn(oldCta.length === 0, oldCta.length ? `old 'CTA Click - …' tracking is back in ${oldCta.join(', ')} (use trackCtaClick: 2-property limit)` : 'CTA clicks use cta_click');
+	launch(oldCta.length === 0, oldCta.length ? `old 'CTA Click - …' tracking is back in ${oldCta.join(', ')} (use trackCtaClick: 2-property limit)` : 'CTA clicks use cta_click');
 	let crons = [];
 	try { crons = JSON.parse(read('vercel.json') || '{}').crons || []; } catch { /* reported below */ }
-	warn(crons.some((cron) => cron.path === '/api/insights/cleanup'), 'vercel.json runs the monthly journey cleanup (/api/insights/cleanup)');
+	launch(crons.some((cron) => cron.path === '/api/insights/cleanup'), 'vercel.json runs the monthly journey cleanup (/api/insights/cleanup)');
 	if (env) {
-		warn(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : "DATABASE_URL not set: journeys are not stored. Expected during development; at launch, after moving the project to the client's Pro team, add Neon there, copy Neon's DATABASE_URL into .env.local by hand, then npm run insights-db");
-		warn(!!env.CRON_SECRET, env.CRON_SECRET ? 'CRON_SECRET is set (journey cleanup)' : 'CRON_SECRET not set: the 13-month journey cleanup refuses to run');
+		launch(!!env.DATABASE_URL, env.DATABASE_URL ? 'DATABASE_URL is set (journey store)' : "DATABASE_URL not set: journeys are not stored. Expected during development; at launch, after moving the project to the client's Pro team, add Neon there, copy Neon's DATABASE_URL into .env.local by hand, then npm run insights-db");
+		launch(!!env.CRON_SECRET, env.CRON_SECRET ? 'CRON_SECRET is set (journey cleanup)' : 'CRON_SECRET not set: the 13-month journey cleanup refuses to run');
 	}
 }
 
@@ -254,7 +389,7 @@ function print() {
 	const failedBlockers = blockers.filter((r) => !r.ok);
 	const failedWarns = warns.filter((r) => !r.ok);
 
-	console.log(c.bold('\nPre-launch check\n'));
+	console.log(c.bold(LAUNCH ? '\nPre-launch check (--launch: launch items block)\n' : '\nPre-launch check\n'));
 	for (const r of results) {
 		const mark = r.ok ? c.green('✓') : r.level === 'blocker' ? c.red('✗') : c.yellow('!');
 		console.log(`  ${mark} ${r.msg}`);
@@ -275,6 +410,7 @@ function print() {
 	]) console.log(`  ${c.dim('·')} ${m}`);
 
 	console.log('');
+	if (!LAUNCH) console.log(c.dim('At launch (runbook B4): npm run check -- --launch, where the launch items above become blockers.\n'));
 	if (failedBlockers.length) {
 		console.log(c.red(`${failedBlockers.length} blocker(s) to fix before launch.`) + (failedWarns.length ? c.yellow(` ${failedWarns.length} warning(s).`) : ''));
 		process.exit(1);

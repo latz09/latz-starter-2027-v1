@@ -12,6 +12,7 @@
 			"Bash(npm run new-page *)",
 			"Bash(npm run new-section *)",
 			"Bash(npm run check)",
+			"Bash(npm run check -- --launch)",
 			"Bash(npm run report)",
 			"Bash(npm run report *)",
 			"Bash(npm run seed -- --dry-run)",
@@ -35,6 +36,7 @@
 			"PowerShell(npm run new-page *)",
 			"PowerShell(npm run new-section *)",
 			"PowerShell(npm run check)",
+			"PowerShell(npm run check -- --launch)",
 			"PowerShell(npm run report)",
 			"PowerShell(npm run report *)",
 			"PowerShell(npm run seed -- --dry-run)",
@@ -76,7 +78,8 @@
 			"Read(./.env.local)",
 			"Read(./.env.*.local)",
 			"Read(./.env.production)",
-			"Read(./.env.development)"
+			"Read(./.env.development)",
+			"Read(./.env.neon)"
 		]
 	},
 	"hooks": {

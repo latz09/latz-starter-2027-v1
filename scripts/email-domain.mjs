@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// scripts/email-domain.mjs  (npm run email-domain)
+// The contact form's sending domain, at final review (when Jordan has DNS
+// access). Each client has its own Resend account (signed up as
+// <slug>@latzwebdesign.com); RESEND_API_KEY is its full-access key.
+//
+//   npm run email-domain                 add mail.<domain> to Resend (only if it
+//                                        isn't there yet) and print the DNS records
+//   npm run email-domain -- --verify     ask Resend to check the records; once the
+//                                        domain is verified, write it into
+//                                        data/config/contact.js email.fromDomain
+//   --domain <client domain>             instead of the host of NEXT_PUBLIC_SITE_URL
+//
+// The records go on the mail. subdomain only, so the client's current website
+// and email are untouched. Safe to run again: nothing is created twice, and
+// contact.js is only written when Resend says verified. Reads RESEND_API_KEY
+// and NEXT_PUBLIC_SITE_URL from .env.local itself (a real environment variable
+// wins) and never prints the key. Talks to Resend: Jordan runs it, not Claude.
+
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { c, fail, info, ok, parseArgs, step, warn } from './lib/args.mjs';
+import { parseEnv } from './lib/seed.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CONTACT = path.join(ROOT, 'data/config/contact.js');
+// Never a sending domain for a client: Latz's own, Resend's test sender, Vercel previews.
+const FORBIDDEN = /(^|\.)(latzwebdesign\.com|resend\.dev|vercel\.app)$/i;
+
+const args = parseArgs(process.argv.slice(2));
+
+if (args.help || args.h) {
+	console.log(`
+${c.bold('npm run email-domain')}  the contact form's sending domain (final review)
+
+  npm run email-domain                 add mail.<domain> to Resend, print the DNS records
+  npm run email-domain -- --verify     check the records; when verified, write
+                                       email.fromDomain in data/config/contact.js
+  --domain <client domain>             default: the host of NEXT_PUBLIC_SITE_URL
+
+Needs RESEND_API_KEY (the client's Resend account, full access) in .env.local.
+`);
+	process.exit(0);
+}
+
+const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+if (pkg.name === 'latz-starter') fail('email-domain is for client projects. This is the starter.');
+
+// ── Settings ────────────────────────────────────────────────────────────────
+
+const fileEnv = existsSync(path.join(ROOT, '.env.local')) ? parseEnv(readFileSync(path.join(ROOT, '.env.local'), 'utf8')) : {};
+const env = (key) => process.env[key] || fileEnv[key] || '';
+
+const apiKey = env('RESEND_API_KEY');
+if (!apiKey) fail('RESEND_API_KEY is not set (.env.local). Use the client\'s Resend account full-access key.');
+
+const hostOf = (value) => {
+	try {
+		return new URL(/^https?:\/\//.test(value) ? value : `https://${value}`).hostname.toLowerCase();
+	} catch {
+		return '';
+	}
+};
+
+const source = typeof args.domain === 'string' ? args.domain : env('NEXT_PUBLIC_SITE_URL');
+const clientHost = hostOf(source).replace(/^www\./, '');
+if (!clientHost) fail('No domain: set NEXT_PUBLIC_SITE_URL in .env.local (https://www.<domain>) or pass --domain <domain>.');
+const domain = clientHost.startsWith('mail.') ? clientHost : `mail.${clientHost}`;
+if (FORBIDDEN.test(domain) || !domain.includes('.', 'mail.'.length)) {
+	fail(`${domain} can't be a client's sending domain. Pass the client's own domain: npm run email-domain -- --domain clientdomain.com`);
+}
+
+const { Resend } = await import('resend');
+const resend = new Resend(apiKey);
+
+// Resend returns { data, error } instead of throwing.
+const call = async (what, promise) => {
+	let result;
+	try {
+		result = await promise;
+	} catch (error) {
+		fail(`Resend: couldn't ${what} (${error?.message || error}).`);
+	}
+	const { data, error } = result || {};
+	if (error) {
+		if (error.name === 'restricted_api_key') {
+			fail('This RESEND_API_KEY can only send emails. Use a full-access key from the client\'s Resend account.');
+		}
+		fail(`Resend: couldn't ${what} (${error.name}: ${error.message}).`);
+	}
+	return data;
+};
+
+const printRecords = (records = []) => {
+	if (!records.length) {
+		warn('Resend returned no DNS records.');
+		return;
+	}
+	console.log(`\n    Add these at the registrar (on ${c.bold(domain)} only, nothing on the main domain):\n`);
+	for (const r of records) {
+		const status = r.status === 'verified' ? c.green(r.status) : c.yellow(r.status);
+		console.log(`    ${c.bold(r.type.padEnd(5))} ${r.name}`);
+		console.log(`          value:    ${r.value}`);
+		if (r.priority !== undefined) console.log(`          priority: ${r.priority}`);
+		console.log(`          ${c.dim(`${r.record}, TTL ${r.ttl}`)} · ${status}\n`);
+	}
+	info('Registrars that add the domain themselves want only the part before the client domain in "name".');
+};
+
+// ── Run ─────────────────────────────────────────────────────────────────────
+
+console.log(c.bold(`\nContact form sending domain: ${domain}`) + c.dim(args.verify ? '  (verify)' : ''));
+
+step(1, 'Resend');
+const list = await call('list the domains', resend.domains.list());
+let found = (list?.data || []).find((d) => d.name === domain);
+
+if (!found) {
+	if (args.verify) fail(`${domain} isn't in this Resend account yet. Run npm run email-domain first.`);
+	found = await call(`add ${domain}`, resend.domains.create({ name: domain, region: 'us-east-1' }));
+	ok(`${domain} added to Resend`);
+} else {
+	ok(`${domain} is already in this Resend account (${found.status})`);
+}
+
+if (args.verify) {
+	await call(`start verifying ${domain}`, resend.domains.verify(found.id));
+}
+
+const detail = await call(`read ${domain}`, resend.domains.get(found.id));
+
+if (!args.verify) {
+	printRecords(detail?.records);
+	console.log(`\n  Then: ${c.bold('npm run email-domain -- --verify')} (DNS can take a few minutes to an hour).\n`);
+	process.exit(0);
+}
+
+step(2, 'Contact config');
+if (detail?.status !== 'verified') {
+	warn(`Resend says ${detail?.status || 'unknown'}: not verified yet. data/config/contact.js is unchanged.`);
+	printRecords(detail?.records);
+	console.log(`  Run ${c.bold('npm run email-domain -- --verify')} again once the records have spread.\n`);
+	process.exit(1);
+}
+
+const contact = readFileSync(CONTACT, 'utf8');
+const field = /fromDomain:\s*'[^']*'/;
+if (!field.test(contact)) fail("data/config/contact.js has no fromDomain: '' line in its email block. Add it, then rerun.");
+const updated = contact.replace(field, `fromDomain: '${domain}'`);
+if (updated === contact) {
+	ok(`data/config/contact.js already sends from ${domain}`);
+} else {
+	writeFileSync(CONTACT, updated);
+	ok(`data/config/contact.js: email.fromDomain = '${domain}'`);
+}
+console.log(`\n  ${domain} is verified. Commit data/config/contact.js, then switch CLIENT_EMAIL to the client's inbox at launch.\n`);
