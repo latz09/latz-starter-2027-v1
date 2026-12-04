@@ -6,6 +6,14 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.7.1 (2026-12-04)
+
+### Added
+- Runbook step A0, plan the build (before A1 and the proposal): every page and feature marked Standard (the starter covers it) or Custom (extra forms, payments such as Square, e-commerce such as Shopify, booking, embeds or APIs, member areas), with data ownership, the client's accounts and third-party fees, env vars, lead and tracking impact, and the manual pre-launch checks. Template at docs/build-plan.md (placeholders only; its first line is a build-plan: template marker, deleted once filled in), shipped to every client by new-client. npm run docs reports the build plan as filled, still the template, or missing (informational, never an error; buildPlan in --json). /schema reads it and the CLAUDE.md summary; when it's missing or still the template it asks whether the site has custom pieces before the analysis; the analysis gets a Custom items item (data ownership: by default Sanity keeps only a third party's handle or ID plus editorial fields, unless the plan says otherwise and why; extra lead forms through the contact API path; non-lead conversions; ignoredReferrers; env vars and manual checks). check -- --launch does not read the plan yet.
+
+### Changed
+- Docs: runbook 09 (A0 section, header, step IDs A0-A6, A5.6 points to the build plan's off-site domains), CLAUDE.md (A0 in the per-client order, a Build plan slot in the Client project section, npm run docs row, docs/build-plan.md in the tree), START-HERE (A0 card, A5.1), HANDBOOK (A0 card, flow, A5.1, /schema, npm run docs, quick reference), README and docs/README. Existing clients: copy docs/build-plan.md and the /schema skill changes by hand if wanted.
+
 ## 1.7.0 (2026-12-04)
 
 ### Added

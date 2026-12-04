@@ -2,7 +2,8 @@
 
 **Latz Web Design**
 **Written:** Dec 3, 2026, from the `insights-test` throwaway run (the first full setup with Client Insights Phase 1). **Updated:** Dec 3, 2026: split into **development (Jordan's Vercel Hobby)** and **launch (client's Vercel Pro team)**. **Updated:** Dec 4, 2026, for starter 1.7.0: a per-client Resend account (A2), the dev preview on `<slug>.latzwebdesign.com` instead of vercel.app (A4), the sending domain at final review (A6), www as the canonical URL, `npm run check -- --launch` at B4 (spec 10, decisions 0019-0021).
-**Purpose:** every step from "new client" to "live site with leads and tracking working", in order, with the gotchas we hit. This copy lives in the starter at `docs/specs/09-client-setup-runbook.md`; the master copy is in the claude.ai "Claude Code" Project (`claude/09-client-setup-runbook.md`). START-HERE, HANDBOOK, README and CLAUDE.md are written from this file and use its step IDs (A1-A6, A5.1-A5.6, B1-B6). If they disagree, fix the starter, then send this file to the Project chat so it updates the Project copy.
+**Updated:** Dec 4, 2026, for starter 1.7.1: new A0, plan the build (Standard vs Custom, saved as `docs/build-plan.md`), before A1.
+**Purpose:** every step from "new client" to "live site with leads and tracking working", in order, with the gotchas we hit. This copy lives in the starter at `docs/specs/09-client-setup-runbook.md`; the master copy is in the claude.ai "Claude Code" Project (`claude/09-client-setup-runbook.md`). START-HERE, HANDBOOK, README and CLAUDE.md are written from this file and use its step IDs (A0-A6, A5.1-A5.6, B1-B6). If they disagree, fix the starter, then send this file to the Project chat so it updates the Project copy.
 
 **Status:** ✅ verified on `insights-test` · ⏳ not yet verified end to end (first throwaway client on 1.7.0, then the first real client).
 
@@ -36,6 +37,20 @@ Test/throwaway clients: Sanity in the "Latz Test Client" org (`--org obe0ky18u`)
 ---
 
 # Part A: Development
+
+## A0. Plan the build (before A1) ⏳
+
+Know what's standard and what's custom before anything is created, so the proposal, the schemas and the launch checks all account for it. Do the planning before A1 (it feeds the proposal); save it into the client folder once A1 has created it.
+
+1. List the site's pages and features. Mark each one **Standard** (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages) or **Custom** (anything else: extra forms, payments such as Square, e-commerce such as Shopify, booking, third-party embeds or APIs, member areas).
+2. For each Custom item, note:
+   - What it does, and who owns the data: Sanity, the third party, or both.
+   - Accounts the client needs (in the client's name) and any fees the third party charges, monthly or per transaction. These go in the proposal, so "no monthly fees" stays true for what Latz charges.
+   - Keys and env vars, dev/sandbox vs live.
+   - Lead and tracking impact: does it create a lead through the contact API path (private `leads.*` IDs, attribution, `lead_submitted`)? Is the conversion something other than a lead (a purchase, a booking)? Does the visitor leave the site (add the domain to `ignoredReferrers` at A5.6)?
+   - Which runbook steps it changes (A4 env vars, B3, B5 tests) and what to verify by hand before launch, since `check -- --launch` doesn't know about it.
+3. Save it as `docs/build-plan.md` in the client folder, plus a short summary in the client section of `CLAUDE.md`. `/schema` reads both. The starter ships the template at that path, so every client folder already has it: fill it in and delete its first line (the `build-plan: template` marker). `npm run docs` shows whether it's filled in.
+4. It's client-specific. Don't change the starter for one client. When the same Custom item shows up on a second client, `/promote` the generic version so it becomes Standard.
 
 ## A1. Create the client ✅
 
@@ -101,7 +116,7 @@ START-HERE has the detail for each sub-step:
 - **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
 - **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
 - **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
-- **A5.6** Per-client settings: Studio branding and logo, the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft, booking/payment domains in `data/config/insights.js`.
+- **A5.6** Per-client settings: Studio branding and logo, the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft, booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
 
 Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at `<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
 

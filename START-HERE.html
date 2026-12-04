@@ -149,7 +149,7 @@
 	</table>
 	<p style="margin-top:10px"><strong>Two stages.</strong> <strong>Part A, development:</strong> the project lives on your Vercel Hobby account, on the preview subdomain <code>&lt;slug&gt;.latzwebdesign.com</code> (noindexed; clients never see a vercel.app URL), with <strong>no Neon</strong> (the journey collector skips silently without <code>DATABASE_URL</code>; lead attribution and Status still work, they're saved on the lead in Sanity). Emails go out from Resend's test sender until the client's sending domain is verified at final review (A6). <strong>Part B, launch:</strong> the project moves to the client's Pro team on <code>www.&lt;domain&gt;</code>, and Neon is added there. Neon comes last because integrations don't move with a project transfer, and the client's journey history should start clean on launch day. (Want journey data during dev? Add a throwaway Neon to the Hobby project and delete it before launch. Not required.)</p>
 	<p>Test or throwaway clients: Sanity project in the "Latz Test Client" org (<code>--org obe0ky18u</code>). Hobby can't show custom events; everything else works.</p>
-	<p>The step IDs (A1–A6, B1–B6) are the same in the runbook, the Handbook, the README and CLAUDE.md. The full runbook, with every gotcha we hit: <code>docs/specs/09-client-setup-runbook.md</code>.</p>
+	<p>The step IDs (A0–A6, B1–B6) are the same in the runbook, the Handbook, the README and CLAUDE.md. The full runbook, with every gotcha we hit: <code>docs/specs/09-client-setup-runbook.md</code>.</p>
 </div>
 
 <div class="warn">
@@ -160,6 +160,15 @@
 <!-- ============ STEPS ============ -->
 <h2>Part A: Development</h2>
 <p>On your Vercel Hobby account, no Neon. <code>npm run check</code> warns about <code>DATABASE_URL</code>, the journey store and the empty sending domain the whole time: expected until A6 and launch, never a blocker.</p>
+
+<div class="card step" data-id="a0">
+	<input type="checkbox" aria-label="Done">
+	<div>
+		<h3>A0. Plan the build (before A1) <span class="tag you">You</span></h3>
+		<p>Before the proposal and before anything is created: list the site's pages and features and mark each one <strong>Standard</strong> (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages) or <strong>Custom</strong> (extra forms, payments such as Square, e-commerce such as Shopify, booking, embeds or APIs, member areas). For each Custom item: who owns the data, the client's accounts and third-party fees (for the proposal), env vars, lead and tracking impact, and what to check by hand before launch.</p>
+		<p>After A1, save it as <code>docs/build-plan.md</code> in the client folder (the template is already there: fill it in and delete its marker line) and add a short summary under "Client project" in <code>CLAUDE.md</code>. <code>/schema</code> reads both. Full step: runbook A0.</p>
+	</div>
+</div>
 
 <div class="card step" data-id="a1">
 	<input type="checkbox" aria-label="Done">
@@ -238,6 +247,7 @@
 			<li><strong>Figma screenshots</strong> go straight in <code>docs/</code>. Name them <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code>, for example <code>01-home-page-landing-hero.png</code>. The number keeps top-to-bottom order.</li>
 			<li><strong>Style guide</strong> goes in <code>docs/style-guide/</code>.</li>
 			<li><strong>Optional:</strong> overview, wireframe, content draft, design brief in <code>docs/</code>.</li>
+			<li><strong>Build plan</strong> from A0 in <code>docs/build-plan.md</code> (marker line deleted).</li>
 		</ul>
 		<div class="cmd"><span>npm run docs</span><button type="button">Copy</button></div>
 		<p>That shows exactly what <code>/schema</code> and <code>/section</code> will read. Fix anything it flags before moving on.</p>

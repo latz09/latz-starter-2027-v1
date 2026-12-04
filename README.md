@@ -53,6 +53,7 @@ The tick-box version is `START-HERE.html` (served in dev at
 | Step | What |
 |---|---|
 | **Part A** | **Development:** your Vercel Hobby account, the preview subdomain `<slug>.latzwebdesign.com`, no Neon |
+| A0 | Plan the build before A1 and the proposal: Standard vs Custom items, saved as `docs/build-plan.md` (runbook A0) |
 | A1 | `npm run new-client` (below) |
 | A2 | `.env.local` and the client's own Resend account |
 | A3 | GitHub repo, `main` pushed |

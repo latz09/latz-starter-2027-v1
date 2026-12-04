@@ -22,6 +22,7 @@ Read `package.json`. If `name` is `latz-starter`, stop and say: "/schema is for 
 - **Where an optional doc disagrees with Figma, Figma wins, and you list the difference in the analysis.** Never follow the doc silently, and never leave the difference out.
 - **Behavior Figma can't show** (CMS vs hardcoded, what is a collection, filtering, who edits what, fixed vs variable counts) is asked in Step 2 against the final design. A doc can suggest an answer (offer it as the default), but Jordan decides.
 - **Copy priority** for every piece of text: final copy visible in the Figma design, then the content draft where Figma shows placeholder text (lorem ipsum, "Heading goes here"), otherwise leave it empty and flag it. Figma comment pins are annotations, not copy.
+- **The build plan** (`docs/build-plan.md`, runbook A0, and its summary in the "Client project" section of `CLAUDE.md`) is not a design doc: it says which pieces are Custom (extra forms, payments, e-commerce, booking, embeds, member areas) and who owns their data. Figma still decides layout and copy; the build plan decides what Sanity holds for a Custom item. Where they conflict (Figma shows a feature the plan doesn't list, or the plan lists one Figma doesn't show), list it in the analysis.
 
 ## Step 1: Read, don't ask
 
@@ -33,6 +34,14 @@ before continuing. Then read the rest yourself. **If there are no page screensho
 stop** and say: "/schema needs the Figma design: add screenshots named
 `NN-<slug>-page-<section>.png` to `docs/`." A missing overview, wireframe, content
 draft or brief is fine: say which you found and carry on.
+
+**Build plan:** the JSON's `buildPlan.status`. `filled`: read `docs/build-plan.md`
+and the "Build plan" summary in `CLAUDE.md`. `template` or `missing`: say so
+("docs/build-plan.md is missing" / "is still the starter template") and ask
+Jordan, before Step 2, whether the site has custom pieces: extra forms, payments
+(Square), e-commerce (Shopify), booking, third-party embeds or APIs, member areas.
+Wait for the answer. "None" means carry on; anything else is analysed as a Custom
+item in Step 2 (and suggest filling in the build plan, runbook A0).
 
 - **The Figma design:** every page screenshot. **View each image.** `$ARGUMENTS`
   limits which pages, if given.
@@ -53,7 +62,13 @@ Present, concisely:
 5. **Copy state, per page:** for each page, which text comes from Figma, which falls back to the content draft (placeholder text in Figma), and which is **missing** (left empty). This is what goes into `docs/seed/`.
 6. **Contact fit:** compare the design's form fields against `contactConfig.formFields` and `sanity/schemaTypes/contactForm.js`. Flag mismatches.
 7. **Behavior questions, asked against the final design.** Each one names what you see in Figma and offers a default, with the optional doc's suggestion where there is one ("wireframe says CMS; Figma shows a filterable grid"). Jordan answers; the doc never decides. Ask only what changes the output: CMS or hardcoded; single or multiple images; separate collection or inline array; shared singleton or per-page group; min/max limits; each CTA fixed or flexible; fixed or variable counts (default to an array); a preview of content owned by a page not being built yet (default: shared collection); more than one button treatment in nav or footer; testimonial shape; footer fields `seoSettings` lacks (`siteSettings`); who edits what.
-8. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
+8. **Custom items** (from the build plan, or Jordan's answer in Step 1; "none" if none). For each one:
+   - **Data ownership: who owns what, and what that means for the schema.** Sanity never duplicates data the third party owns. For example, Shopify owns products: by default Sanity stores only the product handle or ID plus editorial fields (intro copy, extra images, which products to feature); if the build plan says to keep specific product fields in Sanity, follow the plan and note why here.
+   - **Forms:** an extra form that creates leads goes through the contact API path (private `leads.*` IDs, attribution, `lead_submitted`; decision 0019), never a second write path. Say which fields it adds and whether `contactForm.js` changes.
+   - **Conversions and referrers:** a conversion other than a lead (purchase, booking) and how it's tracked; a domain the visitor leaves to (`ignoredReferrers`, A5.6).
+   - **What it adds outside the schema:** env var names, routes, components, and the manual pre-launch checks from the plan. List them; don't build the integration in `/schema`.
+   - Where the plan and the Figma design disagree, list it.
+9. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
 
 Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop. Wait for Jordan's answers.**
 
@@ -61,7 +76,7 @@ Do not ask what the Figma design already shows (counts, layout, visible copy). D
 
 Write or update, then stop for approval:
 
-- **Shared components list:** write the approved list from analysis item 8 into
+- **Shared components list:** write the approved list from analysis item 9 into
   the "Client project" section of `CLAUDE.md`, under a `### Shared components`
   heading: one line each, `` `components/ui/<Name>.js`: what it is; used by
   <page>/<section>, ...; props ``. Write the list only; `/section` builds each

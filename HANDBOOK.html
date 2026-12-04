@@ -612,7 +612,16 @@
 <!-- ============ 3. FLOW ============ -->
 <h2 id="flow">3. Starting a client, start to finish</h2>
 <p>The order matters: each step uses what the previous one made. The step IDs are the runbook's (<code>docs/specs/09-client-setup-runbook.md</code>, the source of truth for setup), and the same in START-HERE, the README and CLAUDE.md. The tick-box version is <a href="/start-here" data-file="START-HERE.html">START-HERE</a>.</p>
-<p>It runs in two parts. <strong>Part A, development</strong> (A1–A6): the project lives on your Vercel Hobby account, on the preview subdomain <code>&lt;slug&gt;.latzwebdesign.com</code>, with <strong>no Neon</strong>, so there is no <code>DATABASE_URL</code> and <code>npm run check</code> warns about the journey store and the empty sending domain (expected, never a blocker). Emails go out from Resend's test sender until the client's <code>mail.</code> domain is verified at final review (A6). <strong>Part B, launch</strong> (B1–B6): the project moves to the client's Vercel Pro team, Neon is added there after the move (integrations don't travel with a transfer), the site goes live on <code>www.&lt;domain&gt;</code>, and <code>npm run check -- --launch</code> runs last, at B4.</p>
+<p>It runs in two parts. <strong>Part A, development</strong> (A0–A6): the project lives on your Vercel Hobby account, on the preview subdomain <code>&lt;slug&gt;.latzwebdesign.com</code>, with <strong>no Neon</strong>, so there is no <code>DATABASE_URL</code> and <code>npm run check</code> warns about the journey store and the empty sending domain (expected, never a blocker). Emails go out from Resend's test sender until the client's <code>mail.</code> domain is verified at final review (A6). <strong>Part B, launch</strong> (B1–B6): the project moves to the client's Vercel Pro team, Neon is added there after the move (integrations don't travel with a transfer), the site goes live on <code>www.&lt;domain&gt;</code>, and <code>npm run check -- --launch</code> runs last, at B4.</p>
+
+<div class="card" id="step-plan">
+	<h3>A0. Plan the build <span class="tag you">You</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Before A1 and before the proposal: list the site's pages and features and mark each <strong>Standard</strong> (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages) or <strong>Custom</strong> (extra forms, payments such as Square, e-commerce such as Shopify, booking, embeds or APIs, member areas). For each Custom item: who owns the data, the client's accounts and third-party fees (they go in the proposal), env vars, lead and tracking impact, manual launch checks.</div>
+		<div>Behind it</div><div>The starter ships the template at <code>docs/build-plan.md</code>, so every client folder has it after A1: fill it in, delete its marker line, and add a short summary under "Client project" in <code>CLAUDE.md</code>. <code>npm run docs</code> shows whether it's filled in; <code>/schema</code> designs around the Custom items (who owns the data especially), or asks about custom pieces when the plan isn't filled in.</div>
+		<div>Check</div><div>Client-specific: never change the starter for one client. When the same Custom item shows up on a second client, <code>/promote</code> the generic version so it becomes Standard. <code>check -- --launch</code> doesn't read the plan yet: its manual checks are yours. Full step: runbook A0.</div>
+	</div>
+</div>
 
 <div class="card" id="step-new-client">
 	<h3>A1. Create the client project <span class="tag you">You</span> <span class="tag script">Script</span></h3>
@@ -645,8 +654,8 @@
 <div class="card" id="step-docs">
 	<h3>A5.1. Put the source material in <code>docs/</code> <span class="tag you">You</span></h3>
 	<div class="kv">
-		<div>You do</div><div>Figma screenshots, one per section, named <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code> (for example <code>01-home-page-landing-hero.png</code>). The style guide in <code>docs/style-guide/</code>. Optional: overview, wireframe, content draft, design brief.</div>
-		<div>Behind it</div><div><code>npm run docs</code> reads the folder and shows every page and section it found, what each maps to (schema group, component), which background docs it found, and any misnamed screenshot.</div>
+		<div>You do</div><div>Figma screenshots, one per section, named <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code> (for example <code>01-home-page-landing-hero.png</code>). The style guide in <code>docs/style-guide/</code>. Optional: overview, wireframe, content draft, design brief. The build plan from A0 in <code>docs/build-plan.md</code>.</div>
+		<div>Behind it</div><div><code>npm run docs</code> reads the folder and shows every page and section it found, what each maps to (schema group, component), which background docs it found, whether the build plan is filled in, and any misnamed screenshot.</div>
 		<div>Check</div><div><code>npm run docs</code> lists no problems. The file name is the contract (decision 0013): the scripts derive everything from it.</div>
 	</div>
 </div>
@@ -664,7 +673,7 @@
 	<h3>A5.3. Content structure: <code>/schema</code> <span class="tag claude">Claude</span> <span class="tag you">You decide</span></h3>
 	<div class="kv">
 		<div>You do</div><div>Type <code>/schema</code>. Read the analysis and answer its behavior questions (what's editable, what's a collection, who edits what). Approve each of the three phases.</div>
-		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code>. <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
+		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, the build plan's Custom items (who owns the data), shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code>. <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
 		<div>Check</div><div>After Phase 1, open <code>/latz-studio</code> and look for red or yellow warnings on each new document (the build can't see these). Read the seed files like you read the schemas. After Phase 3, every route loads.</div>
 	</div>
 </div>
@@ -743,7 +752,7 @@ ORDER BY seq;</code></pre>
 	<div class="kv">
 		<div>For</div><div>Turning the Figma design into the content structure: Sanity schemas, queries, page files, and the seed copy.</div>
 		<div>When</div><div>Once per client after <code>/theme</code>. You can limit it to some pages: <code>/schema home about</code>.</div>
-		<div>Reads</div><div><code>npm run docs -- --json</code>, every page screenshot, the optional docs, and the real files (schemas, structure, presentation, queries, navigation and contact config, page files).</div>
+		<div>Reads</div><div><code>npm run docs -- --json</code>, every page screenshot, <code>docs/build-plan.md</code> (asks about custom pieces if it's missing or still the template), the optional docs, and the real files (schemas, structure, presentation, queries, navigation and contact config, page files).</div>
 		<div>Writes</div><div><code>sanity/schemaTypes/*</code>, <code>sanity/structure.js</code>, <code>sanity/presentation.js</code>, <code>data/queries/**</code>, <code>app/(site)/**/page.js</code>, <code>docs/seed/*.json</code>, and the "Shared components" list in <code>CLAUDE.md</code>.</div>
 		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-page</code>, <code>npm run remove-page</code> (after asking), <code>node scripts/check-icon.mjs</code>, <code>npm run seed -- --init</code>, <code>npm run seed -- --dry-run --offline</code>, build, lint.</div>
 		<div>Pauses</div><div>After the analysis (your answers). After Phase 1 (schemas + seed files), Phase 2 (queries), Phase 3 (page files).</div>
@@ -835,7 +844,7 @@ ORDER BY seq;</code></pre>
 		<tr><td><code>npm run lint</code></td><td>ESLint over the whole project</td><td>code → nothing</td><td>Either</td><td>–</td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run sitemap</code> / <code>postbuild</code></td><td>Sitemap and robots.txt (runs automatically after build)</td><td>build → <code>public/</code></td><td>Automatic</td><td>–</td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run email:dev</code></td><td>Preview the contact-form emails on :3001</td><td>emails → nothing</td><td>You</td><td>–</td><td>Both</td><td>Safe</td></tr>
-		<tr><td><code>npm run docs</code></td><td>What <code>/schema</code> and <code>/section</code> will read in <code>docs/</code>; flags misnamed screenshots (exits 1 if any)</td><td>docs → nothing</td><td>Either</td><td><code>--json</code></td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run docs</code></td><td>What <code>/schema</code> and <code>/section</code> will read in <code>docs/</code>, including whether <code>docs/build-plan.md</code> is filled in; flags misnamed screenshots (exits 1 if any)</td><td>docs → nothing</td><td>Either</td><td><code>--json</code></td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run report</code></td><td>What is actually built, per page and section, plus copy state and traps. Always exits 0</td><td>docs, schemas, queries, pages, components, seed → nothing</td><td>Either</td><td><code>&lt;slug&gt;…</code>, <code>--json</code></td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run check</code></td><td>Pre-launch check: blockers (exit 1) and warnings, plus the off-machine list. Connects to the journey store and reports its tables and session count. During development, before Neon is added at launch, a missing <code>DATABASE_URL</code> is only a warning</td><td>project, names in <code>.env.local</code> (never values), <code>DATABASE_URL</code> used only to connect, never printed → nothing</td><td>You (Claude may)</td><td>–</td><td>Both (meant for clients)</td><td>Safe</td></tr>
 		<tr><td><code>npm run check -- --launch</code></td><td>The same check for launch day (B4): every launch item becomes a blocker. Adds: www site URL (not the preview subdomain or vercel.app), <code>CLIENT_EMAIL</code> not the <code>&lt;slug&gt;@latzwebdesign.com</code> Resend login, <code>email.fromDomain</code> set and verified in Resend, leads not publicly readable and none with a root ID, privacy date not the starter's, SEO settings cache at 300</td><td>project, <code>.env.local</code> (Sanity project ID and token, <code>RESEND_API_KEY</code>, <code>DATABASE_URL</code> used only to query, never printed) → nothing</td><td>You (Claude may)</td><td>–</td><td>Client</td><td>Safe</td></tr>
@@ -1007,6 +1016,7 @@ ORDER BY seq;</code></pre>
 <div class="card">
 	<h3>The flow</h3>
 	<div class="flow" role="img" aria-label="The per-client flow">
+		<div class="box you"><b>A0</b>build plan</div><div class="arrow"></div>
 		<div class="box script"><b>A1</b>new-client</div><div class="arrow"></div>
 		<div class="box you"><b>A2–A4</b>Resend · GitHub · preview</div><div class="arrow"></div>
 		<div class="box you"><b>A5.1</b>docs/</div><div class="arrow"></div>

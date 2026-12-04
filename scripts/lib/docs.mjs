@@ -12,8 +12,10 @@
 // component (<LandingHero/>) and the /section argument. docs/style-guide/ is
 // ignored (that is /theme's folder), and so is docs/seed/ (the files npm run
 // seed writes into Sanity). Used by docs-index.mjs, /schema, /section, seed.
+// Also reports docs/build-plan.md (runbook A0): filled, still the starter's
+// template (first line is the build-plan: template marker), or missing.
 
-import { readdirSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { sectionGroup, sectionComponent, toPascal, RESERVED_SECTIONS } from './names.mjs';
 
@@ -27,21 +29,34 @@ const SHOT_RE = /^(\d{2,})-([a-z0-9]+(?:-[a-z0-9]+)*)-page-([a-z0-9]+(?:-[a-z0-9
 const SOURCE_KEYS = { content: /content/i, overview: /overview/i, wireframe: /wireframe/i, brief: /brief/i };
 const MULTI_KEYS = new Set(['content']);
 const SOURCE_EXT = /\.(html?|md|txt|pdf)$/i;
+const BUILD_PLAN = 'build-plan.md';
+const BUILD_PLAN_MARKER = /build-plan:\s*template/i;
 
-// Read docs/ and return { sources, pages, seed, problems, notes }.
+// docs/build-plan.md (runbook A0): { file, status } with status 'filled',
+// 'template' (the starter's marker is still in its first lines) or 'missing'.
+export function readBuildPlan(docsDir) {
+	const file = path.join(docsDir, BUILD_PLAN);
+	if (!existsSync(file)) return { file: null, status: 'missing' };
+	const head = readFileSync(file, 'utf8').split(/\r?\n/).slice(0, 3).join('\n');
+	return { file, status: BUILD_PLAN_MARKER.test(head) ? 'template' : 'filled' };
+}
+
+// Read docs/ and return { sources, pages, seed, buildPlan, problems, notes }.
 //   sources: { overview, wireframe, brief } -> absolute path or null,
 //            content -> [absolute paths] (newest first, may be empty)
 //   pages:   [{ slug, sections: [{ num, section, file, group, component }] }]
 //            pages ordered home-first then alphabetical; sections by num.
 //   seed:    [{ file, name, slug|null }] the *.json files in docs/seed/
 //            (slug is set when the file name is a page slug in `pages`)
+//   buildPlan: readBuildPlan() above
 export function readDocs(docsDir) {
 	const problems = [];
 	const notes = [];
 	const emptySources = { overview: null, wireframe: null, brief: null, content: [] };
 	if (!existsSync(docsDir)) {
-		return { sources: emptySources, pages: [], seed: [], problems: ['docs/ folder not found'], notes };
+		return { sources: emptySources, pages: [], seed: [], buildPlan: { file: null, status: 'missing' }, problems: ['docs/ folder not found'], notes };
 	}
+	const buildPlan = readBuildPlan(docsDir);
 
 	const entries = readdirSync(docsDir, { withFileTypes: true })
 		.filter((e) => e.isFile())
@@ -123,7 +138,7 @@ export function readDocs(docsDir) {
 		seed.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	return { sources, pages, seed, problems, notes };
+	return { sources, pages, seed, buildPlan, problems, notes };
 }
 
 // Find a section on a page, loosely: exact slug, else the only section whose

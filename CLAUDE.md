@@ -21,6 +21,13 @@ project on `<slug>.latzwebdesign.com`) and Part B are Jordan's, in the runbook.
 Each build step has a command, and a skill that drives it when Claude is doing the
 work:
 
+0. **A0. Plan the build** — before A1 and the proposal: mark each page and feature
+   Standard (the starter covers it) or Custom (extra forms, payments, e-commerce,
+   booking, embeds, member areas), with data ownership, accounts and fees, env
+   vars, lead/tracking impact and manual launch checks. Saved as
+   `docs/build-plan.md` (the starter ships the template) plus a summary under
+   "Client project" below. `/schema` reads both. Client-specific: a Custom item
+   becomes Standard only through `/promote`, once a second client needs it.
 1. **A1. `npm run new-client -- --name "..." --domain ...`** — make the project (own
    repo, own Sanity org/project). Run once, from your local starter clone.
 2. **A5.2 `/theme`** — turn the style guide into the design system: colors, type and
@@ -54,7 +61,7 @@ judgment (reading designs, choosing fields, building sections).
 | Command | What it does | Driven by |
 |---|---|---|
 | `npm run theme` | Style guide → `tailwind.config.js`, `globals.css`, `layout.js`, `/design`. Reads `docs/style-guide/tokens.json`. `-- --init` writes a blank one. | `/theme` |
-| `npm run docs` | Shows what `/schema` and `/section` will read in `docs/`: the Figma design (pages, sections), the optional background docs found (overview, wireframe, content draft, brief), and any mis-named screenshot. `-- --json` for the skills. | `/schema`, `/section` |
+| `npm run docs` | Shows what `/schema` and `/section` will read in `docs/`: the Figma design (pages, sections), the optional background docs found (overview, wireframe, content draft, brief), the build plan (`docs/build-plan.md`: filled, still the template, or missing), and any mis-named screenshot. `-- --json` for the skills. | `/schema`, `/section` |
 | `npm run new-page -- <slug>` | Stub schema + query + page file, registered in `index.js`, `structure.js`, `presentation.js`. | `/schema` |
 | `npm run remove-page -- <slug>` | Reverses new-page (files, the page's section components, registration). Leaves navigation content alone. | `/schema` |
 | `npm run new-section -- <page> <section>` | Component stub with the Section wrapper, imported and placed in the page. | `/section` |
@@ -172,8 +179,9 @@ components/sections/<Page>/   section components (new-section scaffolds them).
 components/ui/            also this client's shared components (cards, section headings...): the
                           list approved in /schema is under "Client project" below; /section builds each once.
 scripts/                  the build scripts above. scripts/lib/ = shared helpers.
+docs/build-plan.md        runbook A0: Standard vs Custom items, data ownership. /schema reads it.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
-docs/specs/               07 Client Insights spec, 09 setup runbook (A1-A6, B1-B6), 10 the 1.7.0 fix list.
+docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B6), 10 the 1.7.0 fix list.
 ```
 
 ## Tailwind guardrails
@@ -452,3 +460,9 @@ transfer and the domain come before it, not after. Remove
   replaces the Style Guide generator. In the repo, history is `CHANGELOG.md`.
 
 ## Client project
+
+### Build plan
+
+Summary of `docs/build-plan.md` (runbook A0), filled in per client: 3-5 lines,
+one per Custom item (what it is, who owns its data, the env var names it adds),
+or "No custom items." Until then: _not planned yet (run A0)._
