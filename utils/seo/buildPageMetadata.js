@@ -12,6 +12,9 @@
 // default. A collection item never falls back to the site default: every
 // item would share one title that repeats the brand (the layout's title
 // template already adds the site name). openGraph.title always follows.
+// Dynamic routes only, on purpose: a static singleton's `title` is its
+// internal Studio name ("Home Page"), so static pages keep the site default.
+// Don't extend the fallback to calls without params.
 
 import { stegaClean } from 'next-sanity';
 import { fetchContent } from '@/utils/cms/fetchContent';
