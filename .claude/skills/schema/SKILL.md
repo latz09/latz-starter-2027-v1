@@ -121,7 +121,7 @@ Write or update, then stop for approval:
 Once the schemas are written, write the copy into `docs/seed/` so Jordan reviews it with the schemas, before anything reaches Sanity. Full shape and rules are in `seed.md` next to this file: read it first.
 
 - One file per page, `docs/seed/<slug>.json` (`npm run seed -- --init <slug>` writes a skeleton from the screenshot group names). Other singletons (`navigation`, `siteSettings`) and collection items too, per `seed.md`.
-- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas). Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. Shape in `seed.md`.
+- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas). Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. Shape in `seed.md`.
 - Walk the schema file you just wrote field by field, so every key, array and object matches it.
 - Copy priority: final copy in the Figma design, then the content draft where Figma shows placeholder text, otherwise **omit the key** and add a `_todo` note so the gap is visible. Never invent copy, never lorem ipsum.
 - Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips the image itself in this version; the alt still seeds.

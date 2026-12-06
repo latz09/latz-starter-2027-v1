@@ -152,6 +152,7 @@ the project.
 - A5.5: each section: `/section <page> <section>` → check it on localhost → `/review` → fix what matters. At the end of the session, `/retro`. `npm run report` shows what is built at any point.
 - A5.6: per-client settings:
   - `sanity/branding.js`: Studio logo (`logoUrl`) and CMS guide URL
+  - `public/images/logos/`: the site logo files over the placeholders (`business-name.png`, `business-name-white.png`); a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`. The alt is "<site name> home" from SEO Settings
   - `public/cms-guide.html`: the client's editing guide, including the **Leads** section (keep its `noindex` meta tag)
   - `data/config/contact.js`: form fields, colors, email copy, `email.timeZone` (leave `email.fromDomain` empty)
   - `data/config/insights.js`: booking/payment provider domains in `ignoredReferrers`

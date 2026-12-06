@@ -226,10 +226,13 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   collection as its own prop: `<Services {...services} serviceOfferings={serviceOfferings} />`.
   Page title is `data?.page?.title`.
 - Cross-check a component's props against the page's real query. Stubs drift from queries.
-- Images in queries: `image{ alt, asset->{url}, hotspot }` (`SanityImage` needs
-  `asset` and `hotspot`; `alt` is the image's `altField`). Image arrays:
-  `images[]{ _key, alt, image{ asset->{url}, hotspot } }`. Files: `"fileUrl": file.asset->url`. SEO block is
-  projected the same way on every page (copy it from an existing query).
+- Images in queries (`SanityImage` needs `asset` and `hotspot`), the two forms
+  from Schema conventions:
+  - single image: `image{ alt, asset->{url}, hotspot }` (`alt` inside, the `altField`)
+  - image array: `images[]{ _key, alt, image{ asset->{url}, hotspot } }` (`alt` beside)
+
+  Files: `"fileUrl": file.asset->url`. SEO block is projected the same way on
+  every page (copy it from an existing query).
 
 ## Section, ButtonLink, SanityImage
 
@@ -250,6 +253,12 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   explicitly from the keys in `VARIANTS`, choosing the one that contrasts with
   the section background. `tertiary-*` starts as a text link + arrow (the arrow
   a CSS mask of `public/images/icons/arrow-right.svg`); `/theme` restyles it.
+- **`<Logo>`** (`components/lib/Logo.js`): `variant` picks the file from
+  `public/images/logos/` (`default`, `white`, `footer`). The `footer` slot
+  points at the default file; a different footer logo is a new
+  `business-name-footer.png` imported into that slot, never a second component.
+  Pass `siteName` (from SEO Settings, as SiteShell and Footer do) and the alt is
+  "`<siteName>` home"; never pass `alt='logo'`.
 - **`<PhoneButton>`** (`components/ui/PhoneButton.js`, starter shared
   component): every call button. Async server component; the number comes only
   from SEO Settings (`tel:` digits), the caller passes `prefix` ("Call"),
@@ -280,14 +289,17 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   declared in `groups` even on a title-only stub.
 - **SEO:** `import { seoField } from './partials/seoField'` (named import). Spread
   it exactly once, at the end: `...seoField.map((f) => ({ ...f, group: 'seo' }))`.
-- Images: `options: { hotspot: true }`, and a single image carries its alt:
-  `fields: [altField]` (`import { altField } from './partials/altField'`; a
-  warning, not an error, while the alt is empty).
+- **Images: two forms, never mixed.** Every image has `options: { hotspot: true }`.
+  | | Schema | Query |
+  |---|---|---|
+  | Single image | `{ type: 'image', fields: [altField] }`: alt inside the image | `image{ alt, asset->{url}, hotspot }` |
+  | Image array (more than one image in a field) | `of: [{ type: 'object', fields: [image (no altField), alt] }]`: alt beside the image | `images[]{ _key, alt, image{ asset->{url}, hotspot } }` |
+
+  `import { altField } from './partials/altField'` (a warning, not an error,
+  while the alt is empty). Never put `altField` inside an array item's image too.
 - **Multi-paragraph copy is an array of paragraphs**: `type: 'array', of: [{ type:
   'text', rows: 4 }]`, `Rule.max(N)` matching the design. Never one `text` field
   with `\n\n`. A single paragraph stays a plain `text` field.
-- **Image arrays (more than one image in a field) are objects with `image` and
-  `alt`.** A single standalone image needs no wrapper.
 - **`docs/seed/`** holds the copy `npm run seed` writes into Sanity: one JSON file
   per page (`home.json` → `homePage`), keys exactly the schema's field names.
   Paragraph arrays are JSON arrays, missing copy is left out with a `_todo` note.

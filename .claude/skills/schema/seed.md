@@ -76,8 +76,10 @@ design shows. Hours go here (they feed the JSON-LD), never into a page or
 
 - Only `siteName`, `phone`, `email`, `address`, `openingHours`, `serviceAreas`.
   A fact the design doesn't show is omitted with a `_todo`, like any copy.
-- `email` is the business's public address as the design shows it, never a
-  `@latzwebdesign.com` address.
+- `email` is the business's public address as the design shows it. If the
+  design shows none, omit `email` and add
+  `"_todo": "email: no public email in the design, ask the client (A5.6)"`.
+  Never a `@latzwebdesign.com` address, not even as a stand-in.
 - Not here: the SEO copy (`titleTemplate`, `defaultTitle`, `defaultDescription`,
   `keywords`) is A5.6, `siteUrl` and `ogImage` are B3, `schemaType` and
   `priceRange` are Jordan's call in Studio.

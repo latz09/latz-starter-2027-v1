@@ -28,7 +28,7 @@ const SiteShell = async ({ children, notFound = false }) => {
 	return (
 		<>
 			{schema && <JsonLd data={schema} />}
-			<NavigationContainer />
+			<NavigationContainer siteName={seo?.siteName} />
 			<main>{children}</main>
 			<Footer businessName={seo?.siteName} />
 			<Analytics />

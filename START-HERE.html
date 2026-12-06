@@ -559,6 +559,7 @@
 		<h3>A5.6. Per-client settings <span class="tag you">You</span></h3>
 		<ul>
 			<li><code>sanity/branding.js</code>: Studio title, logo, CMS guide URL.</li>
+			<li><code>public/images/logos/</code>: the client's site logo over the placeholders (<code>business-name.png</code>, <code>business-name-white.png</code>). The footer uses its own <code>footer</code> slot in <code>components/lib/Logo.js</code>, pointing at the main logo; if the design's footer logo differs, add <code>business-name-footer.png</code> and import it there. The alt reads "&lt;site name&gt; home" from SEO Settings.</li>
 			<li><code>public/cms-guide.html</code>: replace the placeholder with the client's editing guide, <strong>including the Leads section</strong> (Status New → Contacted → Won/Lost, job value, notes, the Source tab, UTM links). Keep its <code>noindex</code> meta tag.</li>
 			<li><code>data/config/contact.js</code>: form fields, colors, email copy, <code>email.timeZone</code>. Leave <code>spam.honeypotField</code> as <code>new-client</code> set it (random, never a word autofill recognizes), and leave <code>email.fromDomain</code> empty (A6 writes it).</li>
 			<li><code>data/config/insights.js</code>: if the client uses a booking or payment provider that sends visitors back to the site, add its domain to <code>ignoredReferrers</code> (calendly.com and the client's preview host are already there), so the return trip doesn't count as a new visit or a new source.</li>

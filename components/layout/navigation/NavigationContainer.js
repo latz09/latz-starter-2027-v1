@@ -1,9 +1,10 @@
 import StickyNav from './StickyNav';
 import { getNavLinks } from '@/data/config/getNavLinks';
 
-const NavigationContainer = async () => {
+// siteName comes from SiteShell's SEO Settings fetch (stega off): the logo's alt.
+const NavigationContainer = async ({ siteName }) => {
 	const navLinks = await getNavLinks();
-	return <StickyNav navLinks={navLinks} />;
+	return <StickyNav navLinks={navLinks} siteName={siteName} />;
 };
 
 export default NavigationContainer;

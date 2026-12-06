@@ -116,7 +116,7 @@ START-HERE has the detail for each sub-step:
 - **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
 - **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
 - **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
-- **A5.6** Per-client settings: Studio branding and logo, the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft, booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
+- **A5.6** Per-client settings: Studio branding and logo, the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings), the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
 
 Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at `<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
 
