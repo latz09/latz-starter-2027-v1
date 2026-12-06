@@ -24,6 +24,7 @@ export const FETCH_SEO_SETTINGS_QUERY = `*[_type == "seoSettings" && _id == "seo
   phone,
   email,
   address,
+  openingHours[]{ _key, days, closed, opens, closes },
   serviceAreas,
   priceRange
 }`;

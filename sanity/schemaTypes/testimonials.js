@@ -2,6 +2,8 @@
 // Generic collection type. Fine to drop entirely for a given client
 // project (per generator conventions) if the design doesn't use it.
 
+import { altField } from './partials/altField'
+
 export default {
   name: 'testimonial',
   type: 'document',
@@ -15,6 +17,7 @@ export default {
       type: 'image',
       title: 'Photo',
       options: { hotspot: true },
+      fields: [altField],
     },
     {
       name: 'order',

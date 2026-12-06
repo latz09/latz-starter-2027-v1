@@ -95,7 +95,7 @@ Write or update, then stop for approval:
   (`landing-hero` → group `landingHero`). Singleton pages follow the `CLAUDE.md`
   schema rules: numbered groups with one object field per section, `title` first
   with `initialValue`, `seoField` once at the end, `🔍 SEO` group declared.
-- Paragraph arrays, image arrays with `alt`, hotspot on images. `Rule.max`/`min` from the design.
+- Paragraph arrays, hotspot on images. A single image carries its alt inside it: `fields: [altField]` (`import { altField } from './partials/altField'`, a warning when the alt is empty). Image arrays stay `{ image, alt }` objects. `Rule.max`/`min` from the design.
 - `initialValue` from the final copy in the Figma design (content draft where Figma shows placeholder text).
 - `navigation.js`: `initialValue` listing every page, last link `isButton: true`. Add `children`, `buttonStyle`, `isExternal` only if the design needs them.
 - Collections: `name` camelCase singular, `order` field when order matters and is not a date, `orderings`, meaningful `preview`. File fields: `options: { accept: '.pdf' }`.
@@ -114,16 +114,17 @@ Write or update, then stop for approval:
 - `sanity/schemaTypes/index.js`: `new-page` added the pages (grouped with the
   other `*Page` entries). Add collections, `siteSettings` yourself; keep the
   order navigation, pages, collections, siteSettings, seoSettings, contactForm.
-- Never touch `seoSettings.js`, `contactForm.js` (unless step 2.5 found a field mismatch), `seoField.js`, `sanity.config.js`.
+- Never touch `seoSettings.js`, `contactForm.js` (unless step 2.5 found a field mismatch), `seoField.js`, `sanity.config.js`. **Opening hours are the exception that needs no edit:** they already live in `seoSettings.openingHours` (feeding the JSON-LD), so a design that shows hours (footer, contact) reads them from `FETCH_SEO_SETTINGS_QUERY`. Never add an hours field to a page or `siteSettings`.
 
 ### Phase 1 also writes the seed files
 
 Once the schemas are written, write the copy into `docs/seed/` so Jordan reviews it with the schemas, before anything reaches Sanity. Full shape and rules are in `seed.md` next to this file: read it first.
 
 - One file per page, `docs/seed/<slug>.json` (`npm run seed -- --init <slug>` writes a skeleton from the screenshot group names). Other singletons (`navigation`, `siteSettings`) and collection items too, per `seed.md`.
+- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas). Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. Shape in `seed.md`.
 - Walk the schema file you just wrote field by field, so every key, array and object matches it.
 - Copy priority: final copy in the Figma design, then the content draft where Figma shows placeholder text, otherwise **omit the key** and add a `_todo` note so the gap is visible. Never invent copy, never lorem ipsum.
-- Images: write the `alt` text, put `{ "$image": "<path or url>" }` where the image goes if the source is known, otherwise leave the image out. The seed skips images in this version.
+- Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips the image itself in this version; the alt still seeds.
 - Validate with `npm run seed -- --dry-run --offline` (always `--dry-run` first). It checks the files without touching Sanity. Fix what it reports.
 - **Do not run a real seed.** Seeding is Jordan's step, after Phase 3.
 
@@ -137,9 +138,9 @@ After approval:
 
 - `data/queries/pages/FETCH_<PAGE>_PAGE_QUERY.js`; collections get their own folder (`data/queries/<type>/`). Export name equals filename.
 - Project every field in the schema, matching its structure. Singletons filter by `_type` and `_id`. Compound query for any page that shows a collection: `{ "page": ..., "<collectionKey>": ... }`.
-- Resolve images `image{ asset->{url}, hotspot }` (arrays: `heroImages[]{ alt, image{ ... } }`), files `"fileUrl": file.asset->url`, references with `->{...}`, the standard `seo{...}` block.
+- Resolve images `image{ alt, asset->{url}, hotspot }` (arrays: `heroImages[]{ _key, alt, image{ asset->{url}, hotspot } }`), files `"fileUrl": file.asset->url`, references with `->{...}`, the standard `seo{...}` block.
 - Dynamic routes also get `FETCH_<X>_SLUGS_QUERY.js` returning `{ "slug": slug.current }`.
-- New `FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings`. Never regenerate `FETCH_SEO_SETTINGS_QUERY.js`.
+- New `FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings`. Never regenerate `FETCH_SEO_SETTINGS_QUERY.js` (it already projects `openingHours`).
 - `FETCH_NAVIGATION_QUERY.js`: project `label, url, isButton` (plus `buttonStyle`, `isExternal`, `children[]{label,url}` if the schema has them).
 
 Run `npm run build` and `npm run lint`. Then: "Phase 2 done: <files>. Ready for page files?" **Stop.**

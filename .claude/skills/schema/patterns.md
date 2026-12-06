@@ -56,20 +56,20 @@ export default {
 
 A page that previews content owned by a page not being built yet (Home previews Services): create the collection now, query it from Home as a compound query, reuse it later. Do not duplicate the content as inline fields.
 
-**Testimonials.** The starter already has `testimonials.js` (type `testimonial`: `name`, `roleOrCompany`, `quote`, `photo`, `order`). Extend that file, keep its field names, and add `featured` (boolean, default false) when the design shows only some quotes. Query featured ones as `*[_type == "testimonial" && featured == true] | order(order asc){ _id, quote, name, roleOrCompany }`. Matched-or-fallback (`seriesTag` + `isDefault`) only when the project has a product or series concept for testimonials to match against. Drop the file entirely if the design has no testimonials.
+**Testimonials.** The starter already has `testimonials.js` (type `testimonial`: `name`, `roleOrCompany`, `quote`, `photo`, `order`). Extend that file, keep its field names, and add `featured` (boolean, default false) when the design shows only some quotes. Query featured ones as `*[_type == "testimonial" && featured == true] | order(order asc){ _id, quote, name, roleOrCompany }`, adding `photo{ alt, asset->{url}, hotspot }` only when the design shows photos (`photo` already carries `altField`). Matched-or-fallback (`seriesTag` + `isDefault`) only when the project has a product or series concept for testimonials to match against. Drop the file entirely if the design has no testimonials.
 
 **Shared icon or badge collection.** When small graphics are reused across schemas (service icons, badges, partner logos), one document type named `icon` with `name`, optional `category` (radio list), and `image`. Reference it with `{ type: 'reference', to: [{ type: 'icon' }] }` and project `"iconUrl": icon->image.asset->url`. Keep the type name `icon` even when it holds badges.
 
 ## siteSettings (footer extras `seoSettings` lacks)
 
-Read the real `seoSettings.js` first and do not duplicate what it has (`siteName`, `phone`, `email`, address). Singleton with only the gaps: `fax`, `socialLinks[{platform, url}]`, `footerColumnHeadings`, fixed-destination link labels, `copyrightName`, `legalLinks[{label, url}]`. Add it to `singletonTypes`, the sidebar (settings section), `index.js`, `GLOBAL_TYPES` in `sanity/presentation.js`, and give it `FETCH_SITE_SETTINGS_QUERY.js`.
+Read the real `seoSettings.js` first and do not duplicate what it has (`siteName`, `phone`, `email`, address, `openingHours`). Footer hours come from `FETCH_SEO_SETTINGS_QUERY` (`openingHours[]{ _key, days, closed, opens, closes }`); the component formats them (group the rows as the design shows, "Closed" for `closed`). Singleton with only the gaps: `fax`, `socialLinks[{platform, url}]`, `footerColumnHeadings`, fixed-destination link labels, `copyrightName`, `legalLinks[{label, url}]`. Add it to `singletonTypes`, the sidebar (settings section), `index.js`, `GLOBAL_TYPES` in `sanity/presentation.js`, and give it `FETCH_SITE_SETTINGS_QUERY.js`.
 
 ## Contact page
 
 Groups: Hero (`headline`, `subheadline` text rows 2), Office, Testimonials, SEO.
 
 `office` is three named object fields, not an array, because the set is always these three:
-`address { value (text, rows 2), icon (reference to icon) }`, `phone { value, icon }`, `email { value, icon }`, plus a `heading`. Query icons as `"iconUrl": icon->image.asset->url`. Labels ("Address", "Phone") are hardcoded in the component.
+`address { value (text, rows 2), icon (reference to icon) }`, `phone { value, icon }`, `email { value, icon }`, plus a `heading`. Query icons as `"iconUrl": icon->image.asset->url`. Labels ("Address", "Phone") are hardcoded in the component. Hours shown on Contact come from `seoSettings.openingHours` (fetch `FETCH_SEO_SETTINGS_QUERY` in the page), never a page field.
 
 `testimonialSection { sectionLabel, heading }` mirrors Home's. The quotes come from the `testimonial` collection (`featured == true`), so the page query is compound: `{ "page": ..., "testimonials": *[_type == "testimonial" && featured == true] | order(order asc){...} }`.
 

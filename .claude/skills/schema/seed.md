@@ -9,6 +9,7 @@ real, published documents. Phase 1 of `/schema` writes them from the Figma desig
 ```
 docs/seed/<page-slug>.json     a page singleton: home.json -> homePage, _id homePage
 docs/seed/navigation.json      any other singleton: needs "_type" ("_id" defaults to the type)
+docs/seed/seoSettings.json     always: the business facts (see below)
 docs/seed/<anything>.json      a TOP-LEVEL ARRAY = list of documents (collection items):
                                each needs "_type" and a stable "_id"
 ```
@@ -44,12 +45,42 @@ check that): a paragraph array is an array, a single `text` field is a string.
 | CTAs | A plain `{ "label", "url" }` object. A fixed-destination CTA has only `label`. |
 | Arrays of objects | Plain objects. The seed adds a deterministic `_key` to each, so re-running never duplicates. |
 | Image arrays | `{ "alt": "...", "image": { "$image": "<path or url>" } }`. The alt text seeds; the image is skipped. |
-| A single image field | `{ "$image": "<path or url>" }`, or leave it out. Skipped in this version. |
+| A single image field | `{ "alt": "...", "$image": "<path or url>" }` (the alt is the image's `altField`). The alt seeds; the image is skipped. With no alt, leave the field out. |
+| Opening hours | `seoSettings.json` only: `{ "days": ["Monday", ...], "opens": "08:00", "closes": "17:00" }`, 24-hour HH:MM; a closed day is `{ "days": ["Sunday"], "closed": true }`. |
 | Slug | `{ "current": "our-story" }` (the seed adds `_type: "slug"`). |
 | Reference | `{ "_ref": "<document _id>" }` (the seed adds `_type: "reference"`). |
 | Rich text | Not used. Our conventions use paragraph arrays. |
 | Missing copy | **Omit the key.** Never `""`, never lorem ipsum. Add a `_todo` note so the gap shows up. |
 | Notes | Any other key starting with `_` (`_todo`, `_note`) is a note: ignored by the seed, listed in its output. |
+
+## seoSettings.json: always, business facts only
+
+Every Phase 1 writes `docs/seed/seoSettings.json` with the business facts the
+design shows. Hours go here (they feed the JSON-LD), never into a page or
+`siteSettings`.
+
+```json
+{
+  "_type": "seoSettings",
+  "siteName": "Acme Cleaning Co.",
+  "phone": "715-000-0000",
+  "email": "hello@acmecleaning.com",
+  "address": { "street": "100 Main St", "city": "Wausau", "state": "WI", "zip": "54401" },
+  "openingHours": [
+    { "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "17:00" },
+    { "days": ["Saturday", "Sunday"], "closed": true }
+  ],
+  "serviceAreas": ["Wausau", "Marathon County"]
+}
+```
+
+- Only `siteName`, `phone`, `email`, `address`, `openingHours`, `serviceAreas`.
+  A fact the design doesn't show is omitted with a `_todo`, like any copy.
+- `email` is the business's public address as the design shows it, never a
+  `@latzwebdesign.com` address.
+- Not here: the SEO copy (`titleTemplate`, `defaultTitle`, `defaultDescription`,
+  `keywords`) is A5.6, `siteUrl` and `ogImage` are B3, `schemaType` and
+  `priceRange` are Jordan's call in Studio.
 
 ## Copy priority
 

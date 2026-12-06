@@ -113,6 +113,67 @@ export default {
         { name: 'zip',    type: 'string', title: 'ZIP Code' },
       ],
     },
+    // Opening hours (decision S11 in spec 16): output as LocalBusiness
+    // openingHoursSpecification by buildOrganizationSchema. Sections that show
+    // hours (footer, contact) read them from FETCH_SEO_SETTINGS_QUERY.
+    {
+      name: 'openingHours',
+      type: 'array',
+      title: 'Opening Hours',
+      description:
+        'One row per set of days with the same hours. Given to search engines, and shown on the site wherever the design lists hours. Leave empty if the business has no public hours.',
+      of: [
+        {
+          type: 'object',
+          name: 'hoursRow',
+          fields: [
+            {
+              name: 'days',
+              type: 'array',
+              title: 'Days',
+              of: [{ type: 'string' }],
+              options: {
+                list: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                layout: 'grid',
+              },
+              validation: (Rule) => Rule.required().min(1).unique(),
+            },
+            { name: 'closed', type: 'boolean', title: 'Closed', initialValue: false },
+            {
+              name: 'opens',
+              type: 'string',
+              title: 'Opens',
+              description: '24-hour time, e.g. 08:00',
+              hidden: ({ parent }) => parent?.closed,
+              validation: (Rule) =>
+                Rule.custom((v, { parent }) =>
+                  parent?.closed || /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? true : 'Use 24-hour HH:MM, e.g. 08:00',
+                ),
+            },
+            {
+              name: 'closes',
+              type: 'string',
+              title: 'Closes',
+              description: '24-hour time, e.g. 17:00',
+              hidden: ({ parent }) => parent?.closed,
+              validation: (Rule) =>
+                Rule.custom((v, { parent }) =>
+                  parent?.closed || /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? true : 'Use 24-hour HH:MM, e.g. 17:00',
+                ),
+            },
+          ],
+          preview: {
+            select: { days: 'days', closed: 'closed', opens: 'opens', closes: 'closes' },
+            prepare({ days, closed, opens, closes }) {
+              return {
+                title: (days || []).join(', ') || 'No days picked',
+                subtitle: closed ? 'Closed' : `${opens || '?'} to ${closes || '?'}`,
+              }
+            },
+          },
+        },
+      ],
+    },
     {
       name: 'serviceAreas',
       type: 'array',

@@ -711,7 +711,7 @@
 	<h3>A5.3. Content structure: <code>/schema</code> <span class="tag claude">Claude</span> <span class="tag you">You decide</span></h3>
 	<div class="kv">
 		<div>You do</div><div>Type <code>/schema</code>. Read the analysis and answer its behavior questions (what's editable, what's a collection, who edits what). Approve each of the three phases.</div>
-		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, the build plan's Custom items (who owns the data), shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code>. <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
+		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, the build plan's Custom items (who owns the data), shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code> (always one for SEO Settings too: the business facts the design shows, such as name, phone, address and opening hours). <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
 		<div>Check</div><div>After Phase 1, open <code>/latz-studio</code> and look for red or yellow warnings on each new document (the build can't see these). Read the seed files like you read the schemas. After Phase 3, every route loads.</div>
 	</div>
 </div>
@@ -794,7 +794,7 @@ ORDER BY seq;</code></pre>
 		<div>Writes</div><div><code>sanity/schemaTypes/*</code>, <code>sanity/structure.js</code>, <code>sanity/presentation.js</code>, <code>data/queries/**</code>, <code>app/(site)/**/page.js</code>, <code>docs/seed/*.json</code>, and the "Shared components" list in <code>CLAUDE.md</code>.</div>
 		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-page</code>, <code>npm run remove-page</code> (after asking), <code>node scripts/check-icon.mjs</code>, <code>npm run seed -- --init</code>, <code>npm run seed -- --dry-run --offline</code>, build, lint.</div>
 		<div>Pauses</div><div>After the analysis (your answers). After Phase 1 (schemas + seed files), Phase 2 (queries), Phase 3 (page files).</div>
-		<div>Never</div><div>Follows a background doc over Figma silently, invents copy or uses lorem ipsum, runs a real seed, touches <code>seoSettings.js</code>, <code>seoField.js</code> or <code>sanity.config.js</code>, or builds section components.</div>
+		<div>Never</div><div>Follows a background doc over Figma silently, invents copy or uses lorem ipsum, runs a real seed, touches <code>seoSettings.js</code>, <code>seoField.js</code> or <code>sanity.config.js</code>, or builds section components. (Opening hours need no edit: they already live in SEO Settings, feed the search-engine data, and any section that shows hours reads them from there.)</div>
 	</div>
 </div>
 
