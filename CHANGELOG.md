@@ -8,13 +8,17 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ## 1.7.2 (unreleased)
 
+### Added
+- PhoneButton (P4), a starter shared component (components/ui/PhoneButton.js): async server component for every call button. The number comes only from SEO Settings (tel: digits only), the caller passes prefix, variant, location (written as data-track-location) and unstyled. A plain <a>, so one phone_click and no cta_click; renders nothing without a phone. Docs: CLAUDE.md (component rule, tree, Insights events and location), spec 07, HANDBOOK glossary, /section SKILL, reviewer.
+
+### Changed
+- Button styles split into components/ui/buttonStyles.js (P3, decision 0026, superseding 0016 and the ButtonLink part of 0011): VARIANTS, BUTTON_BASE, hasArrow and Arrow in a plain module so server components can use them; ButtonLink imports them and is now starter code that clients never restyle. The STARTER TEMPLATE BUTTON marker moved to buttonStyles.js; npm run check reads it there (and still in ButtonLink.js for a project from before the split). Starter default tertiary-* = text link + arrow (O3), the arrow a CSS mask of the new public/images/icons/arrow-right.svg so it takes the text colour. /theme Step 4 restyles buttonStyles.js and swaps the arrow file (or maps tertiary to a boxed style and turns hasArrow off). Docs: /theme and /section SKILLs, reviewer, CLAUDE.md, HANDBOOK, README, START-HERE, docs/README, decisions README, /design's Buttons tab note. Existing clients: optional; copy buttonStyles.js, move their VARIANTS into it and replace ButtonLink.js.
+- Dynamic-route pattern (P2) in .claude/skills/schema/patterns.md: guarded generateStaticParams (sanityClient?.fetch), notFound() on a missing document, the title fallback left to BPM (detail query projects title). /schema SKILL Phase 3 and CLAUDE.md known gotchas say the same.
+
 ### Fixed
 - 404 inside a page (P1): notFound() in a site page rendered the root app/not-found.js, which brings its own SiteShell, inside the (site) layout's: nav and footer twice. New app/(site)/not-found.js renders only the shared components/layout/NotFoundContent.js (the 404 copy now lives there); the root 404 keeps the shell for unmatched URLs. InsightsCapture also reads NotFoundContent's data-insights-not-found marker, so both 404s record not_found, never a page view. Docs: CLAUDE.md, README tree, spec 07. Existing clients: copy the four files.
 - Collection SEO title (O2, part of F3): buildPageMetadata, when called with params (a dynamic route), falls back to the item's own title (stegaCleaned) when it has no SEO title, never the site default; openGraph.title follows. Static pages unchanged, on purpose (a singleton's title is its Studio name).
 - Known: NotFoundContent keeps min-h-[70svh] (pre-existing arbitrary value), revisit with the theme work.
-
-### Changed
-- Dynamic-route pattern (P2) in .claude/skills/schema/patterns.md: guarded generateStaticParams (sanityClient?.fetch), notFound() on a missing document, the title fallback left to BPM (detail query projects title). /schema SKILL Phase 3 and CLAUDE.md known gotchas say the same.
 
 ## 1.7.1 (2026-12-04)
 

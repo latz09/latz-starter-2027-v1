@@ -485,7 +485,10 @@
 	<dd>Git words. A <strong>commit</strong> saves a snapshot of your files locally. A <strong>branch</strong> is a separate line of commits (work on one without touching <code>main</code>). A <strong>push</strong> sends commits to GitHub; for a client, that triggers a Vercel deploy. Claude never pushes.</dd>
 
 	<dt id="g-buttonlink">ButtonLink and its variants</dt>
-	<dd><code>components/ui/ButtonLink.js</code>, the one component for every button-style link. It has six named looks, the <strong>variants</strong>: <code>primary</code>, <code>secondary</code> and <code>tertiary</code>, each <code>-on-light</code> or <code>-on-dark</code>. <code>/theme</code> restyles them from the client's style guide (decision 0016); the names stay the same so everything else can rely on them.</dd>
+	<dd><code>components/ui/ButtonLink.js</code>, the one component for every button-style link. It has six named looks, the <strong>variants</strong>: <code>primary</code>, <code>secondary</code> and <code>tertiary</code>, each <code>-on-light</code> or <code>-on-dark</code>. The look lives in <code>components/ui/buttonStyles.js</code>, a plain module so server components can share it; <code>/theme</code> restyles that file from the client's style guide (decision 0026) and <code>ButtonLink.js</code> itself is never edited. The names stay the same so everything else can rely on them. Out of the box <code>tertiary</code> is a text link with an arrow (<code>public/images/icons/arrow-right.svg</code>, drawn in the text colour); <code>/theme</code> swaps in the guide's arrow or drops it.</dd>
+
+	<dt id="g-phonebutton">PhoneButton</dt>
+	<dd><code>components/ui/PhoneButton.js</code>, the starter's call button for any section. The number always comes from Studio → SEO Settings, so it is never typed into a section; the section passes only the words before it (<code>prefix</code>), a <code>variant</code> and a <code>location</code> for tracking. It is a plain link, not a ButtonLink, so a click counts once as <code>phone_click</code>. It shows nothing until SEO Settings has a phone number.</dd>
 
 	<dt id="g-claude-md">CLAUDE.md</dt>
 	<dd>The file Claude Code reads at the start of every session in this folder: the house rules (Tailwind limits, data conventions, schema rules, gotchas). Written so you can read it as a rulebook too. Each client adds its own notes in the "Client project" section at the bottom.</dd>
@@ -626,7 +629,7 @@
 	<dd>Invisible characters Sanity adds to text in draft mode, so Live Preview knows which field each piece of text came from. Harmless on screen, but they break code that compares text (<code>if (style === 'dark')</code>), so such values are wrapped in <code>stegaClean()</code>.</dd>
 
 	<dt id="g-stub">Stub, stub marker</dt>
-	<dd>A <strong>stub</strong> is a placeholder file a script creates for Claude to fill in. Section stubs start with the line <code>// @stub new-section</code>, the <strong>stub marker</strong>. <code>/section</code> deletes it once the component is real; <code>npm run report</code> reads it to tell built from unbuilt. The same idea for buttons: <code>// STARTER TEMPLATE BUTTON</code> on line 1 of <code>ButtonLink.js</code> means the buttons aren't styled yet.</dd>
+	<dd>A <strong>stub</strong> is a placeholder file a script creates for Claude to fill in. Section stubs start with the line <code>// @stub new-section</code>, the <strong>stub marker</strong>. <code>/section</code> deletes it once the component is real; <code>npm run report</code> reads it to tell built from unbuilt. The same idea for buttons: <code>// STARTER TEMPLATE BUTTON</code> on line 1 of <code>buttonStyles.js</code> means the buttons aren't styled yet.</dd>
 
 	<dt id="g-subagent">Subagent</dt>
 	<dd>A separate Claude that a session hands one job to, with its own instructions and tools. This setup has one, the <code>reviewer</code>: read-only, and it didn't write the code it reviews.</dd>
@@ -699,7 +702,7 @@
 	<h3>A5.2. Design system: <code>/theme</code>, then check <code>/design</code> <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
 	<div class="kv">
 		<div>You do</div><div>Type <code>/theme</code>. Check the token summary (colors, fonts, type sizes) and approve. Later, check the buttons. Then open <code>localhost:3000/design</code>: the Buttons, Colors and Typography tabs show this client's real system.</div>
-		<div>Behind it</div><div>Claude reads the style guide and writes <code>docs/style-guide/tokens.json</code>, then pauses. After your OK it runs <code>npm run theme</code>, which rewrites the <a href="#g-gen">@gen regions</a> of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code>. Then Claude restyles <code>components/ui/ButtonLink.js</code> from the guide's buttons, deletes its marker line, and pauses again.</div>
+		<div>Behind it</div><div>Claude reads the style guide and writes <code>docs/style-guide/tokens.json</code>, then pauses. After your OK it runs <code>npm run theme</code>, which rewrites the <a href="#g-gen">@gen regions</a> of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code>. Then Claude restyles <code>components/ui/buttonStyles.js</code> from the guide's buttons (and the arrow file, if the guide has one), deletes its marker line, and pauses again.</div>
 		<div>Check</div><div>Hexes match the guide, type sizes look right on desktop and phone, every button variant reads on its background. Fix now: every section is built on top of this.</div>
 	</div>
 </div>
@@ -775,7 +778,7 @@ ORDER BY seq;</code></pre>
 		<div>For</div><div>Turning the client's style guide into the design system: colors, type, radius, fonts, buttons.</div>
 		<div>When</div><div>Once per client, first, before <code>/schema</code>. Again if the style guide changes.</div>
 		<div>Reads</div><div>The screenshots in <code>docs/style-guide/</code>; the existing <code>tokens.json</code> on a re-theme.</div>
-		<div>Writes</div><div><code>docs/style-guide/tokens.json</code>; through the script, the @gen regions of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code>, <code>data/config/theme.js</code>; <code>components/ui/ButtonLink.js</code>.</div>
+		<div>Writes</div><div><code>docs/style-guide/tokens.json</code>; through the script, the @gen regions of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code>, <code>data/config/theme.js</code>; <code>components/ui/buttonStyles.js</code> (and <code>public/images/icons/arrow-right.svg</code>).</div>
 		<div>Scripts</div><div><code>npm run theme</code>, <code>npm run build</code>, <code>npm run lint</code>.</div>
 		<div>Pauses</div><div>After writing <code>tokens.json</code> (check the hexes and values). After styling the buttons (check <code>/design</code>).</div>
 		<div>Never</div><div>Renames the six button variants, invents colors outside the six slots, or guesses buttons when the guide shows none (it asks).</div>
@@ -800,7 +803,7 @@ ORDER BY seq;</code></pre>
 	<div class="kv">
 		<div>For</div><div>Building one section component from its screenshot, against the page's real data.</div>
 		<div>When</div><div>After the seed, once per section: <code>/section &lt;page&gt; &lt;section&gt;</code>.</div>
-		<div>Reads</div><div>That one screenshot (and the design brief if any), the page file, its query and schema, <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>IMAGE_PRESETS</code>, <code>ButtonLink.js</code>, <code>app/layout.js</code>, the shared-components list.</div>
+		<div>Reads</div><div>That one screenshot (and the design brief if any), the page file, its query and schema, <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>IMAGE_PRESETS</code>, <code>buttonStyles.js</code>, <code>app/layout.js</code>, the shared-components list (plus the starter's <code>PhoneButton</code>).</div>
 		<div>Writes</div><div><code>components/sections/&lt;Page&gt;/&lt;Section&gt;.js</code>, the page file, shared components in <code>components/ui/</code>, new image presets.</div>
 		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-section</code>, build, lint, <code>npm run report -- &lt;page&gt;</code>.</div>
 		<div>Pauses</div><div>Only if a field the design needs is missing from the schema or query: it stops and tells you instead of hardcoding.</div>

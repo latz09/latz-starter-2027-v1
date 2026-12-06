@@ -41,12 +41,12 @@ to the starter through `/promote`.
 | [0008](0008-skills-with-manual-invocation.md) | Skills, not commands, and only run when typed |
 | [0009](0009-scripts-first.md) | Mechanical work is Node scripts; skills do the judgment |
 | [0010](0010-starter-edited-through-promote.md) | The starter changes only through `/promote` (or a release build) |
-| [0011](0011-starter-owned-components.md) | `Section`, `ButtonLink` and other starter components are starter-owned |
+| [0011](0011-starter-owned-components.md) | `Section`, `ButtonLink` and other starter components are starter-owned (ButtonLink part superseded by 0026) |
 | [0012](0012-figma-is-source-of-truth.md) | The Figma design is the source of truth |
 | [0013](0013-screenshot-naming.md) | Screenshot naming: `NN-<page-slug>-page-<section-name>.ext` |
 | [0014](0014-seeding-fill-empty.md) | Seeding is fill-empty only; Jordan runs the real seed |
 | [0015](0015-contact-api-in-pages-router.md) | ~~The contact form API stays in `pages/api` for now~~ Superseded by 0023 |
-| [0016](0016-buttons-from-the-client-design.md) | Button styling comes from the client's design (`/theme`); no button kits |
+| [0016](0016-buttons-from-the-client-design.md) | ~~Button styling comes from the client's design (`/theme`); no button kits~~ Superseded by 0026 |
 | [0017](0017-contact-form-spam-guard.md) | ~~Contact form spam guard~~ Superseded by 0024 |
 | [0018](0018-client-insights-tracking.md) | ~~Client Insights tracking~~ Superseded by 0025 |
 | [0019](0019-leads-use-private-path-ids.md) | Leads use private `leads.<uuid>` path IDs and come only from the contact API; no Create/Duplicate in Studio |
@@ -56,3 +56,4 @@ to the starter through `/promote`.
 | [0023](0023-api-routes-in-pages-router.md) | The four API routes stay in `pages/api`; the contact route's field contract |
 | [0024](0024-contact-form-spam-guard.md) | Contact form spam guard: autofill-safe random honeypot, signed timer token with one retry, score where weak signals never block alone; no outside service |
 | [0025](0025-client-insights-tracking.md) | Client Insights tracking: first-party, cookieless, journeys in the client's Neon from launch, new session per campaign, 13-month cleanup |
+| [0026](0026-button-styles-module.md) | Button styles live in `buttonStyles.js` (shared with server components), styled by `/theme` from the client's design; tertiary = text link + arrow by default; no kits |

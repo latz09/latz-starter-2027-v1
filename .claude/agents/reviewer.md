@@ -31,7 +31,7 @@ top and review what you have.
    record without a superseding record is a finding.
 3. Every changed file, in full. Then whatever they import or are read by that
    the rules below need (the page's query, the schema, `tailwind.config.js`,
-   `app/globals.css`, `components/ui/ButtonLink.js`, `components/layout/Section.js`,
+   `app/globals.css`, `components/ui/buttonStyles.js`, `components/layout/Section.js`,
    `utils/cms/getSanityImageUrl.js`).
 
 Check against **this project's** files, never against what a Tailwind or Next
@@ -77,11 +77,13 @@ House rules, checked against the real files. For each one, look; don't assume.
 - **`<Section>`** wraps every section; background color goes through its `bg`
   prop (outer tag, edge to edge), not a class on an inner div. `as='header'` for
   the hero. `Section.js` itself is not edited (decision 0011).
-- **`<ButtonLink>`** for every CTA, with an explicit `variant` that is a key of
-  `VARIANTS` and contrasts with the section's `bg` (read the variant's classes:
-  a `bg-primary` button on a `bg-primary` section disappears). If line 1 of
-  `ButtonLink.js` still says `STARTER TEMPLATE BUTTON`, note that styling is
-  provisional (not a finding against the change).
+- **`<ButtonLink>`** for every CTA (`<PhoneButton>` for a call button), with an
+  explicit `variant` that is a key of `VARIANTS` in `components/ui/buttonStyles.js`
+  and contrasts with the section's `bg` (read the variant's classes: a
+  `bg-primary` button on a `bg-primary` section disappears). If line 1 of
+  `buttonStyles.js` still says `STARTER TEMPLATE BUTTON`, note that styling is
+  provisional (not a finding against the change). Button classes copied into a
+  component, or styling edited in `ButtonLink.js`, is a finding (decision 0026).
 - **`stegaClean()`** on every CMS string used in a comparison, as a key, or in a
   class name.
 - **Images:** CMS images through `<SanityImage>`, never `<img>` or a raw

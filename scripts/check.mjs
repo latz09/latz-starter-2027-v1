@@ -106,9 +106,12 @@ if (LAUNCH) {
 checkInsights(env);
 await checkJourneyStore(env);
 
-// ── Buttons ─────────────────────────────────────────────────────────────────
-const buttonLink = read('components/ui/ButtonLink.js') || '';
-blocker(!/STARTER TEMPLATE BUTTON/.test(buttonLink), 'ButtonLink styled for this client (run /theme)');
+// ── Buttons (decision 0026) ─────────────────────────────────────────────────
+// The look lives in buttonStyles.js since 1.7.2; a project from before the
+// split still has it (and the marker) in ButtonLink.js, so read both.
+const buttonStyles =
+	(read('components/ui/buttonStyles.js') || '') + (read('components/ui/ButtonLink.js') || '');
+blocker(!/STARTER TEMPLATE BUTTON/.test(buttonStyles), 'ButtonLink styled for this client (run /theme: buttonStyles.js)');
 
 // ── Theme ───────────────────────────────────────────────────────────────────
 const tw = read('tailwind.config.js') || '';

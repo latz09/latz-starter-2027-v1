@@ -1,6 +1,6 @@
 # 0016. Button styling comes from the client's design
 
-**Status:** Accepted (starter 1.4.1)
+**Status:** Superseded by 0026
 
 **Decision:** Each client's buttons are styled from its own style guide. `/theme`
 has a second step that reads the guide's buttons and restyles the `VARIANTS` and

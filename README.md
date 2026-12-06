@@ -146,7 +146,7 @@ the project.
 ### A5. Build the site
 
 - A5.1: the Figma screenshots and style guide in `docs/`; `npm run docs` shows what was found.
-- A5.2: `/theme`: the style guide → colors, type and buttons (`tailwind.config.js`, `globals.css`, fonts in `app/layout.js` through `npm run theme`, then ButtonLink's variants styled from the guide's buttons). Check `/design`.
+- A5.2: `/theme`: the style guide → colors, type and buttons (`tailwind.config.js`, `globals.css`, fonts in `app/layout.js` through `npm run theme`, then the button variants in `components/ui/buttonStyles.js` styled from the guide's buttons). Check `/design`.
 - A5.3: `/schema`: schemas, queries and page files from the Figma design, plus the page copy in `docs/seed/`.
 - A5.4: `npm run seed -- --dry-run` and `npm run seed`: the copy into Sanity as published content.
 - A5.5: each section: `/section <page> <section>` → check it on localhost → `/review` → fix what matters. At the end of the session, `/retro`. `npm run report` shows what is built at any point.
@@ -214,6 +214,8 @@ sanity/
                              StudioGate (site data blocked), FormFieldSuspense, JourneyLine (lead Source tab)
 sanity.config.js             Studio config (basePath /latz-studio)
 sanity.cli.js                lets `npx sanity ...` find the project
+components/ui/               ButtonLink (starter code), buttonStyles.js (the button look /theme
+                             restyles, decision 0026), PhoneButton (call button, number from SEO Settings)
 components/  data/  utils/  lib/  emails/
 proxy.js                     noindex headers (Next 16's name for middleware.js)
 HANDBOOK.html, START-HERE.html   how the system works; the per-client checklist
@@ -272,7 +274,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | `CLAUDE.md` | Rules Claude follows in every session (Tailwind guardrails, data conventions, Section/ButtonLink/SanityImage, schema conventions, gotchas). Add the client's notes to its "Client project" section. |
 | `docs/decisions/` | Why the build is the way it is: one short record per decision (`0001`–`0099` from the starter, `0100+` for this client). Read before changing anything structural; supersede a record instead of working around it. |
 | `docs/` | Put the Figma design here (page screenshots, one per section: the only required input). The overview, wireframe, content draft and design brief are optional background; Figma wins where they disagree. See `docs/README.md`. The style guide goes in `docs/style-guide/`. |
-| `/theme` | Reads the style guide in `docs/style-guide/`, writes `tokens.json`, pauses for review, runs `npm run theme` to build the colors and type, then styles `ButtonLink`'s variants from the guide's buttons and pauses again. Step one for every client. |
+| `/theme` | Reads the style guide in `docs/style-guide/`, writes `tokens.json`, pauses for review, runs `npm run theme` to build the colors and type, then styles the button variants in `components/ui/buttonStyles.js` from the guide's buttons and pauses again. Step one for every client. |
 | `/schema` | Reads the Figma design in `docs/`, shows an analysis (including where optional docs disagree with Figma) and behavior questions, then builds schemas, queries and page files in three phases, and writes the page copy to `docs/seed/`. Approve each phase before it moves on. |
 | `npm run seed` | Puts `docs/seed/*.json` into Sanity as published content: fill-empty only, never overwrites Studio edits. Start with `npm run seed -- --dry-run`. You run it, after `/schema` Phase 3. See `docs/README.md`. |
 | `/section home landing-hero` | Builds one section from the screenshot against the page's real query. Ends with what to check on localhost. |

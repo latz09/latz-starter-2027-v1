@@ -33,7 +33,7 @@ work:
 2. **A5.2 `/theme`** — turn the style guide into the design system: colors, type and
    buttons. Drop the style guide screenshots in `docs/style-guide/`; it writes
    `docs/style-guide/tokens.json`, runs `npm run theme`, then styles
-   `ButtonLink`'s variants from the guide's buttons (pausing for review after
+   the button variants in `components/ui/buttonStyles.js` from the guide's buttons (pausing for review after
    the tokens and after the buttons).
 3. **A5.2 Check `localhost:3000/design`** — confirm the buttons, colors and type look
    right before building anything.
@@ -174,10 +174,11 @@ data/config/theme.js      drives the /design preview; /theme regenerates it.
 data/queries/<area>/      one GROQ file per query. data/config/ = contact, insights, navigation, redirects.
 utils/cms/                fetchContent (fc), sanityConnection, getSanityImageUrl, fetchSeoSettings.
 utils/seo/                buildPageMetadata (BPM).
-components/layout/Section.js, components/ui/{ButtonLink,SanityImage}.js, components/forms/
+components/layout/Section.js, components/ui/{ButtonLink,buttonStyles,PhoneButton,SanityImage}.js, components/forms/
 components/sections/<Page>/   section components (new-section scaffolds them).
 components/ui/            also this client's shared components (cards, section headings...): the
                           list approved in /schema is under "Client project" below; /section builds each once.
+                          Starter shared components already there: PhoneButton (call button).
 scripts/                  the build scripts above. scripts/lib/ = shared helpers.
 docs/build-plan.md        runbook A0: Standard vs Custom items, data ownership. /schema reads it.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
@@ -239,11 +240,22 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   gap). Default import. It is starter code: client builds do not edit it, changes
   go through `/promote`.
 - **`<ButtonLink>`**: props `href`, `variant`, `external`, `className`, `event`,
-  `children`. If the top of `components/ui/ButtonLink.js` still says
-  `STARTER TEMPLATE BUTTON`, the buttons haven't been styled for this client yet
-  (`/theme`'s button step, decision 0016): flag it to Jordan, do not design
-  around it silently. Always pass `variant` explicitly from the keys in
-  `VARIANTS`, choosing the one that contrasts with the section background.
+  `children`. The look lives in `components/ui/buttonStyles.js` (`VARIANTS`,
+  `BUTTON_BASE`, `hasArrow`, `Arrow`; a plain module so server components can
+  use it, decision 0026); `ButtonLink.js` is starter code, never styled per
+  client. If the top of `buttonStyles.js` still says `STARTER TEMPLATE BUTTON`,
+  the buttons haven't been styled for this client yet (`/theme`'s button step):
+  flag it to Jordan, do not design around it silently. Always pass `variant`
+  explicitly from the keys in `VARIANTS`, choosing the one that contrasts with
+  the section background. `tertiary-*` starts as a text link + arrow (the arrow
+  a CSS mask of `public/images/icons/arrow-right.svg`); `/theme` restyles it.
+- **`<PhoneButton>`** (`components/ui/PhoneButton.js`, starter shared
+  component): every call button. Async server component; the number comes only
+  from SEO Settings (`tel:` digits), the caller passes `prefix` ("Call"),
+  `variant`, `location` (written as `data-track-location`), `unstyled` (plain
+  link, `className` styles it). A plain `<a>`: one `phone_click`, no
+  `cta_click`. Renders nothing until SEO Settings has a phone. Never hardcode a
+  number or point a `ButtonLink` at `tel:`.
 - **`<SanityImage>`** + `IMAGE_PRESETS` (`utils/cms/getSanityImageUrl.js`):
   `IMAGE_PRESETS` starts as `{}`. Read the client's current file, never assume a
   preset exists. Fixed-frame slot (same crop every time): add a named preset, one
@@ -357,9 +369,11 @@ breaks a page or the form.
   2 properties per event**: never add a third without checking the plan.
   `cta_click {label, location}` (every `ButtonLink` and navbar link),
   `phone_click`/`email_click {location}` (any `tel:`/`mailto:`, one delegated
-  listener: no per-link code), `form_start {form, page}`, `not_found {path,
+  listener: no per-link code; `PhoneButton` is a plain `<a>` for this reason),
+  `form_start {form, page}`, `not_found {path,
   from}`, `lead_submitted {source, campaign}` (server, contact route).
-- **Location** of a click: `data-track-location="..."` on any wrapper wins,
+- **Location** of a click: `data-track-location="..."` on the link or any wrapper wins
+  (`PhoneButton`'s `location` prop writes it),
   else the nearest `<Section id>`, else footer, then header/nav. `ButtonLink`'s `event`
   prop overrides it. Don't bring back the old `CTA Click - ...` events.
 - **Journeys:** batched to `pages/api/insights/collect.js` and into the
