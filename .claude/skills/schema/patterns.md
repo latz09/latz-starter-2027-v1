@@ -78,6 +78,7 @@ Form fields are configured in `data/config/contact.js`, not in the page schema. 
 ## Dynamic route (`app/(site)/<parent>/[slug]/page.js`)
 
 ```js
+import { notFound } from 'next/navigation';
 import { buildPageMetadata as BPM } from '@/utils/seo/buildPageMetadata';
 import { fetchContent as fc } from '@/utils/cms/fetchContent';
 import { sanityClient } from '@/utils/cms/sanityConnection';
@@ -95,12 +96,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
 	const { slug } = await params;
+	// Passing params tells BPM this is a collection item: no SEO title falls
+	// back to the item's own `title` (stegaCleaned, OG title too), never the
+	// site default. The detail query must project `title` at the top level.
 	return BPM({ slug: `/our-projects/${slug}`, query: Q, params: { slug } });
 }
 
 const CaseStudy = async ({ params }) => {
 	const { slug } = await params;
 	const data = await fc(Q, { slug });
+	// Unknown slug: the (site) 404 (app/(site)/not-found.js), inside the
+	// normal shell, recorded as not_found.
+	if (!data) notFound();
 	return (
 		<PageContainer>
 			<Section className='h-[80vh] grid place-items-center'>
@@ -114,4 +121,4 @@ export default CaseStudy;
 export const revalidate = 10;
 ```
 
-Detail query: `*[_type == "caseStudy" && slug.current == $slug][0]{ ... }`. Slugs query: `*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }`. Presentation: add `{ route: '/our-projects/:slug', filter: '_type == "caseStudy" && slug.current == $slug' }` to `mainDocuments`. If the empty-params case breaks the build (Next requires at least one param for some output modes), tell Jordan rather than inventing a placeholder slug.
+The three rules: `generateStaticParams` guarded (`sanityClient?.fetch`, never `fc`), `notFound()` when the document is missing (never render an empty page with a 200), and the SEO title fallback done by BPM (own SEO title, then the item's `title`; don't re-implement it in the page). Detail query: `*[_type == "caseStudy" && slug.current == $slug][0]{ title, ..., seo{ ... } }`. Slugs query: `*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }`. Presentation: add `{ route: '/our-projects/:slug', filter: '_type == "caseStudy" && slug.current == $slug' }` to `mainDocuments`. If the empty-params case breaks the build (Next requires at least one param for some output modes), tell Jordan rather than inventing a placeholder slug.

@@ -347,7 +347,11 @@ cookies, nothing third-party. Everything fails silently: a broken piece never
 breaks a page or the form.
 
 - **Capture:** `components/analytics/InsightsCapture.js`, mounted in
-  `SiteShell` (so the 404 is covered: `app/not-found.js` passes `notFound`).
+  `SiteShell`. Both 404s record `not_found`, not a page view: the root
+  `app/not-found.js` (unmatched URLs) passes `notFound`, and
+  `app/(site)/not-found.js` (`notFound()` in a page, no second shell) is found
+  by the `data-insights-not-found` marker in the shared
+  `components/layout/NotFoundContent.js`. Edit the 404 copy there.
   All browser storage goes through `utils/insights/browserStore.js`.
 - **Events** (`utils/insights/track.js`, Vercel + journey). **Vercel Pro allows
   2 properties per event**: never add a third without checking the plan.
@@ -425,7 +429,11 @@ transfer and the domain come before it, not after. Remove
   `@/utils/cms/sanityConnection` (`sanityClient` is `null` with no project ID, so
   guard: `(await sanityClient?.fetch(SLUGS_Q)) || []`).
 - **Dynamic routes must pass params to BPM:** `BPM({ slug: `/parent/${slug}`,
-  query: Q, params: { slug } })`, with `const { slug } = await params`.
+  query: Q, params: { slug } })`, with `const { slug } = await params`. With
+  params, BPM treats the document as a collection item: no SEO title falls back
+  to the item's own `title` (stegaCleaned, OG title too), never the site
+  default. The page calls `notFound()` when the document is missing. Pattern:
+  `.claude/skills/schema/patterns.md`.
 - **`stegaClean()`** (from `next-sanity`) on any CMS string used in a comparison or
   as a class/key (`if (style === 'dark')`). Draft mode adds invisible characters.
 - **Every new page goes into `PAGES` in `sanity/presentation.js`.** `new-page`

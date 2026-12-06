@@ -157,8 +157,9 @@ page files to match the real queries:
   silently fall back to the placeholder title with no error. Check every page
   file against its final query.
 - If a section component already exists in `components/`, wire it with spread props.
-- Dynamic routes use the pattern in `patterns.md` (`generateStaticParams` with
-  `sanityClient`, params to `BPM`).
+- Dynamic routes use the pattern in `patterns.md` (guarded `generateStaticParams`
+  with `sanityClient?.fetch`, `notFound()` on a missing document, params to `BPM`,
+  which falls back to the item's own `title` when it has no SEO title).
 - **`sanity/presentation.js`:** `new-page` added each page to `PAGES`. You still
   add dynamic routes to `mainDocuments` with a `$slug` filter, and `siteSettings`
   to `GLOBAL_TYPES` if it exists.

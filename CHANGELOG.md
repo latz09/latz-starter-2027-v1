@@ -6,6 +6,15 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.7.2 (unreleased)
+
+### Fixed
+- 404 inside a page (P1): notFound() in a site page rendered the root app/not-found.js, which brings its own SiteShell, inside the (site) layout's: nav and footer twice. New app/(site)/not-found.js renders only the shared components/layout/NotFoundContent.js (the 404 copy now lives there); the root 404 keeps the shell for unmatched URLs. InsightsCapture also reads NotFoundContent's data-insights-not-found marker, so both 404s record not_found, never a page view. Docs: CLAUDE.md, README tree, spec 07. Existing clients: copy the four files.
+- Collection SEO title (O2, part of F3): buildPageMetadata, when called with params (a dynamic route), falls back to the item's own title (stegaCleaned) when it has no SEO title, never the site default; openGraph.title follows. Static pages unchanged.
+
+### Changed
+- Dynamic-route pattern (P2) in .claude/skills/schema/patterns.md: guarded generateStaticParams (sanityClient?.fetch), notFound() on a missing document, the title fallback left to BPM (detail query projects title). /schema SKILL Phase 3 and CLAUDE.md known gotchas say the same.
+
 ## 1.7.1 (2026-12-04)
 
 ### Added

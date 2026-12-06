@@ -190,9 +190,10 @@ organization's billing and ownership to them.
 ```
 app/
   layout.js                  minimal root: <html>/<body> + font variable
-  not-found.js               404, wrapped in SiteShell so it keeps nav/footer
+  not-found.js               404 for unmatched URLs, wrapped in SiteShell so it keeps nav/footer
   (site)/                    every public page; the route group adds nothing to URLs
     layout.js                globals.css, site metadata, SiteShell
+    not-found.js             404 for notFound() in a page (no shell: the layout has it)
     page.js  about/  services/  contact/  legal/  design/
   latz-studio/[[...tool]]/   the embedded Studio (no site layout, no Tailwind)
   api/draft-mode/            enable/disable, used by the Presentation tool
