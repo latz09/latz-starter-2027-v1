@@ -150,7 +150,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 
 | # | Item | ✓ |
 |---|---|---|
-| X1 | **Doc-consistency pass:** grep for `<slug>@latzwebdesign.com`, "catch-all", "Only Preview Deployments", "Form Submissions", "Manage Content", `CLIENT_NAME` wording, screenshots-only wording that 1.7.2 touches, `image{ asset->{url}, hotspot }` without alt. | [ ] |
+| X1 | **Doc-consistency pass:** grep for `<slug>@latzwebdesign.com`, "catch-all", "Only Preview Deployments", "Form Submissions", "Manage Content", `CLIENT_NAME` wording, screenshots-only wording that 1.7.2 touches, `image{ asset->{url}, hotspot }` without alt. Also: runbook B4 'ButtonLink styled' → name the check after buttonStyles.js. | [ ] |
 | X2 | `npm run build`, `lint`, `check` in the starter; expected `check` result matches F21. | [ ] |
 | X3 | Bump to **1.7.2** on `release/1.7.0` (O12), CHANGELOG, merge to main; Jordan pushes. Project copies of 09 and 10 updated from the starter. | [ ] |
 
