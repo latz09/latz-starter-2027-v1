@@ -6,7 +6,8 @@
 plus address `<user>+<slug>@latzwebdesign.com` on his own mailbox. `<user>` is
 the `LATZ_EMAIL_USER` setting (an environment variable, like
 `LATZ_CLIENTS_DIR`); `new-client` prints the exact address, or warns and prints
-`<you>+<slug>@latzwebdesign.com` with the `setx` command when it's unset.
+`<you>+<slug>@latzwebdesign.com` with the PowerShell line that sets it
+(the same form as `LATZ_CLIENTS_DIR` in the README) when it's unset.
 There is no catch-all on latzwebdesign.com, and none will be set up.
 `RESEND_API_KEY` is the account's full-access key (runbook A2).
 - **The plus address is only two things:** (1) the login of the client's Resend

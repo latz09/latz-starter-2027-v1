@@ -49,12 +49,12 @@ Know what's standard and what's custom before anything is created, so the propos
    - Keys and env vars, dev/sandbox vs live.
    - Lead and tracking impact: does it create a lead through the contact API path (private `leads.*` IDs, attribution, `lead_submitted`)? Is the conversion something other than a lead (a purchase, a booking)? Does the visitor leave the site (add the domain to `ignoredReferrers` at A5.6)?
    - Which runbook steps it changes (A4 env vars, B3, B5 tests) and what to verify by hand before launch, since `check -- --launch` doesn't know about it.
-3. Save it as `docs/build-plan.md` in the client folder, plus a short summary in the client section of `CLAUDE.md`. `/schema` reads both. The starter ships the template at that path, so every client folder already has it: fill it in and delete its first line (the `build-plan: template` marker). `npm run docs` shows whether it's filled in.
+3. Save it as `docs/build-plan.md` in the client folder, plus a short summary in the client section of `CLAUDE.md`. `/schema` reads both. The starter ships the template at that path, so every client folder already has it: fill it in and delete its first line (the `build-plan: template` marker). `npm run docs` shows whether it's filled in and lists any `<...>` slot still unfilled; `npm run check` warns while it isn't, and `check -- --launch` blocks.
 4. It's client-specific. Don't change the starter for one client. When the same Custom item shows up on a second client, `/promote` the generic version so it becomes Standard.
 
 ## A1. Create the client ✅
 
-Starter folder, on **main**, pushed and clean (`new-client` clones the current branch's committed code):
+Starter folder, on **main**, pushed and clean (`new-client` clones the current branch's committed code, and warns at the start and again at the end when the starter isn't on main or has uncommitted changes):
 
 ```
 npm run new-client -- --name "Client Name" --domain clientdomain.com
@@ -63,17 +63,19 @@ npm run new-client -- --name "Client Name" --domain clientdomain.com
 - Slug comes from the name. Folder: `latz-v2/<year>/<slug>` (from `LATZ_CLIENTS_DIR`); `--dir <path>` overrides it and always wins.
 - `--org <sanityOrgId>` puts the Sanity project in an existing org. Without it, a new org is created.
 - `--domain` is the client's live domain **without** www. It sets `NEXT_PUBLIC_SITE_URL=https://www.<domain>` in `.env.local` (www is canonical) and the Sanity CORS origins. Without it, it warns: set both by hand (A4 / B3).
-- **Sanity CORS** (all with credentials): `http://localhost:3000`, `https://<domain>`, `https://www.<domain>` and the dev preview `https://<slug>.latzwebdesign.com`. Apex and www are harmless before launch and save a launch step; the preview origin is removed at B3.
+- **Sanity CORS:** Sanity adds `http://localhost:3333` (the standalone Studio's port) to every new project; `new-client` deletes it right away, since this Studio is embedded at `localhost:3000/latz-studio`. Then it adds, all with credentials: `http://localhost:3000`, `https://<domain>`, `https://www.<domain>` and the dev preview `https://<slug>.latzwebdesign.com`. Apex and www are harmless before launch and save a launch step; the preview origin is removed at B3.
 - It may open a Sanity login in the browser.
 
-**Check the output:** `✓ latz-starter v<version> (<commit>)` (`<version>` is the starter's `package.json` version, the newest entry in `CHANGELOG.md`), `✓ Spam honeypot field: f_xxxxxx`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: ...` for each origin above, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `Committed on main (not pushed)`. LF/CRLF warnings are harmless.
+**Check the output:** `✓ latz-starter v<version> (<commit>)` (`<version>` is the starter's `package.json` version, the newest entry in `CHANGELOG.md`), `✓ Spam honeypot field: f_xxxxxx`, `✓ Project created: <id> (dataset: production)`, `✓ CORS: removed http://localhost:3333`, `✓ CORS: ...` for each origin above, both tokens, `✓ FORM_TOKEN_SECRET generated`, `✓ CRON_SECRET generated`, `Committed on main (not pushed)`. No yellow `!` about the starter's branch or uncommitted changes above `Done.`. LF/CRLF warnings are harmless. If it says it couldn't remove `localhost:3333`, delete it in sanity.io/manage → API → CORS origins.
+
+The next steps it prints end with: **fill in `docs/build-plan.md`** from the A0 plan.
 
 ## A2. Local env (`.env.local`) and the client's Resend account ✅
 
 `.env.local` is created by `new-client` in the client's root folder (hidden dot file; open the folder in VS Code). Gitignored. Never paste its values into chat. It already has the Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET` and `NEXT_PUBLIC_SITE_URL`.
 
 **Resend, one account per client** (decision 0027):
-1. Sign up a new Resend account (free plan) as the **plus address** `<you>+<slug>@latzwebdesign.com`. `new-client` printed the exact address from your `LATZ_EMAIL_USER` setting (unset: it warned and showed `setx LATZ_EMAIL_USER <you>`; open a new terminal after setting it). The confirmation lands in your own inbox and the client does nothing. There is no catch-all on latzwebdesign.com.
+1. Sign up a new Resend account (free plan) as the **plus address** `<you>+<slug>@latzwebdesign.com`. `new-client` printed the exact address from your `LATZ_EMAIL_USER` setting (unset: it warned and showed the PowerShell line `[Environment]::SetEnvironmentVariable('LATZ_EMAIL_USER', '<you>', 'User')`, the same form as `LATZ_CLIENTS_DIR` in the README; restart VS Code and terminals after setting it). The confirmation lands in your own inbox and the client does nothing. There is no catch-all on latzwebdesign.com.
 2. Create an API key with **Full access** (`email-domain` at A6 adds a domain; a sending-only key can't).
 
 Fill in by hand:
@@ -201,6 +203,7 @@ Every launch item blocks (exit 1) instead of warning. It reads only and never pr
 - `fetchSeoSettings` revalidate is 300, and no page or `fetchContent` still caches below 60 s (B3, item 6).
 - Favicon set made from the brand mark (`favicon.ico` not the starter's, `icon.png` and `apple-icon.png` present, no `icons` key in a layout; A5.6), and no `app/opengraph-image.*` file.
 - OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 8).
+- Build plan: `docs/build-plan.md` filled in (no template marker, no `<...>` slot left; A0).
 - The plain `check` blockers: CMS guide, ButtonLink styled, accessibility statement written (not the old one-word stub), design checklist page removed, `CLIENT_NAME` gone, required env vars.
 
 Then the off-machine list it prints (Vercel env vars, Deployment Protection, a real form send, ...).

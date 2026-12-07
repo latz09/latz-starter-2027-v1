@@ -36,7 +36,9 @@ stop** and say: "/schema needs the Figma design: add screenshots named
 draft or brief is fine: say which you found and carry on.
 
 **Build plan:** the JSON's `buildPlan.status`. `filled`: read `docs/build-plan.md`
-and the "Build plan" summary in `CLAUDE.md`. `template` or `missing`: say so
+and the "Build plan" summary in `CLAUDE.md`. `placeholders`: read it too, list
+the unfilled slots (`buildPlan.placeholders`) and ask Jordan about the ones that
+matter (a Custom item's data owner, env vars). `template` or `missing`: say so
 ("docs/build-plan.md is missing" / "is still the starter template") and ask
 Jordan, before Step 2, whether the site has custom pieces: extra forms, payments
 (Square), e-commerce (Shopify), booking, third-party embeds or APIs, member areas.

@@ -40,9 +40,9 @@ This README is the reference; [`START-HERE.html`](START-HERE.html) (`/start-here
   [Environment]::SetEnvironmentVariable('LATZ_CLIENTS_DIR', 'C:/LatzWebDesign/CODE/Client-Code/latz-v2', 'User')
   ```
   Without it, a new client lands next to the starter.
-- **`LATZ_EMAIL_USER`** (a Windows environment variable, set once): your mailbox name on latzwebdesign.com, the part before the `@`. `new-client` uses it to print each client's Resend login, the plus address `<you>+<slug>@latzwebdesign.com` (decision 0027). Set it, then open a new terminal:
-  ```
-  setx LATZ_EMAIL_USER <you>
+- **`LATZ_EMAIL_USER`** (a Windows environment variable, set once): your mailbox name on latzwebdesign.com, the part before the `@`. `new-client` uses it to print each client's Resend login, the plus address `<you>+<slug>@latzwebdesign.com` (decision 0027). Set it in PowerShell the same way, then restart VS Code and any open terminals:
+  ```powershell
+  [Environment]::SetEnvironmentVariable('LATZ_EMAIL_USER', '<you>', 'User')
   ```
   Without it, `new-client` warns and prints `<you>+<slug>@latzwebdesign.com` for you to fill in.
 
@@ -83,12 +83,14 @@ npm run new-client -- --name "Acme Cleaning Co" --domain acmecleaning.com
 
 It prints the target folder, creates it (with `LATZ_CLIENTS_DIR` set: `<LATZ_CLIENTS_DIR>/<current year>/acme-cleaning-co/`, creating the year folder if needed; without it: `../acme-cleaning-co/`, next to the starter) and:
 
-1. Copies the starter's **committed** files (uncommitted changes are not copied, it warns you)
+1. Copies the starter's **committed** files of the current branch. It warns, at the start and again at the end, when the starter has uncommitted changes (not copied) or is not on `main`
 2. Sets the client name in `package.json`, `sanity/branding.js` and `data/config/contact.js`, records the starter version in `package.json` under `latzStarter`, and writes a random spam-honeypot field name (`✓ Spam honeypot field: f_…`)
 3. Runs `npm ci`
-4. In Sanity: creates a **new organization** named after the client, a **project** with a public `production` dataset, CORS origins with credentials for `http://localhost:3000`, the dev preview `https://acme-cleaning-co.latzwebdesign.com`, and (with `--domain`) `https://acmecleaning.com` and `https://www.acmecleaning.com` (decision 0021), and two API tokens (viewer + editor)
+4. In Sanity: creates a **new organization** named after the client, a **project** with a public `production` dataset, deletes the `http://localhost:3333` CORS origin Sanity adds to every new project (the standalone Studio's port; this Studio is embedded at `localhost:3000/latz-studio`), CORS origins with credentials for `http://localhost:3000`, the dev preview `https://acme-cleaning-co.latzwebdesign.com`, and (with `--domain`) `https://acmecleaning.com` and `https://www.acmecleaning.com` (decision 0021), and two API tokens (viewer + editor)
 5. Writes `.env.local`: project ID, dataset, both tokens, a fresh `FORM_TOKEN_SECRET` and `CRON_SECRET`, and `NEXT_PUBLIC_SITE_URL=https://www.acmecleaning.com` (www is canonical)
 6. Runs `git init` and makes the first commit on `main`. Nothing is pushed.
+
+Its next steps end with: fill in `docs/build-plan.md` from the A0 plan.
 
 | Option | |
 |---|---|

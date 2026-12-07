@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { c } from './lib/args.mjs';
 import { countSeedNotes } from './lib/seed.mjs';
+import { readBuildPlan } from './lib/docs.mjs';
 import { isDesignHost } from '../data/config/designHosts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -96,6 +97,15 @@ warn(!logoPlaceholder && !logoPngMissing, 'Studio logo set from the brand mark (
 
 const contactPhone = contact.match(/phone:\s*'([^']*)'/);
 warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone filled in (or intentionally blank)");
+
+// ── Build plan (runbook A0, spec 16 F17) ────────────────────────────────────
+const plan = readBuildPlan(P('docs'));
+launch(plan.status === 'filled', {
+	filled: 'docs/build-plan.md filled in (runbook A0)',
+	template: 'docs/build-plan.md is still the starter template: fill it in from the A0 plan, delete the marker line',
+	placeholders: `docs/build-plan.md has unfilled placeholders: ${plan.placeholders.slice(0, 3).join(', ')}${plan.placeholders.length > 3 ? ` +${plan.placeholders.length - 3} more` : ''} (npm run docs lists them)`,
+	missing: 'docs/build-plan.md is missing: write the A0 plan (the starter ships the template)',
+}[plan.status]);
 
 // ── Contact form spam guard (decision 0017) ─────────────────────────────────
 checkSpamGuard(contact);

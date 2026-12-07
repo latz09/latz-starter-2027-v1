@@ -6,7 +6,8 @@
 //   2. Sets the client name (package.json, Studio title, contact form)
 //   3. npm ci
 //   4. Sanity: creates the client's own organization + project + dataset,
-//      adds CORS origins, creates the viewer and editor API tokens
+//      deletes Sanity's default http://localhost:3333 CORS origin, adds ours,
+//      creates the viewer and editor API tokens
 //   5. Writes .env.local (Sanity values + a fresh FORM_TOKEN_SECRET for the
 //      contact form's spam guard + a fresh CRON_SECRET for the journey cleanup)
 //   6. git init + first commit (nothing is pushed)
@@ -73,6 +74,10 @@ function parseArgs(argv) {
 	}
 	return args;
 }
+
+// Printed paths use forward slashes on every OS (they paste into Git Bash,
+// PowerShell and the docs alike).
+const showPath = (p) => p.split(path.sep).join('/');
 
 const slugify = (s) =>
 	s
@@ -174,7 +179,7 @@ if (major < 22 || (major === 22 && minor < 12)) {
 }
 
 console.log(c.bold(`\nNew Latz client: ${clientName}`));
-console.log(c.dim(`  folder: ${targetDir} (${targetSource})`));
+console.log(c.dim(`  folder: ${showPath(targetDir)} (${targetSource})`));
 if (domain) console.log(c.dim(`  domain: ${domain}`));
 else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (the sitemap falls back to example.com). Set it by hand later.'));
 if (skipSanity) console.log(c.dim('  Sanity: skipped'));
@@ -183,7 +188,7 @@ else {
 	console.log(
 		c.yellow(
 			`  ! LATZ_EMAIL_USER is ${emailUser ? 'not a plain mailbox name' : 'not set'}: the Resend login below shows as ${plusAddress}.\n` +
-				'    Set it once (Windows, then open a new terminal):  setx LATZ_EMAIL_USER <you>',
+				"    Set it once in PowerShell, then restart VS Code and terminals:  [Environment]::SetEnvironmentVariable('LATZ_EMAIL_USER', '<you>', 'User')",
 		),
 	);
 }
@@ -192,11 +197,15 @@ else {
 
 step(1, 'Copying the starter');
 
-if (existsSync(targetDir)) fail(`${targetDir} already exists. Pick another --dir or remove it.`);
+if (existsSync(targetDir)) fail(`${showPath(targetDir)} already exists. Pick another --dir or remove it.`);
 
+// Starter state warnings: shown here and again at the end, where they can't
+// scroll past unseen.
+const starterWarnings = [];
 const gitStatus = run('git', ['status', '--porcelain'], { cwd: STARTER_DIR }).trim();
 if (gitStatus) {
-	warn('The starter has uncommitted changes. Only committed files (HEAD) are copied.');
+	starterWarnings.push('The starter has uncommitted changes: only committed files (HEAD) were copied.');
+	warn(starterWarnings.at(-1));
 }
 
 const starterPkg = JSON.parse(readFileSync(path.join(STARTER_DIR, 'package.json'), 'utf8'));
@@ -205,7 +214,10 @@ const starterCommit = run('git', ['rev-parse', '--short', 'HEAD'], { cwd: STARTE
 const starterBranch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: STARTER_DIR }).trim();
 console.log(`    Copying branch ${c.bold(starterBranch)}`);
 if (starterBranch !== 'main') {
-	warn(`The starter is on "${starterBranch}", not main. Clients normally start from main (git checkout main && git pull).`);
+	starterWarnings.push(
+		`The starter is on "${starterBranch}", not main. Clients normally start from main (git checkout main, then git pull).`,
+	);
+	warn(starterWarnings.at(-1));
 }
 
 // A local git clone = exactly the committed tree of the starter's current
@@ -341,6 +353,23 @@ if (skipSanity) {
 	if (!projectId) fail(`Project created but no ID found in: ${JSON.stringify(project)}`);
 	ok(`Project created: ${projectId} (dataset: ${dataset})`);
 
+	// Sanity adds http://localhost:3333 (the standalone Studio's port) to every new
+	// project. This Studio is embedded at localhost:3000/latz-studio, so the
+	// origin is never used: delete it right away. With the origin given, the
+	// CLI doesn't prompt.
+	const corsDelete = spawnCmd('npx', ['sanity', 'cors', 'delete', 'http://localhost:3333', '--project', projectId], {
+		cwd: targetDir,
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe'],
+	});
+	if (corsDelete.status === 0) {
+		ok('CORS: removed http://localhost:3333 (Sanity default, not used by the embedded Studio)');
+	} else if (/not found/i.test(`${corsDelete.stdout || ''}${corsDelete.stderr || ''}`)) {
+		ok('CORS: http://localhost:3333 was not there (nothing to remove)');
+	} else {
+		warn("CORS: couldn't remove http://localhost:3333. Delete it in sanity.io/manage → API → CORS origins.");
+	}
+
 	// CORS: the embedded Studio needs credentials allowed on every origin it runs on.
 	// Apex and www are harmless before launch; the preview origin is removed at
 	// launch (runbook B3, decision 0021).
@@ -401,7 +430,7 @@ ok('Committed on main (not pushed)');
 
 // ── done ───────────────────────────────────────────────────────────────────
 
-const rel = path.relative(process.cwd(), targetDir) || '.';
+const rel = showPath(path.relative(process.cwd(), targetDir) || '.');
 const nextSteps = [
 	`Sign up a separate Resend account as ${plusAddress} (lands in your own inbox; no catch-all),\n     then in .env.local: RESEND_API_KEY = its full-access key, CLIENT_EMAIL = ${plusAddress} during the build\n     (the test sender only delivers to the account's own address). Live forms go to the client's inbox: CLIENT_EMAIL changes at launch (B3).\n     data/config/contact.js email.fromDomain stays empty until final review (npm run email-domain)`,
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
@@ -416,7 +445,12 @@ if (skipSanity) {
 	if (!domain) nextSteps.push('Once the live domain is known:      npx sanity cors add https://<domain> --credentials');
 	nextSteps.push(`Invite the client: sanity.io/manage → ${clientName} → Members${projectId ? `\n     https://www.sanity.io/manage/project/${projectId}/members` : ''}`);
 }
-console.log(`
+// A0 comes before A1 and the proposal; the project is where it's written down.
+nextSteps.push('Fill in docs/build-plan.md from the A0 plan (Standard vs Custom items; /schema reads it)');
+const warningsBlock = starterWarnings.length
+	? `\n${starterWarnings.map((w) => `  ${c.yellow('!')} ${w}`).join('\n')}\n`
+	: '';
+console.log(`${warningsBlock}
 ${c.green(c.bold('Done.'))} Next steps:
 
   cd ${rel}
