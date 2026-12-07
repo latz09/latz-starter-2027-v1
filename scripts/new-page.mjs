@@ -174,7 +174,7 @@ function queryStub() {
     title,
     description,
     keywords,
-    "ogImage": ogImage.asset->url,
+    ogImage{ asset->{url}, hotspot },
     noIndex,
   }
 }\`

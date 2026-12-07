@@ -46,7 +46,8 @@ export const seoField = [
         name: 'ogImage',
         type: 'image',
         title: 'Social Share Image',
-        description: '1200x630px. Leave blank to use the default OG image.',
+        description:
+          'Served at 1200x630, cropped around the hotspot. Leave blank to use the Default OG Image from SEO Settings.',
         options: { hotspot: true },
       },
       {

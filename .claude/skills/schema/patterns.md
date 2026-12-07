@@ -102,7 +102,11 @@ export async function generateMetadata({ params }) {
 	// site default on purpose, since a singleton's `title` is its Studio name.
 	// The detail query must project `title` at the top level. BPM also sets
 	// og:url to this slug and twitter:title to the same full title.
-	return BPM({ slug: `/our-projects/${slug}`, query: Q, params: { slug } });
+	// itemImage: the key of the item's main image in the query result (a single
+	// image, `mainImage{ alt, asset->{url}, hotspot }`). og:image is then the
+	// item's SEO image, else this image, else SEO Settings, else the default,
+	// always 1200x630. Leave itemImage out when the type has no main image.
+	return BPM({ slug: `/our-projects/${slug}`, query: Q, params: { slug }, itemImage: 'mainImage' });
 }
 
 const CaseStudy = async ({ params }) => {

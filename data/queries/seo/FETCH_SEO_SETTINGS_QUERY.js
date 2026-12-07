@@ -6,7 +6,7 @@
 //     title,
 //     description,
 //     keywords,
-//     "ogImage": ogImage.asset->url,
+//     ogImage{ asset->{url}, hotspot },
 //     noIndex
 //   }
 
@@ -16,7 +16,7 @@ export const FETCH_SEO_SETTINGS_QUERY = `*[_type == "seoSettings" && _id == "seo
   defaultTitle,
   defaultDescription,
   keywords,
-  "ogImage": ogImage.asset->url,
+  ogImage{ asset->{url}, hotspot },
   "emailLogoUrl": emailLogo.asset->url,
   twitterHandle,
   schemaType,

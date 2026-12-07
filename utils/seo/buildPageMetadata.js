@@ -26,10 +26,19 @@
 // segment, so every page sets all of them here: og:url (the slug, made
 // absolute by the layout's metadataBase), og:site_name, og:type, and the same
 // full title on og:title and twitter:title as in <title>.
+//
+// og:image (spec 16 F28): resolveOgImage() in utils/seo/ogImage.js, always
+// set, 1200x630. Page SEO image → SEO Settings → the default file. A dynamic
+// route can pass `itemImage`, the key of the item's main image in its query
+// result (a single image: `mainImage{ alt, asset->{url}, hotspot }`):
+//   BPM({ slug: `/blog/${slug}`, query: Q, params: { slug }, itemImage: 'mainImage' })
+// It is used after the item's own SEO image, before SEO Settings. twitter:image
+// is not set here: Next copies og:image into it.
 
 import { stegaClean } from 'next-sanity';
 import { fetchContent } from '@/utils/cms/fetchContent';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
+import { resolveOgImage } from '@/utils/seo/ogImage';
 
 // The layout's default title and title template, from SEO Settings, with
 // fallbacks so a site with SEO Settings still empty gets sane titles.
@@ -44,7 +53,7 @@ export function siteTitles(site) {
 	return { defaultTitle, template };
 }
 
-export async function buildPageMetadata({ slug, query, params, title: fixedTitle }) {
+export async function buildPageMetadata({ slug, query, params, title: fixedTitle, itemImage }) {
 	const [pageData, site] = await Promise.all([
 		query ? fetchContent(query, params) : null,
 		fetchSeoSettings(),
@@ -68,7 +77,9 @@ export async function buildPageMetadata({ slug, query, params, title: fixedTitle
 	}
 
 	const description = seo?.description ?? site?.defaultDescription;
-	const ogImage = seo?.ogImage ?? site?.ogImage;
+	// The item's main image counts for dynamic routes only (params passed).
+	const mainImage = params && itemImage ? stegaClean(pageData?.[itemImage]) : undefined;
+	const images = resolveOgImage(seo?.ogImage, mainImage, site?.ogImage);
 
 	return {
 		...(title && { title }),
@@ -87,14 +98,13 @@ export async function buildPageMetadata({ slug, query, params, title: fixedTitle
 			url: slug,
 			siteName: site?.siteName,
 			type: 'website',
-			...(ogImage && { images: [{ url: ogImage, width: 1200, height: 630 }] }),
+			images,
 		},
 		twitter: {
 			card: 'summary_large_image',
 			title: fullTitle,
 			description,
 			...(site?.twitterHandle && { creator: site.twitterHandle }),
-			...(ogImage && { images: [ogImage] }),
 		},
 	};
 }

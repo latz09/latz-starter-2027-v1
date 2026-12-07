@@ -8,11 +8,17 @@ import SiteShell from '@/components/layout/SiteShell';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
 import { SITE_URL } from '@/utils/seo/siteUrl';
 import { siteTitles } from '@/utils/seo/buildPageMetadata';
+import { resolveOgImage } from '@/utils/seo/ogImage';
 
 // Always returns the site metadata, even before SEO Settings is filled in:
 // metadataBase comes from NEXT_PUBLIC_SITE_URL (spec 16 F1), never from Sanity.
 // Pages (BPM) set their own openGraph/twitter: Next replaces those objects
 // whole per segment, so the values here only reach routes without BPM.
+// og:image follows the same rule as BPM (utils/seo/ogImage.js); twitter:image
+// is left to Next, which copies og:image. Favicons are files only (app/
+// favicon.ico, icon.png, apple-icon.png from npm run icons): no `icons` key
+// here, it added a second favicon tag and made Next ignore icon.png and
+// apple-icon.png.
 export async function generateMetadata() {
 	const seo = await fetchSeoSettings();
 	const { defaultTitle, template } = siteTitles(seo);
@@ -23,7 +29,6 @@ export async function generateMetadata() {
 		title: { default: defaultTitle, template },
 		description: seo?.defaultDescription,
 		keywords: seo?.keywords,
-		icons: { icon: '/favicon.ico' },
 		verification: {
 			google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || '',
 		},
@@ -31,7 +36,7 @@ export async function generateMetadata() {
 			title: defaultTitle,
 			description: seo?.defaultDescription,
 			siteName: seo?.siteName,
-			...(seo?.ogImage && { images: [{ url: seo.ogImage, width: 1200, height: 630 }] }),
+			images: resolveOgImage(seo?.ogImage),
 			type: 'website',
 		},
 		twitter: {
@@ -39,7 +44,6 @@ export async function generateMetadata() {
 			title: defaultTitle,
 			description: seo?.defaultDescription,
 			...(seo?.twitterHandle && { creator: seo.twitterHandle }),
-			...(seo?.ogImage && { images: [seo.ogImage] }),
 		},
 	};
 }

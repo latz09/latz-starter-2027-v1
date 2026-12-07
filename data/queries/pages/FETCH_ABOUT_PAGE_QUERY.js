@@ -4,7 +4,7 @@ export const FETCH_ABOUT_PAGE_QUERY = `*[_type == "aboutPage"    && _id == "abou
     title,
     description,
     keywords,
-    "ogImage": ogImage.asset->url,
+    ogImage{ asset->{url}, hotspot },
     noIndex,
   }
 }`

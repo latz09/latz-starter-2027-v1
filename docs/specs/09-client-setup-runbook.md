@@ -116,7 +116,7 @@ START-HERE has the detail for each sub-step:
 - **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
 - **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
 - **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
-- **A5.6** Per-client settings: Studio branding and logo, the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings; `business-name.png` is also the JSON-LD `logo`), the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in; **Default Title and the home page's SEO title are full titles, brand included**: the Title Template is added to every other page, never to home), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
+- **A5.6** Per-client settings: Studio branding and logo, the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings; `business-name.png` is also the JSON-LD `logo`), the **favicon set** (save the square brand mark on its contrasting background, the Studio logo rule, never the wordmark, at least 512 px, as `public/images/logos/brand-mark.png`, then `npm run icons`: it writes `app/favicon.ico`, `app/icon.png` and `app/apple-icon.png`; rerun after any change to the mark), the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in; **Default Title and the home page's SEO title are full titles, brand included**: the Title Template is added to every other page, never to home), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
 
 Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at `<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
 
@@ -175,9 +175,11 @@ Client's team → project → Storage → Create Database → **Neon**:
 3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
 4. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).
 5. **Sanity CORS:** apex and www are already there from A1. **Remove the preview origin:** `npx sanity cors delete https://<slug>.latzwebdesign.com` (client folder), or sanity.io/manage → project → API → CORS origins. Check the list is exactly localhost, apex and www.
-6. **SEO Settings cache for launch:** in `utils/cms/fetchSeoSettings.js` set `revalidate` to `300` (dev uses `10` so Studio edits show at once), commit.
+6. **Caches for launch** (dev uses `10` so Studio edits show at once), commit:
+   - SEO Settings: in `utils/cms/fetchSeoSettings.js` set `revalidate` to `300`.
+   - Pages: every `export const revalidate = 10` in `app/(site)/**/page.js` and the `10` in `utils/cms/fetchContent.js` to `60` (the lowest value in a route wins, so all of them). A client's content edit then shows within a minute. `check -- --launch` lists any still at `10`.
 7. **Analytics tab → Enable Web Analytics** (on Pro now, custom events show up).
-8. **Studio → SEO Settings:** phone, email, site name, publish. The footer shows phone and email as tracked links; email branding comes from here.
+8. **Studio → SEO Settings:** phone, email, site name, **Default OG Image** (at least 1200x630; it's served cropped to 1200x630 around the hotspot), publish. The OG image rule: a page's own SEO image, else (blog posts and other collection items) the item's main image, else this Default OG Image, else the starter's `public/images/og/default-og.jpg` (Latz artwork: `check -- --launch` blocks while it would show). `twitter:image` always follows `og:image`. The footer shows phone and email as tracked links; email branding comes from here.
 9. **Booking or payment provider?** Add its domain to `data/config/insights.js` (`ignoredReferrers`; starts with `calendly.com` and the client's preview host), commit.
 10. **Redeploy** (Deployments → latest → ⋯ → Redeploy) so production has `DATABASE_URL`, the www site URL and the real `CLIENT_EMAIL`.
 
@@ -194,7 +196,9 @@ Every launch item blocks (exit 1) instead of warning. It reads only and never pr
 - `email.fromDomain` is set and **verified** in the client's Resend account (A6).
 - **Leads are private:** an unauthenticated `contactForm` query finds none, and the editor token finds no lead outside `leads.*` (decision 0019).
 - Privacy policy effective date is not the starter's.
-- `fetchSeoSettings` revalidate is 300 (B3, item 6).
+- `fetchSeoSettings` revalidate is 300, and no page or `fetchContent` still caches below 60 s (B3, item 6).
+- Favicon set made from the brand mark (`favicon.ico` not the starter's, `icon.png` and `apple-icon.png` present, no `icons` key in a layout; A5.6), and no `app/opengraph-image.*` file.
+- OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 8).
 - The plain `check` blockers: CMS guide, ButtonLink styled, design checklist page removed, `CLIENT_NAME` gone, required env vars.
 
 Then the off-machine list it prints (Vercel env vars, Deployment Protection, a real form send, ...).

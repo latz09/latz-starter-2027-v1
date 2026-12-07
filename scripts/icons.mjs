@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// scripts/icons.mjs  (npm run icons)
+// The favicon set from the client's square brand mark (spec 16 F28):
+//
+//   public/images/logos/brand-mark.png (or .svg)  →  app/favicon.ico  (16, 32, 48)
+//                                                    app/icon.png     (512)
+//                                                    app/apple-icon.png (180)
+//
+// The source follows the Studio logo rule: the square brand mark on a
+// contrasting background, never the wordmark, at least 512 px. Next serves the
+// three files itself (file-based metadata); no `icons` key in any layout.
+// apple-icon.png is flattened onto the source's dominant colour (iOS shows
+// transparency as black and rounds the corners itself).
+//
+// Idempotent: a file whose bytes would not change is left alone.
+//
+//   npm run icons
+//   npm run icons -- --src public/images/logos/other-mark.svg
+//
+// sharp comes with Next (its image optimizer); no extra package.
+
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs, c, ok, info, warn, fail } from './lib/args.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const P = (rel) => path.join(ROOT, rel);
+const DEFAULT_SOURCES = ['public/images/logos/brand-mark.png', 'public/images/logos/brand-mark.svg'];
+const ICO_SIZES = [16, 32, 48];
+
+const args = parseArgs(process.argv.slice(2));
+
+try {
+	const pkg = JSON.parse(readFileSync(P('package.json'), 'utf8'));
+	if (pkg.name === 'latz-starter') fail('icons is for client projects. This is the starter.');
+} catch (e) {
+	if (/starter/.test(e.message)) throw e;
+}
+
+const src = typeof args.src === 'string' ? args.src : DEFAULT_SOURCES.find((f) => existsSync(P(f)));
+if (!src || !existsSync(P(src))) {
+	fail(`No brand mark found. Save the square mark (on its contrasting background) as ${DEFAULT_SOURCES[0]}, or pass --src <path>.`);
+}
+
+let sharp;
+try {
+	sharp = (await import('sharp')).default;
+} catch {
+	fail("sharp didn't load. It comes with Next: run npm install, then try again.");
+}
+
+const input = readFileSync(P(src));
+const meta = await sharp(input).metadata();
+if (!meta.width || !meta.height) fail(`${src} is not an image sharp can read.`);
+if (Math.abs(meta.width - meta.height) / Math.max(meta.width, meta.height) > 0.02) {
+	fail(`${src} is ${meta.width}x${meta.height}: it must be square (the mark on its background, not the wordmark). Crop it square and run again.`);
+}
+if (meta.format !== 'svg' && meta.width < 512) warn(`${src} is ${meta.width}px: 512px or more keeps icon.png sharp.`);
+
+const png = (size, flatten) => {
+	let img = sharp(input, { density: 384 }).resize(size, size, { fit: 'cover' });
+	if (flatten) img = img.flatten({ background: flatten });
+	return img.png({ compressionLevel: 9 }).toBuffer();
+};
+
+const { dominant } = await sharp(input).stats();
+
+const outputs = [
+	['app/icon.png', await png(512)],
+	['app/apple-icon.png', await png(180, dominant)],
+	['app/favicon.ico', ico(await Promise.all(ICO_SIZES.map((s) => png(s))))],
+];
+
+console.log(c.bold(`\nFavicon set from ${src}\n`));
+for (const [rel, buf] of outputs) {
+	if (existsSync(P(rel)) && readFileSync(P(rel)).equals(buf)) {
+		info(`${rel} unchanged`);
+		continue;
+	}
+	writeFileSync(P(rel), buf);
+	ok(`${rel} written`);
+}
+console.log(`\n${c.dim('Rebuild and check the browser tab. npm run check -- --launch confirms the set.')}\n`);
+
+// An .ico holding PNG images (supported by every current browser): a 6-byte
+// header, one 16-byte entry per image, then the PNG data.
+function ico(pngs) {
+	const header = Buffer.alloc(6);
+	header.writeUInt16LE(0, 0); // reserved
+	header.writeUInt16LE(1, 2); // type: icon
+	header.writeUInt16LE(pngs.length, 4);
+	let offset = 6 + 16 * pngs.length;
+	const entries = pngs.map((data, i) => {
+		const size = ICO_SIZES[i];
+		const e = Buffer.alloc(16);
+		e.writeUInt8(size >= 256 ? 0 : size, 0); // width
+		e.writeUInt8(size >= 256 ? 0 : size, 1); // height
+		e.writeUInt8(0, 2); // palette
+		e.writeUInt8(0, 3); // reserved
+		e.writeUInt16LE(1, 4); // colour planes
+		e.writeUInt16LE(32, 6); // bits per pixel
+		e.writeUInt32LE(data.length, 8);
+		e.writeUInt32LE(offset, 12);
+		offset += data.length;
+		return e;
+	});
+	return Buffer.concat([header, ...entries, ...pngs]);
+}

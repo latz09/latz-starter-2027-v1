@@ -25,6 +25,9 @@ export async function fetchContent(query, params = {}) {
 		return await client.fetch(query, params, {
 			perspective: isDraftMode ? 'drafts' : 'published',
 			stega: isDraftMode,
+			// 10 s while building. At launch (runbook B4) raise this and every
+			// page's `export const revalidate` to 60: the lowest value in a route
+			// wins. npm run check -- --launch blocks until all of them are.
 			next: { revalidate: isDraftMode ? 0 : 10 },
 		});
 	} catch (error) {

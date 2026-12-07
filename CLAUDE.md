@@ -61,6 +61,7 @@ judgment (reading designs, choosing fields, building sections).
 | Command | What it does | Driven by |
 |---|---|---|
 | `npm run theme` | Style guide → `tailwind.config.js`, `globals.css`, `layout.js`, `/design`. Reads `docs/style-guide/tokens.json`. `-- --init` writes a blank one. | `/theme` |
+| `npm run icons` | Square brand mark (`public/images/logos/brand-mark.png` or `.svg`, `-- --src` overrides) → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180). Idempotent; sharp from Next. | by hand (A5.6) |
 | `npm run docs` | Shows what `/schema` and `/section` will read in `docs/`: the Figma design (pages, sections), the optional background docs found (overview, wireframe, content draft, brief), the build plan (`docs/build-plan.md`: filled, still the template, or missing), and any mis-named screenshot. `-- --json` for the skills. | `/schema`, `/section` |
 | `npm run new-page -- <slug>` | Stub schema + query + page file, registered in `index.js`, `structure.js`, `presentation.js`. | `/schema` |
 | `npm run remove-page -- <slug>` | Reverses new-page (files, the page's section components, registration). Leaves navigation content alone. | `/schema` |
@@ -69,7 +70,7 @@ judgment (reading designs, choosing fields, building sections).
 | `npm run seed` | Writes `docs/seed/*.json` into Sanity as **published** documents. Fill-empty only: never overwrites a Studio edit. `-- <slug>` seeds one file, `-- --force` overwrites (Jordan's call), `-- --init <slug>` writes a skeleton. Reads `.env.local` itself. | by hand (Jordan) |
 | `npm run report` | What is actually built, from the real files: per page, each section's schema group, query projection, component (stub or real), page wiring, copy state, and traps (a compound query read as `data?.title`). `-- <slug>` for one page, `-- --json`. Read-only. | `/section`, `/review` |
 | `npm run check` | Pre-launch check during the build (see below). | by hand |
-| `npm run check -- --launch` | The same check for launch day (runbook B4): every launch item blocks (journey store, honeypot, www site URL, `CLIENT_EMAIL` not the Resend login, `email.fromDomain` verified in Resend, leads not publicly readable, privacy date, SEO cache at 300). Reads only, never prints values. | by hand |
+| `npm run check -- --launch` | The same check for launch day (runbook B4): every launch item blocks (journey store, honeypot, www site URL, `CLIENT_EMAIL` not the Resend login, `email.fromDomain` verified in Resend, leads not publicly readable, privacy date, SEO cache at 300, page cache 60, favicon set, SEO Settings OG image). Reads only, never prints values. | by hand |
 | `npm run email-domain` | Final review: adds `mail.<domain>` to the client's Resend account and prints the DNS records. `-- --verify` checks them and, once verified, writes `email.fromDomain` in `data/config/contact.js`. Needs a full-access `RESEND_API_KEY`. | by hand (Jordan): writes to Resend and contact.js |
 | `npm run insights-db -- --dry-run` | Prints the SQL for the Client Insights journey tables. Connects to nothing. | by hand |
 | `npm run insights-db` | Creates the journey tables in the client's Neon Postgres (`CREATE ... IF NOT EXISTS`, safe to rerun). Reads `DATABASE_URL` from `.env.local` itself. | by hand (Jordan) |
@@ -220,6 +221,21 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   `og:title`, `twitter:title`. Home's title is the home SEO title or SEO
   Settings' Default Title, used whole (no template). Singleton queries filter
   `_type == "x" && _id == "x"`.
+- **One OG image rule** (`utils/seo/ogImage.js`, BPM and the `(site)` layout
+  only): page SEO image → SEO Settings Default OG Image →
+  `public/images/og/default-og.jpg`. A dynamic route passes `itemImage` (the key
+  of the item's main image) to BPM and gets item SEO image → main image → SEO
+  Settings → default. Every one is 1200x630 (Sanity images cropped by URL params
+  around the hotspot). `twitter:image` is never set: Next copies `og:image`.
+  `ogImage` is projected `ogImage{ asset->{url}, hotspot }`. Never add an
+  `app/opengraph-image.*` file (a page's `openGraph` replaces it).
+- **Favicons are files only**, from `npm run icons` (square brand mark on its
+  contrasting background → `app/favicon.ico`, `icon.png`, `apple-icon.png`).
+  Never an `icons` key in a layout: it duplicates the favicon tag and makes Next
+  ignore `icon.png`/`apple-icon.png`.
+- **Cache:** pages `export const revalidate = 10` and `fetchContent` uses 10
+  while building; all raised to 60 at launch (runbook B3 item 6), SEO Settings
+  to 300. `check -- --launch` blocks on any left.
 - **The site's address is `NEXT_PUBLIC_SITE_URL`** (`SITE_URL` from
   `utils/seo/siteUrl.js`): `metadataBase` in both layouts, `og:url`, canonical,
   JSON-LD. SEO Settings has no Site URL field; never read one.
@@ -456,13 +472,17 @@ contact route not saving attribution, the old `CTA Click -` events back, the
 cleanup cron missing from `vercel.json`, `DATABASE_URL`/`CRON_SECRET` unset, and
 it connects to the journey store and reports the table names and the session
 count (warns on a wrong URL or a skipped `insights-db`; never prints the URL), an
-empty `email.fromDomain` (warns), and the privacy date still the starter's (warns).
+empty `email.fromDomain` (warns), the privacy date still the starter's (warns),
+the favicon set not made (`npm run icons`), an `icons` key in a layout or an
+`app/opengraph-image.*` file, and the starter's default OG image (warns).
 **`-- --launch`** turns every launch item into a blocker and adds: the site URL is
 `https://www.<domain>` (not the preview subdomain or vercel.app), `CLIENT_EMAIL`
 is not `@latzwebdesign.com`, `email.fromDomain` is verified in Resend, no lead is
-publicly readable or has a root ID, and `fetchSeoSettings` revalidate is 300. It
+publicly readable or has a root ID, `fetchSeoSettings` revalidate is 300, no
+page `revalidate` or `fetchContent` below 60, and SEO Settings has a Default OG
+Image while the default file is the starter's. It
 can't see off-machine things (Sanity CORS, Vercel env vars and domains,
-Deployment Protection, SEO Settings, inviting the client, a real contact-form
+Deployment Protection, the rest of SEO Settings, inviting the client, a real contact-form
 send, the live data check) and lists those for you to do by hand. Neon, the
 transfer and the domain come before it, not after. Remove
 `app/(site)/design/checklist` at launch.

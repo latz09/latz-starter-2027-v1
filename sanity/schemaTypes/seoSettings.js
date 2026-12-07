@@ -49,7 +49,8 @@ export default {
       name: 'ogImage',
       type: 'image',
       title: 'Default OG Image',
-      description: 'Social share image. 1200x630px. Used on all pages unless overridden.',
+      description:
+        'Social share image for every page that has none of its own. Served at 1200x630, cropped around the hotspot: upload at least that size. Leave blank and the starter default image is used (launch check blocks).',
       options: { hotspot: true },
     },
     {

@@ -5,8 +5,9 @@
 // warnings don't. It reads .env.local and NEVER prints a value or a URL, only
 // names, presence and counts. It uses some values to connect:
 //   - DATABASE_URL: the journey store (table names + session count)
-//   - --launch only: the Sanity project ID (an unauthenticated query: leads
-//     must not be public) and SANITY_API_TOKEN (no lead with a public root ID),
+//   - --launch only: the Sanity project ID (unauthenticated queries: leads
+//     must not be public; SEO Settings has an OG image while the default file is
+//     the starter's) and SANITY_API_TOKEN (no lead with a public root ID),
 //     and RESEND_API_KEY (the sending domain is verified in Resend)
 //
 //   npm run check               during the build: launch items are warnings
@@ -17,6 +18,7 @@
 // the end as a manual checklist.
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { c } from './lib/args.mjs';
@@ -40,6 +42,11 @@ const STARTER_PRIVACY_DATE = 'December 3, 2026';
 // Never a client's sending domain or live URL host.
 const NOT_CLIENT_HOST = /(^|\.)(latzwebdesign\.com|resend\.dev|vercel\.app)$/i;
 const SANITY_API_VERSION = 'v2025-02-19';
+// The starter's own favicon.ico and default OG image (Latz artwork), by hash.
+const STARTER_FAVICON_SHA256 = 'b52c46879f4968606ac06c3071b7c7299df84488258fe76c1fd7b4c4be09ebda';
+const STARTER_OG_SHA256 = 'e06ef0670f0dc015ba5e8c8277f8bc0a1703295421c67f1e9c7edcb993d10a6a';
+// Pages and fetchContent cache for 10 s while building; at least this at launch.
+const PAGE_CACHE_MIN = 60;
 // This client's dev preview host (decision 0021): package.json name is the
 // client slug new-client wrote.
 let PREVIEW_HOST = '<client-slug>.latzwebdesign.com';
@@ -103,7 +110,11 @@ launch(usesEnvUrl, usesEnvUrl
 	? 'site metadata (metadataBase, og:url, JSON-LD) uses NEXT_PUBLIC_SITE_URL'
 	: 'app/(site)/layout.js or buildOrganizationSchema.js still reads SEO Settings siteUrl: use SITE_URL from utils/seo/siteUrl.js (starter 1.7.2)');
 
-// ── Privacy policy and SEO cache ────────────────────────────────────────────
+// ── Favicon set and OG image (spec 16 F28) ──────────────────────────────────
+checkIcons();
+await checkOgImage(env);
+
+// ── Privacy policy, SEO cache and page cache (spec 16 F29) ──────────────────
 checkPrivacyDate();
 if (LAUNCH) {
 	const seoFetch = read('utils/cms/fetchSeoSettings.js') || '';
@@ -111,6 +122,7 @@ if (LAUNCH) {
 	blocker(seoCache === '300', seoCache === '300'
 		? 'SEO settings cache raised for launch (fetchSeoSettings.js)'
 		: `utils/cms/fetchSeoSettings.js ${seoCache ? `caches for ${seoCache} s` : 'has no revalidate value'}: set revalidate to 300 for launch`);
+	checkPageCache();
 }
 
 // ── Client Insights (decision 0018) ─────────────────────────────────────────
@@ -226,17 +238,8 @@ async function checkEmail(env, contact) {
 // unauthenticated (what anyone can read) and, with the editor token, leads
 // with a root ID (made before path IDs, or by hand). Counts only.
 async function checkLeadsPrivate(env) {
-	const projectId = env?.NEXT_PUBLIC_SANITY_PROJECT_ID;
-	if (!projectId) return; // already a blocker
-	const dataset = env?.NEXT_PUBLIC_SANITY_DATASET || 'production';
-	const query = async (groq, token) => {
-		const url = `https://${projectId}.api.sanity.io/${SANITY_API_VERSION}/data/query/${dataset}?query=${encodeURIComponent(groq)}`;
-		const res = await Promise.race([
-			fetch(url, token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
-			timeout(15000),
-		]);
-		return { status: res.status, result: res.ok ? (await res.json())?.result : undefined };
-	};
+	if (!env?.NEXT_PUBLIC_SANITY_PROJECT_ID) return; // already a blocker
+	const query = (groq, token) => sanityQuery(env, groq, token);
 	try {
 		const open = await query('count(*[_type == "contactForm"])');
 		if (open.status === 401 || open.status === 403) {
@@ -260,6 +263,88 @@ async function checkLeadsPrivate(env) {
 	} catch (error) {
 		blocker(false, `couldn't count root-ID leads (${error?.code || error?.name || 'error'})`);
 	}
+}
+
+// One GROQ query against the client's dataset (published content). Counts and
+// booleans only are ever reported from the result.
+async function sanityQuery(env, groq, token) {
+	const dataset = env?.NEXT_PUBLIC_SANITY_DATASET || 'production';
+	const url = `https://${env.NEXT_PUBLIC_SANITY_PROJECT_ID}.api.sanity.io/${SANITY_API_VERSION}/data/query/${dataset}?query=${encodeURIComponent(groq)}`;
+	const res = await Promise.race([
+		fetch(url, token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+		timeout(15000),
+	]);
+	return { status: res.status, result: res.ok ? (await res.json())?.result : undefined };
+}
+
+const sha256 = (rel) => (existsSync(P(rel)) ? createHash('sha256').update(readFileSync(P(rel))).digest('hex') : null);
+
+// Favicons are files only (npm run icons from the brand mark): the starter's
+// favicon.ico replaced, icon.png and apple-icon.png present, and no `icons`
+// key in a layout (it duplicated the favicon tag and hid icon/apple-icon).
+function checkIcons() {
+	const missing = ['app/icon.png', 'app/apple-icon.png'].filter((f) => !existsSync(P(f)));
+	const starterIco = sha256('app/favicon.ico') === STARTER_FAVICON_SHA256;
+	const done = !starterIco && missing.length === 0;
+	launch(done, done
+		? 'favicon set from the brand mark (app/favicon.ico, icon.png, apple-icon.png)'
+		: `favicon set not made (${[starterIco && "favicon.ico is the starter's", missing.length && `${missing.join(', ')} missing`].filter(Boolean).join('; ')}): npm run icons`);
+	const iconKey = ['app/layout.js', 'app/(site)/layout.js'].filter((f) => /\bicons\s*:/.test(read(f) || ''));
+	launch(iconKey.length === 0, iconKey.length
+		? `${iconKey.join(', ')} sets an icons key: remove it (favicons are files only)`
+		: 'no icons key in the layouts (favicons from files only)');
+}
+
+// OG image rule (utils/seo/ogImage.js): page SEO image → SEO Settings →
+// public/images/og/default-og.jpg. The starter's default is Latz artwork, so
+// at launch SEO Settings must have a Default OG Image unless the file was
+// replaced. An app/opengraph-image.* file never reaches a page: flag it.
+async function checkOgImage(env) {
+	const fileRoute = safeFiles('app').filter((f) => /^(opengraph|twitter)-image\./.test(f));
+	launch(fileRoute.length === 0, fileRoute.length
+		? `app/${fileRoute.join(', app/')}: remove it (page metadata replaces it; the default OG image lives in public/images/og/)`
+		: 'no file-based OG image in app/ (one OG image rule)');
+	const starterOg = sha256('public/images/og/default-og.jpg') === STARTER_OG_SHA256;
+	if (!starterOg) {
+		launch(existsSync(P('public/images/og/default-og.jpg')), 'default OG image is this client\'s (public/images/og/default-og.jpg)');
+		return;
+	}
+	if (!LAUNCH) {
+		warn(false, "default OG image is the starter's: set SEO Settings → Default OG Image (1200x630) before launch; --launch checks Sanity");
+		return;
+	}
+	if (!env?.NEXT_PUBLIC_SANITY_PROJECT_ID) return; // already a blocker
+	try {
+		const { result } = await sanityQuery(env, 'defined(*[_type == "seoSettings" && _id == "seoSettings"][0].ogImage.asset)');
+		blocker(result === true, result === true
+			? 'SEO Settings has a Default OG Image'
+			: "SEO Settings has no Default OG Image and public/images/og/default-og.jpg is the starter's: every share would show Latz artwork. Upload one (1200x630) in Studio, or replace the file");
+	} catch (error) {
+		blocker(false, `couldn't check SEO Settings' OG image (${error?.code || error?.name || 'error'})`);
+	}
+}
+
+// Page cache (spec 16 F29): every page and layout `revalidate` and fetchContent's
+// published-content cache are 10 s while building; raised to PAGE_CACHE_MIN at
+// launch. The lowest value in a route wins, so all of them count.
+function checkPageCache() {
+	const low = [];
+	const walk = (rel) => {
+		for (const e of existsSync(P(rel)) ? readdirSync(P(rel), { withFileTypes: true }) : []) {
+			const f = `${rel}/${e.name}`;
+			if (e.isDirectory()) walk(f);
+			else if (/^(page|layout)\.js$/.test(e.name)) {
+				const n = (read(f) || '').match(/export const revalidate\s*=\s*(\d+)/)?.[1];
+				if (n !== undefined && Number(n) < PAGE_CACHE_MIN) low.push(`${f} (${n} s)`);
+			}
+		}
+	};
+	walk('app/(site)');
+	const fc = (read('utils/cms/fetchContent.js') || '').match(/revalidate:\s*isDraftMode\s*\?\s*0\s*:\s*(\d+)/)?.[1];
+	if (fc === undefined || Number(fc) < PAGE_CACHE_MIN) low.push(`utils/cms/fetchContent.js (${fc ?? '?'} s)`);
+	blocker(low.length === 0, low.length
+		? `page cache still at build value in ${low.join(', ')}: set ${PAGE_CACHE_MIN} for launch (runbook B4)`
+		: `page cache raised for launch (${PAGE_CACHE_MIN} s or more)`);
 }
 
 // The privacy policy's effective date must be reviewed per client.
