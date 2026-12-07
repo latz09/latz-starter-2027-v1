@@ -1,11 +1,22 @@
 'use client';
+import { useSyncExternalStore } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { isDesignHost } from '@/data/config/designHosts.mjs';
+
+// Decided in the browser, so SiteShell never reads the request host (that
+// would make every page dynamic). Server render and hydration: hidden; then
+// shown on localhost and the preview host only (data/config/designHosts.mjs).
+const subscribe = () => () => {};
+const onDesignHost = () => isDesignHost(window.location.host);
 
 const DesignSystemBadge = () => {
     const pathname = usePathname();
     const router = useRouter();
+    const show = useSyncExternalStore(subscribe, onDesignHost, () => false);
     const isDesignPage = pathname === '/design';
+
+    if (!show) return null;
 
     if (isDesignPage) {
         return (

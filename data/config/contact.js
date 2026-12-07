@@ -4,28 +4,47 @@
 // sanity/schemaTypes/contactForm.js (default set: name, email, phone, message).
 // If a client's fields differ, edit that schema to match.
 
+import { emailColors } from './theme';
+
 export const contactConfig = {
 	branding: {
+		// Fallback only, like phone and email below: the live name, phone and
+		// email come from Studio → SEO Settings.
 		name: 'CLIENT_NAME',
 		// Fallback only. The live logo comes from Studio → SEO Settings → Email
 		// Logo (emailLogoUrl), so it's a stable Sanity CDN URL nobody hardcodes.
 		logoUrl: '',
-		colors: {
-			background: '#FFFDF9', // page/section background behind the logo + body
-			surface: '#F5F0E6', // "Submission Details" box background
-			accent: '#3C084D', // top bar, eyebrow text, buttons, textarea border — customize per client
-			text: '#111827',
-			textMuted: '#6B7280',
-		},
+		// From the client's theme (`npm run theme` writes emailColors in
+		// data/config/theme.js). Override one key here only if the email needs to
+		// differ from the site, e.g. { ...emailColors, accent: '#123456' }.
+		colors: emailColors,
 		contactInfo: {
 			phone: '', // Replace with client's actual phone
 			email: process.env.CLIENT_EMAIL, // Or hardcode if needed
 		},
 	},
 
+	email: {
+		// The verified sending domain (mail.<client domain>). Leave it empty
+		// during development: the form then sends from Resend's test sender,
+		// notification only, and CLIENT_EMAIL = the Resend account's login email
+		// during dev (the test sender only delivers there). Each client has its
+		// own Resend account, signed up as the plus address
+		// <you>+<slug>@latzwebdesign.com that new-client prints (decision 0027);
+		// live forms always go to the client's inbox (CLIENT_EMAIL at launch). At final
+		// review, `npm run email-domain` adds mail.<domain> to Resend and prints
+		// the DNS records; `npm run email-domain -- --verify` writes the domain
+		// here once Resend says it's verified. `npm run check -- --launch` blocks
+		// until it is.
+		fromDomain: '',
+		// Time zone of the "submitted at" time in the notification email.
+		timeZone: 'America/Chicago',
+	},
+
 	features: {
 		// Auto-response to the person who filled out the form is a paid add-on.
-		// Off by default — flip to true once the client's paid for it.
+		// Off by default — flip to true once the client's paid for it. Never
+		// sent in test mode (empty email.fromDomain) or when the lead gave no email.
 		autoResponseEmail: false,
 	},
 
@@ -85,7 +104,7 @@ export const contactConfig = {
 		autoResponseSubject: (name) => `${name}, We Received Your Message`,
 
 		clientNotificationEyebrow: 'New Website Inquiry',
-		clientNotificationHeading: 'New Contact Form Submission',
+		clientNotificationHeading: 'New lead from your website',
 		clientNotificationIntro:
 			"You have received a new message from your website's contact form.",
 

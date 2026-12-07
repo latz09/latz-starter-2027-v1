@@ -1,7 +1,13 @@
 // next.config.mjs
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { redirects } from './data/config/redirects.mjs';
+
+// /design links to the setup checklist only while its page exists (spec 16
+// F9): removing app/(site)/design/checklist at launch leaves no dead link.
+// Read when the config loads (dev start, build); /design reads it per request,
+// where the app/ folder is no longer on disk.
+const hasChecklist = existsSync(new URL('./app/(site)/design/checklist/page.js', import.meta.url));
 
 // Client Insights (decision 0018): the site's own hostnames, so a referrer
 // from one of them never counts as a new source. Read at build time from
@@ -62,6 +68,7 @@ const nextConfig = {
 	env: {
 		NEXT_PUBLIC_INSIGHTS_OWN_HOSTS: [...new Set(ownHosts)].join(','),
 		NEXT_PUBLIC_INSIGHTS_VERCEL_PREFIXES: [...new Set(vercelPrefixes)].join(','),
+		DESIGN_HAS_CHECKLIST: hasChecklist ? '1' : '',
 	},
 	images: {
 		remotePatterns: [

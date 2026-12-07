@@ -39,7 +39,7 @@ const IDLE_MS = 30 * 60 * 1000;
 const FIRST_TOUCH_DAYS = 90;
 const MAX_SESSION_PATH = 30;
 const MAX_BUFFER = 100; // hard cap; oldest dropped beyond it
-const SEND_EARLY_AT = 40; // keeps a batch well under the collector's 16kb limit
+const SEND_EARLY_AT = 25; // keeps a batch under the collector's 16kb limit even with long paths and labels
 const MAX_TEXT = 100;
 const COLLECT_URL = '/api/insights/collect';
 
@@ -223,7 +223,9 @@ const idleTooLong = () => {
 // navigations, so re-reading them would wrongly replace last touch).
 let touchCapturedThisLoad = false;
 
-const captureTouch = (path) => {
+// Exported for the 404 page (InsightsCapture): a visit that lands on a 404
+// still keeps its UTMs/click ID, which a client-side navigation would drop.
+export const captureTouch = (path) => {
 	if (touchCapturedThisLoad) return;
 	touchCapturedThisLoad = true;
 	const { touch, signal } = readTouch(path);
@@ -419,15 +421,16 @@ export const markFormStarted = (formName) => {
 
 // Where on the page a click happened: an explicit data-track-location, else the
 // nearest section or header with an id (<Section id="...">), else the site
-// header/nav or footer, else "page".
+// footer or header/nav, else "page". Footer first: a <nav> inside the footer
+// is still the footer.
 export const locationOf = (element) => {
 	try {
 		const explicit = element?.closest?.('[data-track-location]');
 		if (explicit) return clip(explicit.getAttribute('data-track-location'));
 		const section = element?.closest?.('section[id], header[id]');
 		if (section) return clip(section.id);
-		if (element?.closest?.('header, nav')) return 'header';
 		if (element?.closest?.('footer')) return 'footer';
+		if (element?.closest?.('header, nav')) return 'header';
 	} catch {
 		// fall through
 	}
@@ -443,11 +446,14 @@ export const getAttributionPayload = () => {
 		const payload = {
 			firstTouch: readJson('local', KEY.first) || undefined,
 			lastTouch: readJson('session', KEY.last) || undefined,
-			journey: readSessionPath(),
 			submittedFrom: normalizePath(window.location.pathname) || undefined,
 		};
-		// Under DNT/GPC no session ID is sent, so no journey row is ever made.
-		if (!journeyOptedOut()) payload.sessionId = sessionId() || undefined;
+		// Under DNT/GPC neither the pages viewed nor a session ID go with the
+		// form (as the privacy policy says): no journey on the lead, no journey row.
+		if (!journeyOptedOut()) {
+			payload.journey = readSessionPath();
+			payload.sessionId = sessionId() || undefined;
+		}
 		return payload;
 	} catch {
 		return {};

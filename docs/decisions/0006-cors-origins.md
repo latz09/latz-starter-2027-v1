@@ -1,6 +1,6 @@
 # 0006. CORS: localhost, live domain and www only
 
-**Status:** Accepted (starter 1.0.0)
+**Status:** Superseded by 0021 (starter 1.7.0). Was: Accepted (starter 1.0.0)
 
 **Decision:** A client's Sanity project allows exactly `http://localhost:3000`,
 `https://<domain>` and `https://www.<domain>`, each with credentials allowed (the

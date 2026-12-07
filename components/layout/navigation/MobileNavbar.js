@@ -30,7 +30,7 @@ const PANEL_THEME = {
 	ctaHover: 'hover:bg-light hover:text-dark',
 };
 
-const MobileNavbar = ({ navLinks = [], logoUrl }) => {
+const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 	const [isNavOpen, setIsNavOpen] = useState(false);
 	const pathname = usePathname();
 	const isDark = DARK_NAV_ROUTES.includes(pathname);
@@ -118,7 +118,7 @@ const MobileNavbar = ({ navLinks = [], logoUrl }) => {
 		>
 			<div className='relative z-20 w-full section-x-padding'>
 				<header className='flex items-center justify-between'>
-					<Logo className='w-[4rem]' variant={isDark ? 'white' : 'vertical'} url={logoUrl} />
+					<Logo className='w-[4rem]' variant={isDark ? 'white' : 'vertical'} url={logoUrl} siteName={siteName} />
 					<MenuIcon
 						isNavOpen={isNavOpen}
 						toggleNav={toggleNav}

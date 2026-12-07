@@ -1,16 +1,33 @@
 # docs/
 
 Per-client source material. Claude Code commands read from here, so nothing
-gets pasted into chat. In the starter it holds only this file, `style-guide/`
-and `decisions/`. Fill it at the start of each client build.
+gets pasted into chat. In the starter it holds only this file, the
+`build-plan.md` template, `style-guide/`, `decisions/` and `specs/`. Fill in
+`build-plan.md` at runbook step A0 and the rest at the start of the build (A5.1).
+
+`build-plan.md` is the build plan (runbook A0): every page and feature marked
+Standard (the starter covers it) or Custom (extra forms, payments, e-commerce,
+booking, embeds, member areas), with data ownership, accounts and fees, env vars,
+lead and tracking impact, and the checks to do by hand before launch. Its first
+line is a `build-plan: template` marker: delete it once the plan is filled in.
+`npm run docs` reports it as filled, still the template, or missing, and `/schema`
+designs around its Custom items (or asks about custom pieces when it isn't filled in).
 
 `decisions/` is not source material: it is the decision records (why the build
 is the way it is), shipped with the starter. Add this client's own records from
 `0100` up. See `decisions/README.md`.
 
+`specs/` isn't source material either. It holds the starter's own specs, shipped
+with it:
+- `07-client-insights-spec.md`: Client Insights (Phase 1 as built, the dashboard phases still to come)
+- `09-client-setup-runbook.md`: every setup and launch step, A0–A6 and B1–B6. It's the source of truth for setup.
+- `10-starter-1.6.3-fixes.md`: the 1.7.0 fix list from the pre-client audit, with its decisions
+
+`npm run docs` ignores both folders.
+
 Run `npm run docs` any time to see exactly what `/schema` and `/section` will
-read: the Figma design, the optional background docs found, every page and
-section in order, and any screenshot whose name is wrong.
+read: the Figma design, the optional background docs found, the build plan,
+every page and section in order, and any screenshot whose name is wrong.
 
 ## The Figma design is the source of truth
 
@@ -39,6 +56,7 @@ after the wireframe sells the job). So:
 | File | Required? | What it is | From |
 |---|---|---|---|
 | `NN-<slug>-page-<section>.png` | **Yes** | The Figma design: one screenshot per section (see below) | Figma export |
+| `build-plan.md` | expected (A0) | Standard vs Custom items, data ownership. Not a design doc: Figma still decides layout and copy | Jordan, from the starter's template |
 | `overview.html` | optional | Scope, pages, collections, client context | Overview generator (chat) |
 | `wireframe.html` | optional | Page structure, suggested CMS vs hardcoded | Wireframe generator (chat) |
 | `content-draft.html` | optional | The wireframe with the first copy written out | Jordan |
@@ -146,8 +164,8 @@ to check whether the copy is in Sanity.
 
 | Command | Reads |
 |---|---|
-| `/theme` | `docs/style-guide/` screenshots → `docs/style-guide/tokens.json`, and the guide's buttons → `components/ui/ButtonLink.js` |
-| `/schema` | **the Figma design** (every page screenshot, one schema group per screenshot, in order); optional: overview, wireframe, content drafts, design brief. Writes `docs/seed/`. |
+| `/theme` | `docs/style-guide/` screenshots → `docs/style-guide/tokens.json`, and the guide's buttons → `components/ui/buttonStyles.js` (decision 0026) |
+| `/schema` | **the Figma design** (every page screenshot, one schema group per screenshot, in order); `build-plan.md` (asks about custom pieces when it's missing or still the template); optional: overview, wireframe, content drafts, design brief. Writes `docs/seed/`. |
 | `npm run seed` | `docs/seed/*.json` (and `.env.local`) |
 | `/section` | the one screenshot for the section; optional: the design brief |
 | `npm run report` | the screenshot names (which pages and sections to expect) and `docs/seed/*.json` (copy state, open `_todo` notes) |

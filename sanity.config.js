@@ -18,6 +18,7 @@ import {
 	singletonNewDocument,
 } from './sanity/structure';
 import { locations, mainDocuments } from './sanity/presentation';
+import { leadActions, leadTemplates } from './sanity/leads';
 import CustomLayout from './sanity/components/CustomLayout';
 import ClientLogo from './sanity/components/ClientLogo';
 import { formFieldSuspense } from './sanity/components/FormFieldSuspense';
@@ -80,10 +81,12 @@ export default defineConfig({
 			: []),
 	],
 
-	schema: { types: schemaTypes },
+	// Leads come only from the contact API, with private path IDs: no Create
+	// or Duplicate for them in Studio (sanity/leads.js).
+	schema: { types: schemaTypes, templates: leadTemplates },
 
 	document: {
-		actions: singletonActions,
+		actions: (prev, context) => leadActions(singletonActions(prev, context), context),
 		newDocumentOptions: singletonNewDocument,
 	},
 

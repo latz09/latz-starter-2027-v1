@@ -4,7 +4,7 @@ export const FETCH_CONTACT_PAGE_QUERY = `*[_type == "contactPage"  && _id == "co
     title,
     description,
     keywords,
-    "ogImage": ogImage.asset->url,
+    ogImage{ asset->{url}, hotspot },
     noIndex,
   }
 }`

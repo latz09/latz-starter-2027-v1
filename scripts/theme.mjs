@@ -3,7 +3,7 @@
 // Turns a client's style guide, captured as docs/style-guide/tokens.json, into
 // the project's themed foundation: it regenerates the /* @gen:* */ regions of
 // tailwind.config.js, app/globals.css, app/layout.js and data/config/theme.js
-// and nothing else. Pure Node, no dependencies. Deterministic: same tokens in,
+// (the /design preview and the email colors) and nothing else. Pure Node, no dependencies. Deterministic: same tokens in,
 // same files out, so it is safe to re-run.
 //
 //   npm run theme            apply docs/style-guide/tokens.json
@@ -13,13 +13,14 @@
 // The /theme skill fills tokens.json from the style guide screenshots and
 // pauses for review before this runs. Without Claude: run --init, fill the
 // file, run it. Buttons are not generated here: /theme's second step restyles
-// components/ui/ButtonLink.js from the style guide (judgment, not a script).
+// components/ui/buttonStyles.js from the style guide (judgment, not a script).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readText, writeText, replaceRegion, hasRegion } from './lib/text.mjs';
 import { c, step, ok, warn, info, fail } from './lib/args.mjs';
+import { normHex, contrast, mix, firstContrasting } from './lib/color.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const p = (rel) => path.join(ROOT, rel);
@@ -357,6 +358,32 @@ function genThemePreview(t) {
 	return `\tcolors: [\n${colors.join(',\n')},\n\t],\n\ttypography: [\n${typ.join(',\n')},\n\t],`;
 }
 
+// Notification + auto-response email colors (data/config/contact.js reads
+// them). Email clients can't load the site's CSS, so the hexes are written out.
+// The accent sits under white button text, so it is the first of the guide's
+// accent color, primary, heading color with at least 4.5:1 against white.
+function genEmailColors(t) {
+	const hex = (slot) => normHex(t.colors[slot].hex);
+	const background = hex('light');
+	const text = hex(t.headingColor);
+	const candidates = [t.accentColor, 'primary', t.headingColor].map((name) => ({ name, hex: hex(name) }));
+	const accentSlot = firstContrasting(candidates, '#ffffff', 4.5)?.name || t.headingColor;
+	const accent = hex(accentSlot);
+	const surface = mix(background, accent, 0.06);
+	const textMuted = mix(text, background, 0.35);
+	flags.push(`Email colors: accent = ${accentSlot} (${accent}), background = light, text = ${t.headingColor}.`);
+	if (contrast(text, background) < 4.5) {
+		flags.push(`${c.red('Email text')} ${text} on ${background} is below 4.5:1. Edit emailColors in data/config/theme.js by hand.`);
+	}
+	return [
+		`\tbackground: '${background}', // page and section background (light)`,
+		`\tsurface: '${surface}', // "Submission Details" box`,
+		`\taccent: '${accent}', // top bar, eyebrow, buttons, textarea border (${accentSlot})`,
+		`\ttext: '${text}', // body text (${t.headingColor})`,
+		`\ttextMuted: '${textMuted}', // "Not provided"`,
+	].join('\n');
+}
+
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const js = (s) => JSON.stringify(s);
 function previewLabel(k) {
@@ -411,14 +438,20 @@ function apply() {
 		['app/globals.css', 'textClasses', genTextClasses(tokens)],
 		['app/layout.js', 'fontImport', genFontImport(tokens)],
 		['data/config/theme.js', 'themePreview', genThemePreview(tokens)],
+		// Optional: projects made before 1.7.2 have no emailColors region.
+		['data/config/theme.js', 'emailColors', genEmailColors(tokens), { optional: true }],
 	];
 
 	step('theme', DRY ? 'Dry run: nothing is written.' : 'Applying docs/style-guide/tokens.json');
 
 	const byFile = new Map();
-	for (const [file, region, body] of edits) {
+	for (const [file, region, body, opts = {}] of edits) {
 		if (!byFile.has(file)) byFile.set(file, readText(p(file)));
 		const current = byFile.get(file);
+		if (!hasRegion(current.text, region) && opts.optional) {
+			warn(`${file}: no /* @gen:${region} */ region, skipped. Copy the emailColors block from the starter's data/config/theme.js to get it.`);
+			continue;
+		}
 		if (!hasRegion(current.text, region)) {
 			fail(`${file}: missing /* @gen:${region} */ markers. Was it hand-edited? Restore them or re-clone the file from the starter.`);
 		}

@@ -12,17 +12,14 @@ export default {
       title: 'Site Name',
       description: 'Business name as it appears in the title tag. e.g. "Acme Cleaning Co."',
     },
-    {
-      name: 'siteUrl',
-      type: 'url',
-      title: 'Site URL',
-      description: 'Production URL with https. e.g. "https://www.acmecleaning.com"',
-    },
+    // No Site URL field (spec 16 F1): the site's address is NEXT_PUBLIC_SITE_URL,
+    // set per environment in Vercel (utils/seo/siteUrl.js). A project from before
+    // 1.7.2 may show "Unknown field siteUrl" here: remove it, nothing reads it.
     {
       name: 'titleTemplate',
       type: 'string',
       title: 'Title Template',
-      description: 'Use %s as the page title placeholder. e.g. "%s | Acme Cleaning Co."',
+      description: 'Use %s as the page title placeholder. e.g. "%s | Acme Cleaning Co." Added to every page title except the home page.',
       initialValue: '%s | Site Name',
     },
 
@@ -31,7 +28,7 @@ export default {
       name: 'defaultTitle',
       type: 'string',
       title: 'Default Title',
-      description: 'Homepage title and fallback for pages with no custom title. 50-60 chars.',
+      description: 'The full home page title, brand included (the Title Template is not added to it), and the title of any page with no title of its own. 50-60 chars. e.g. "Acme Cleaning Co. | House Cleaning in Eau Claire"',
     },
     {
       name: 'defaultDescription',
@@ -52,7 +49,8 @@ export default {
       name: 'ogImage',
       type: 'image',
       title: 'Default OG Image',
-      description: 'Social share image. 1200x630px. Used on all pages unless overridden.',
+      description:
+        'Social share image for every page that has none of its own. Served at 1200x630, cropped around the hotspot: upload at least that size. Leave blank and the starter default image is used (launch check blocks).',
       options: { hotspot: true },
     },
     {
@@ -113,6 +111,67 @@ export default {
         { name: 'zip',    type: 'string', title: 'ZIP Code' },
       ],
     },
+    // Opening hours (decision S11 in spec 16): output as LocalBusiness
+    // openingHoursSpecification by buildOrganizationSchema. Sections that show
+    // hours (footer, contact) read them from FETCH_SEO_SETTINGS_QUERY.
+    {
+      name: 'openingHours',
+      type: 'array',
+      title: 'Opening Hours',
+      description:
+        'One row per set of days with the same hours. Given to search engines, and shown on the site wherever the design lists hours. Leave empty if the business has no public hours.',
+      of: [
+        {
+          type: 'object',
+          name: 'hoursRow',
+          fields: [
+            {
+              name: 'days',
+              type: 'array',
+              title: 'Days',
+              of: [{ type: 'string' }],
+              options: {
+                list: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                layout: 'grid',
+              },
+              validation: (Rule) => Rule.required().min(1).unique(),
+            },
+            { name: 'closed', type: 'boolean', title: 'Closed', initialValue: false },
+            {
+              name: 'opens',
+              type: 'string',
+              title: 'Opens',
+              description: '24-hour time, e.g. 08:00',
+              hidden: ({ parent }) => parent?.closed,
+              validation: (Rule) =>
+                Rule.custom((v, { parent }) =>
+                  parent?.closed || /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? true : 'Use 24-hour HH:MM, e.g. 08:00',
+                ),
+            },
+            {
+              name: 'closes',
+              type: 'string',
+              title: 'Closes',
+              description: '24-hour time, e.g. 17:00',
+              hidden: ({ parent }) => parent?.closed,
+              validation: (Rule) =>
+                Rule.custom((v, { parent }) =>
+                  parent?.closed || /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? true : 'Use 24-hour HH:MM, e.g. 17:00',
+                ),
+            },
+          ],
+          preview: {
+            select: { days: 'days', closed: 'closed', opens: 'opens', closes: 'closes' },
+            prepare({ days, closed, opens, closes }) {
+              return {
+                title: (days || []).join(', ') || 'No days picked',
+                subtitle: closed ? 'Closed' : `${opens || '?'} to ${closes || '?'}`,
+              }
+            },
+          },
+        },
+      ],
+    },
     {
       name: 'serviceAreas',
       type: 'array',
@@ -130,6 +189,6 @@ export default {
     },
   ],
   preview: {
-    select: { title: 'siteName', subtitle: 'siteUrl' },
+    select: { title: 'siteName', subtitle: 'defaultTitle' },
   },
 }

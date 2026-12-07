@@ -6,7 +6,8 @@
 //   2. Sets the client name (package.json, Studio title, contact form)
 //   3. npm ci
 //   4. Sanity: creates the client's own organization + project + dataset,
-//      adds CORS origins, creates the viewer and editor API tokens
+//      deletes Sanity's default http://localhost:3333 CORS origin, adds ours,
+//      creates the viewer and editor API tokens
 //   5. Writes .env.local (Sanity values + a fresh FORM_TOKEN_SECRET for the
 //      contact form's spam guard + a fresh CRON_SECRET for the journey cleanup)
 //   6. git init + first commit (nothing is pushed)
@@ -22,7 +23,9 @@
 //                          <LATZ_CLIENTS_DIR>/<current year>/<client-slug> if that
 //                          environment variable is set (the year folder is created
 //                          if needed), else ../<client-slug>, next to the starter
-//   --domain <domain>      live domain, added to Sanity CORS (https://domain + https://www.domain)
+//   --domain <domain>      live domain, added to Sanity CORS (https://domain + https://www.domain).
+//                          The dev preview origin https://<client-slug>.latzwebdesign.com is
+//                          always added (decision 0021); it comes off at launch (runbook B3)
 //   --org <orgId>          use an existing Sanity organization instead of creating one
 //   --skip-sanity          copy + install + commit only, no Sanity provisioning
 //   --skip-install         skip npm ci (Sanity steps need it, so this implies --skip-sanity)
@@ -71,6 +74,10 @@ function parseArgs(argv) {
 	}
 	return args;
 }
+
+// Printed paths use forward slashes on every OS (they paste into Git Bash,
+// PowerShell and the docs alike).
+const showPath = (p) => p.split(path.sep).join('/');
 
 const slugify = (s) =>
 	s
@@ -155,30 +162,50 @@ const domain =
 	typeof args.domain === 'string'
 		? args.domain.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')
 		: null;
+// The client's Resend login and dev test inbox: a plus address on Jordan's own
+// latzwebdesign.com mailbox (decision 0027). LATZ_EMAIL_USER is the part before
+// the @ (a full address is cut back to that). Live forms never go here: at
+// launch CLIENT_EMAIL is the client's inbox (runbook B3).
+const emailUser = (process.env.LATZ_EMAIL_USER || '').trim().split('@')[0].split('+')[0];
+const emailUserOk = /^[a-z0-9._-]+$/i.test(emailUser);
+const plusAddress = `${emailUserOk ? emailUser : '<you>'}+${slug}@latzwebdesign.com`;
 const skipInstall = Boolean(args['skip-install']);
 const skipSanity = Boolean(args['skip-sanity']) || skipInstall;
 const existingOrg = typeof args.org === 'string' ? args.org : null;
 
-const [major, minor] = process.versions.node.split('.').map(Number);
-if (major < 22 || (major === 22 && minor < 12)) {
-	fail(`Node ${process.versions.node} is too old. The starter needs Node >= 22.12.`);
+const [major] = process.versions.node.split('.').map(Number);
+if (major !== 24) {
+	fail(`Node ${process.versions.node} is not Node 24. The starter pins "engines": { "node": "24.x" } (npm ci refuses any other major): install Node 24 LTS system-wide, then rerun.`);
 }
 
 console.log(c.bold(`\nNew Latz client: ${clientName}`));
-console.log(c.dim(`  folder: ${targetDir} (${targetSource})`));
+console.log(c.dim(`  folder: ${showPath(targetDir)} (${targetSource})`));
 if (domain) console.log(c.dim(`  domain: ${domain}`));
-else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (sitemap and metadata fall back to example.com). Set it by hand later.'));
+else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (the sitemap falls back to example.com). Set it by hand later.'));
 if (skipSanity) console.log(c.dim('  Sanity: skipped'));
+if (emailUserOk) console.log(c.dim(`  Resend login + dev test inbox: ${plusAddress}`));
+else {
+	console.log(
+		c.yellow(
+			`  ! LATZ_EMAIL_USER is ${emailUser ? 'not a plain mailbox name' : 'not set'}: the Resend login below shows as ${plusAddress}.\n` +
+				"    Set it once in PowerShell, then restart VS Code and terminals:  [Environment]::SetEnvironmentVariable('LATZ_EMAIL_USER', '<you>', 'User')",
+		),
+	);
+}
 
 // ── 1. copy ────────────────────────────────────────────────────────────────
 
 step(1, 'Copying the starter');
 
-if (existsSync(targetDir)) fail(`${targetDir} already exists. Pick another --dir or remove it.`);
+if (existsSync(targetDir)) fail(`${showPath(targetDir)} already exists. Pick another --dir or remove it.`);
 
+// Starter state warnings: shown here and again at the end, where they can't
+// scroll past unseen.
+const starterWarnings = [];
 const gitStatus = run('git', ['status', '--porcelain'], { cwd: STARTER_DIR }).trim();
 if (gitStatus) {
-	warn('The starter has uncommitted changes. Only committed files (HEAD) are copied.');
+	starterWarnings.push('The starter has uncommitted changes: only committed files (HEAD) were copied.');
+	warn(starterWarnings.at(-1));
 }
 
 const starterPkg = JSON.parse(readFileSync(path.join(STARTER_DIR, 'package.json'), 'utf8'));
@@ -187,7 +214,10 @@ const starterCommit = run('git', ['rev-parse', '--short', 'HEAD'], { cwd: STARTE
 const starterBranch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: STARTER_DIR }).trim();
 console.log(`    Copying branch ${c.bold(starterBranch)}`);
 if (starterBranch !== 'main') {
-	warn(`The starter is on "${starterBranch}", not main. Clients normally start from main (git checkout main && git pull).`);
+	starterWarnings.push(
+		`The starter is on "${starterBranch}", not main. Clients normally start from main (git checkout main, then git pull).`,
+	);
+	warn(starterWarnings.at(-1));
 }
 
 // A local git clone = exactly the committed tree of the starter's current
@@ -240,14 +270,27 @@ replaceInFile(path.join(targetDir, 'data/config/contact.js'), [
 	["autoResponseClosing: 'CLIENT_NAME'", `autoResponseClosing: ${jsString(clientName)}`],
 	["honeypotField: 'f_starter'", `honeypotField: '${honeypotField}'`],
 ]);
+// The dev preview (<slug>.latzwebdesign.com) is not a new source: a click from
+// it after launch keeps the visitor's session and last touch (decision 0021).
+// Only this client's preview host, not all of latzwebdesign.com.
+const previewHost = `${slug}.latzwebdesign.com`;
+const insightsPath = path.join(targetDir, 'data/config/insights.js');
+const REFERRERS_STARTER = "ignoredReferrers: ['calendly.com']";
+const insightsSrc = readFileSync(insightsPath, 'utf8');
+const referrersSet = insightsSrc.includes(REFERRERS_STARTER);
+if (referrersSet) {
+	replaceInFile(insightsPath, [[REFERRERS_STARTER, `ignoredReferrers: ['calendly.com', '${previewHost}']`]]);
+}
 
 // Starter-only scripts: the client repo doesn't need them.
 for (const f of ['scripts/new-client.mjs', 'scripts/bump-version.mjs']) {
 	const fp = path.join(targetDir, f);
 	if (existsSync(fp)) rmSync(fp);
 }
-ok('package.json, sanity/branding.js, data/config/contact.js');
+ok('package.json, sanity/branding.js, data/config/contact.js, data/config/insights.js');
 ok(`Spam honeypot field: ${honeypotField}`);
+if (referrersSet) ok(`Ignored referrer: ${previewHost} (the dev preview)`);
+else warn(`Couldn't find ignoredReferrers in data/config/insights.js. Add '${previewHost}' to it by hand.`);
 
 // ── 3. install ─────────────────────────────────────────────────────────────
 
@@ -310,9 +353,29 @@ if (skipSanity) {
 	if (!projectId) fail(`Project created but no ID found in: ${JSON.stringify(project)}`);
 	ok(`Project created: ${projectId} (dataset: ${dataset})`);
 
+	// Sanity adds http://localhost:3333 (the standalone Studio's port) to every new
+	// project. This Studio is embedded at localhost:3000/latz-studio, so the
+	// origin is never used: delete it right away. With the origin given, the
+	// CLI doesn't prompt.
+	const corsDelete = spawnCmd('npx', ['sanity', 'cors', 'delete', 'http://localhost:3333', '--project', projectId], {
+		cwd: targetDir,
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe'],
+	});
+	if (corsDelete.status === 0) {
+		ok('CORS: removed http://localhost:3333 (Sanity default, not used by the embedded Studio)');
+	} else if (/not found/i.test(`${corsDelete.stdout || ''}${corsDelete.stderr || ''}`)) {
+		ok('CORS: http://localhost:3333 was not there (nothing to remove)');
+	} else {
+		warn("CORS: couldn't remove http://localhost:3333. Delete it in sanity.io/manage → API → CORS origins.");
+	}
+
 	// CORS: the embedded Studio needs credentials allowed on every origin it runs on.
+	// Apex and www are harmless before launch; the preview origin is removed at
+	// launch (runbook B3, decision 0021).
 	const origins = ['http://localhost:3000'];
 	if (domain) origins.push(`https://${domain}`, `https://www.${domain}`);
+	origins.push(`https://${previewHost}`);
 	for (const origin of origins) {
 		try {
 			sanity(['cors', 'add', origin, '--credentials', '--project', projectId, '--yes']);
@@ -351,7 +414,7 @@ const env = readFileSync(path.join(targetDir, '.env.example'), 'utf8')
 writeFileSync(path.join(targetDir, '.env.local'), env);
 ok('FORM_TOKEN_SECRET generated (contact form spam guard)');
 ok('CRON_SECRET generated (monthly journey cleanup)');
-ok(projectId ? 'Sanity values filled in. Add RESEND_API_KEY and CLIENT_EMAIL.' : 'Template copied, Sanity values empty.');
+ok(projectId ? 'Sanity values filled in. Add RESEND_API_KEY and CLIENT_EMAIL (next steps).' : 'Template copied, Sanity values empty.');
 
 // ── 6. git ─────────────────────────────────────────────────────────────────
 
@@ -367,11 +430,11 @@ ok('Committed on main (not pushed)');
 
 // ── done ───────────────────────────────────────────────────────────────────
 
-const rel = path.relative(process.cwd(), targetDir) || '.';
+const rel = showPath(path.relative(process.cwd(), targetDir) || '.');
 const nextSteps = [
-	'Add RESEND_API_KEY and CLIENT_EMAIL to .env.local',
+	`Sign up a separate Resend account as ${plusAddress} (lands in your own inbox; no catch-all),\n     then in .env.local: RESEND_API_KEY = its full-access key, CLIENT_EMAIL = ${plusAddress} during the build\n     (the test sender only delivers to the account's own address). Live forms go to the client's inbox: CLIENT_EMAIL changes at launch (B3).\n     data/config/contact.js email.fromDomain stays empty until final review (npm run email-domain)`,
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
-	"Import it in your Vercel Hobby account (the dev project) and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     Optional Integrations: skip all three (Neon, Sanity, Resend). No DATABASE_URL during development: Neon is added at launch, in the client's Pro team",
+	`Import it in your Vercel Hobby account (the dev project) and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     Then set NEXT_PUBLIC_SITE_URL in Vercel to https://${previewHost} (overrides the www value; the www value comes back at launch)\n     and add ${previewHost} under Settings → Domains (wildcard DNS, no DNS step).\n     Optional Integrations: skip all three (Neon, Sanity, Resend). No DATABASE_URL during development: Neon is added at launch, in the client's Pro team`,
 	'Full setup and launch steps: START-HERE.html, or docs/specs/09-client-setup-runbook.md',
 ];
 if (!domain) nextSteps.push('No --domain given: set NEXT_PUBLIC_SITE_URL in .env.local and Vercel once the live URL is known (npm run check flags it)');
@@ -382,7 +445,12 @@ if (skipSanity) {
 	if (!domain) nextSteps.push('Once the live domain is known:      npx sanity cors add https://<domain> --credentials');
 	nextSteps.push(`Invite the client: sanity.io/manage → ${clientName} → Members${projectId ? `\n     https://www.sanity.io/manage/project/${projectId}/members` : ''}`);
 }
-console.log(`
+// A0 comes before A1 and the proposal; the project is where it's written down.
+nextSteps.push('Fill in docs/build-plan.md from the A0 plan (Standard vs Custom items; /schema reads it)');
+const warningsBlock = starterWarnings.length
+	? `\n${starterWarnings.map((w) => `  ${c.yellow('!')} ${w}`).join('\n')}\n`
+	: '';
+console.log(`${warningsBlock}
 ${c.green(c.bold('Done.'))} Next steps:
 
   cd ${rel}

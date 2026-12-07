@@ -5,7 +5,10 @@
 // nothing. On every page (full loads and client-side navigations):
 //   - first/last touch attribution and the session path (for the lead); a new
 //     campaign or 30 idle minutes starts a new visit (beginPageView)
-//   - a journey `page` event, or `not_found` on the 404 page
+//   - a journey `page` event, or `not_found` on either 404 (the root one passes
+//     notFound; the (site) one is found by NotFoundContent's
+//     data-insights-not-found marker), which still captures the landing's
+//     attribution
 // Plus one delegated click listener (tel:/mailto:) and one focusin listener
 // (form_start), and it sends the journey batch when the page is hidden.
 // All storage lives in utils/insights/browserStore.js. No cookies.
@@ -14,6 +17,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
 	beginPageView,
+	captureTouch,
 	flushJourney,
 	locationOf,
 	markFormStarted,
@@ -31,7 +35,15 @@ const InsightsCapture = ({ notFound = false }) => {
 		const path = normalizePath(pathname);
 		if (!path) return;
 
-		if (notFound) {
+		// Two 404s: the root one passes notFound (unmatched URLs); notFound()
+		// inside a site page renders app/(site)/not-found.js in the normal
+		// shell, so read the marker NotFoundContent puts on the page.
+		const isNotFound =
+			notFound || !!document.querySelector('[data-insights-not-found]');
+		if (isNotFound) {
+			// A visit can land on a 404 (an old ad link): keep its UTMs/click ID,
+			// which the next client-side navigation would drop. No page event.
+			captureTouch(path);
 			if (!shouldRecordNotFound(path)) return;
 			const from = previousPath();
 			trackInsight('not_found', { path, from }, { type: 'not_found', path, label: from });

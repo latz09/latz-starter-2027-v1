@@ -14,7 +14,9 @@ export async function fetchSeoSettings() {
 		{},
 		{
 			stega: false,
-			// 10s while building. Raise to 3600 at launch: SEO settings rarely change.
+			// 10s while building. Set to 300 at launch (npm run check -- --launch
+			// blocks until it is): SEO settings rarely change, and a client's
+			// phone/email edit still shows within 5 minutes.
 			next: { revalidate: 10 },
 		},
 	);

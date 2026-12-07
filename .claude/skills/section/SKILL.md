@@ -31,7 +31,7 @@ Do all of this first, silently:
   - `tailwind.config.js`: the actual color slot hexes, `maxWidth`, spacing keys, radius keys.
   - `app/globals.css`: grep every `.text-*` / `.hero-title` class you plan to use. Use only what is defined.
   - `utils/cms/getSanityImageUrl.js`: current `IMAGE_PRESETS` (usually empty or partial).
-  - `components/ui/ButtonLink.js`: if line 1 still says `STARTER TEMPLATE BUTTON`, flag it: "ButtonLink isn't styled for this client yet (/theme's button step)." Use the existing variants meanwhile and say the button styling is provisional.
+  - `components/ui/buttonStyles.js` (the button look, decision 0026): if line 1 still says `STARTER TEMPLATE BUTTON`, flag it: "The buttons aren't styled for this client yet (/theme's button step)." Use the existing variants meanwhile and say the button styling is provisional.
   - `app/layout.js`: how fonts are wired, in case the section depends on a font.
 - **Shared components:** the "Shared components" list in the "Client project"
   section of `CLAUDE.md` (approved in `/schema`'s analysis). If this section uses
@@ -59,7 +59,7 @@ Do all of this first, silently:
   and the dev-only "Start here" link (leaving it gives two `<header>`s); on other
   pages, the placeholder `<h1>` and its wrapper.
 - Wrap in `<Section>`: `as='header'` for the page hero, `bg` for full-bleed color, `py` only to override the default, `className` for layout. Do not edit `Section.js`.
-- `<ButtonLink>` for every CTA, with an explicit `variant`. Read `VARIANTS` and pick one that contrasts with the section background: on a `bg-primary` band, `primary-on-dark` is primary on primary and disappears. `<SanityImage>` for every CMS image: fixed-frame slot gets a named `IMAGE_PRESETS` entry (one per component), variable-aspect slot gets `customSize` from source metadata. `fill` only inside a `relative` box with a height. Real `alt` text.
+- `<ButtonLink>` for every CTA, with an explicit `variant`. Read `VARIANTS` in `components/ui/buttonStyles.js` and pick one that contrasts with the section background: on a `bg-primary` band, `primary-on-dark` is primary on primary and disappears. `tertiary-*` is a text link with an arrow unless `/theme` changed it. Never copy button classes into a component or edit `ButtonLink.js`; a server component that needs the look imports `VARIANTS`/`BUTTON_BASE`/`Arrow` from `buttonStyles.js`. A call button is `<PhoneButton>` (number from SEO Settings, see CLAUDE.md), never a `ButtonLink` to `tel:`. `<SanityImage>` for every CMS image: fixed-frame slot gets a named `IMAGE_PRESETS` entry (one per component), variable-aspect slot gets `customSize` from source metadata. `fill` only inside a `relative` box with a height. Real `alt` text.
 - One `h1` per page. The hero uses `h1`, every other section starts at `h2`.
 - Type: `h1`-`h6` plus only the `.text-*` classes confirmed in this client's `globals.css`. Color: only the six slots. Spacing: literal-rem keys from the config. No literal `py-${n}`.
 - Strings from the CMS used in comparisons: `stegaClean()`.

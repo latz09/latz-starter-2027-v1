@@ -22,6 +22,7 @@ Read `package.json`. If `name` is `latz-starter`, stop and say: "/schema is for 
 - **Where an optional doc disagrees with Figma, Figma wins, and you list the difference in the analysis.** Never follow the doc silently, and never leave the difference out.
 - **Behavior Figma can't show** (CMS vs hardcoded, what is a collection, filtering, who edits what, fixed vs variable counts) is asked in Step 2 against the final design. A doc can suggest an answer (offer it as the default), but Jordan decides.
 - **Copy priority** for every piece of text: final copy visible in the Figma design, then the content draft where Figma shows placeholder text (lorem ipsum, "Heading goes here"), otherwise leave it empty and flag it. Figma comment pins are annotations, not copy.
+- **The build plan** (`docs/build-plan.md`, runbook A0, and its summary in the "Client project" section of `CLAUDE.md`) is not a design doc: it says which pieces are Custom (extra forms, payments, e-commerce, booking, embeds, member areas) and who owns their data. Figma still decides layout and copy; the build plan decides what Sanity holds for a Custom item. Where they conflict (Figma shows a feature the plan doesn't list, or the plan lists one Figma doesn't show), list it in the analysis.
 
 ## Step 1: Read, don't ask
 
@@ -33,6 +34,16 @@ before continuing. Then read the rest yourself. **If there are no page screensho
 stop** and say: "/schema needs the Figma design: add screenshots named
 `NN-<slug>-page-<section>.png` to `docs/`." A missing overview, wireframe, content
 draft or brief is fine: say which you found and carry on.
+
+**Build plan:** the JSON's `buildPlan.status`. `filled`: read `docs/build-plan.md`
+and the "Build plan" summary in `CLAUDE.md`. `placeholders`: read it too, list
+the unfilled slots (`buildPlan.placeholders`) and ask Jordan about the ones that
+matter (a Custom item's data owner, env vars). `template` or `missing`: say so
+("docs/build-plan.md is missing" / "is still the starter template") and ask
+Jordan, before Step 2, whether the site has custom pieces: extra forms, payments
+(Square), e-commerce (Shopify), booking, third-party embeds or APIs, member areas.
+Wait for the answer. "None" means carry on; anything else is analysed as a Custom
+item in Step 2 (and suggest filling in the build plan, runbook A0).
 
 - **The Figma design:** every page screenshot. **View each image.** `$ARGUMENTS`
   limits which pages, if given.
@@ -53,7 +64,13 @@ Present, concisely:
 5. **Copy state, per page:** for each page, which text comes from Figma, which falls back to the content draft (placeholder text in Figma), and which is **missing** (left empty). This is what goes into `docs/seed/`.
 6. **Contact fit:** compare the design's form fields against `contactConfig.formFields` and `sanity/schemaTypes/contactForm.js`. Flag mismatches.
 7. **Behavior questions, asked against the final design.** Each one names what you see in Figma and offers a default, with the optional doc's suggestion where there is one ("wireframe says CMS; Figma shows a filterable grid"). Jordan answers; the doc never decides. Ask only what changes the output: CMS or hardcoded; single or multiple images; separate collection or inline array; shared singleton or per-page group; min/max limits; each CTA fixed or flexible; fixed or variable counts (default to an array); a preview of content owned by a page not being built yet (default: shared collection); more than one button treatment in nav or footer; testimonial shape; footer fields `seoSettings` lacks (`siteSettings`); who edits what.
-8. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
+8. **Custom items** (from the build plan, or Jordan's answer in Step 1; "none" if none). For each one:
+   - **Data ownership: who owns what, and what that means for the schema.** Sanity never duplicates data the third party owns. For example, Shopify owns products: by default Sanity stores only the product handle or ID plus editorial fields (intro copy, extra images, which products to feature); if the build plan says to keep specific product fields in Sanity, follow the plan and note why here.
+   - **Forms:** an extra form that creates leads goes through the contact API path (private `leads.*` IDs, attribution, `lead_submitted`; decision 0019), never a second write path. Say which fields it adds and whether `contactForm.js` changes.
+   - **Conversions and referrers:** a conversion other than a lead (purchase, booking) and how it's tracked; a domain the visitor leaves to (`ignoredReferrers`, A5.6).
+   - **What it adds outside the schema:** env var names, routes, components, and the manual pre-launch checks from the plan. List them; don't build the integration in `/schema`.
+   - Where the plan and the Figma design disagree, list it.
+9. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
 
 Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop. Wait for Jordan's answers.**
 
@@ -61,7 +78,7 @@ Do not ask what the Figma design already shows (counts, layout, visible copy). D
 
 Write or update, then stop for approval:
 
-- **Shared components list:** write the approved list from analysis item 8 into
+- **Shared components list:** write the approved list from analysis item 9 into
   the "Client project" section of `CLAUDE.md`, under a `### Shared components`
   heading: one line each, `` `components/ui/<Name>.js`: what it is; used by
   <page>/<section>, ...; props ``. Write the list only; `/section` builds each
@@ -80,7 +97,7 @@ Write or update, then stop for approval:
   (`landing-hero` → group `landingHero`). Singleton pages follow the `CLAUDE.md`
   schema rules: numbered groups with one object field per section, `title` first
   with `initialValue`, `seoField` once at the end, `🔍 SEO` group declared.
-- Paragraph arrays, image arrays with `alt`, hotspot on images. `Rule.max`/`min` from the design.
+- Paragraph arrays, hotspot on images. A single image carries its alt inside it: `fields: [altField]` (`import { altField } from './partials/altField'`, a warning when the alt is empty). Image arrays stay `{ image, alt }` objects. `Rule.max`/`min` from the design.
 - `initialValue` from the final copy in the Figma design (content draft where Figma shows placeholder text).
 - `navigation.js`: `initialValue` listing every page, last link `isButton: true`. Add `children`, `buttonStyle`, `isExternal` only if the design needs them.
 - Collections: `name` camelCase singular, `order` field when order matters and is not a date, `orderings`, meaningful `preview`. File fields: `options: { accept: '.pdf' }`.
@@ -92,23 +109,24 @@ Write or update, then stop for approval:
   it in `sanity/structure.js` and `schemaTypes/index.js` yourself.
 - `sanity/structure.js`: `new-page` placed each page's sidebar item and
   `singletonTypes` entry. Adjust the icon or order if needed, and add collections,
-  Form Submissions and settings in the existing style with `S.divider()`s. Keep
+  Leads (title "Leads", never "Form Submissions") and settings in the existing style with `S.divider()`s. Keep
   the three exports `sanity.config.js` imports.
 - **Icons:** run `node scripts/check-icon.mjs <names>` for every icon used (page
   icons and section-field icons). Subpath imports only. Reuse a safe icon over guessing.
 - `sanity/schemaTypes/index.js`: `new-page` added the pages (grouped with the
   other `*Page` entries). Add collections, `siteSettings` yourself; keep the
   order navigation, pages, collections, siteSettings, seoSettings, contactForm.
-- Never touch `seoSettings.js`, `contactForm.js` (unless step 2.5 found a field mismatch), `seoField.js`, `sanity.config.js`.
+- Never touch `seoSettings.js`, `contactForm.js` (unless step 2.5 found a field mismatch), `seoField.js`, `sanity.config.js`. **Opening hours are the exception that needs no edit:** they already live in `seoSettings.openingHours` (feeding the JSON-LD), so a design that shows hours (footer, contact) reads them from `FETCH_SEO_SETTINGS_QUERY`. Never add an hours field to a page or `siteSettings`.
 
 ### Phase 1 also writes the seed files
 
 Once the schemas are written, write the copy into `docs/seed/` so Jordan reviews it with the schemas, before anything reaches Sanity. Full shape and rules are in `seed.md` next to this file: read it first.
 
 - One file per page, `docs/seed/<slug>.json` (`npm run seed -- --init <slug>` writes a skeleton from the screenshot group names). Other singletons (`navigation`, `siteSettings`) and collection items too, per `seed.md`.
+- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas). Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. Shape in `seed.md`.
 - Walk the schema file you just wrote field by field, so every key, array and object matches it.
 - Copy priority: final copy in the Figma design, then the content draft where Figma shows placeholder text, otherwise **omit the key** and add a `_todo` note so the gap is visible. Never invent copy, never lorem ipsum.
-- Images: write the `alt` text, put `{ "$image": "<path or url>" }` where the image goes if the source is known, otherwise leave the image out. The seed skips images in this version.
+- Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips the image itself in this version; the alt still seeds.
 - Validate with `npm run seed -- --dry-run --offline` (always `--dry-run` first). It checks the files without touching Sanity. Fix what it reports.
 - **Do not run a real seed.** Seeding is Jordan's step, after Phase 3.
 
@@ -122,9 +140,9 @@ After approval:
 
 - `data/queries/pages/FETCH_<PAGE>_PAGE_QUERY.js`; collections get their own folder (`data/queries/<type>/`). Export name equals filename.
 - Project every field in the schema, matching its structure. Singletons filter by `_type` and `_id`. Compound query for any page that shows a collection: `{ "page": ..., "<collectionKey>": ... }`.
-- Resolve images `image{ asset->{url}, hotspot }` (arrays: `heroImages[]{ alt, image{ ... } }`), files `"fileUrl": file.asset->url`, references with `->{...}`, the standard `seo{...}` block.
+- Resolve images `image{ alt, asset->{url}, hotspot }` (arrays: `heroImages[]{ _key, alt, image{ asset->{url}, hotspot } }`), files `"fileUrl": file.asset->url`, references with `->{...}`, the standard `seo{...}` block.
 - Dynamic routes also get `FETCH_<X>_SLUGS_QUERY.js` returning `{ "slug": slug.current }`.
-- New `FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings`. Never regenerate `FETCH_SEO_SETTINGS_QUERY.js`.
+- New `FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings`. Never regenerate `FETCH_SEO_SETTINGS_QUERY.js` (it already projects `openingHours`).
 - `FETCH_NAVIGATION_QUERY.js`: project `label, url, isButton` (plus `buttonStyle`, `isExternal`, `children[]{label,url}` if the schema has them).
 
 Run `npm run build` and `npm run lint`. Then: "Phase 2 done: <files>. Ready for page files?" **Stop.**
@@ -142,13 +160,16 @@ page files to match the real queries:
   silently fall back to the placeholder title with no error. Check every page
   file against its final query.
 - If a section component already exists in `components/`, wire it with spread props.
-- Dynamic routes use the pattern in `patterns.md` (`generateStaticParams` with
-  `sanityClient`, params to `BPM`).
+- Dynamic routes use the pattern in `patterns.md` (guarded `generateStaticParams`
+  with `sanityClient?.fetch`, `notFound()` on a missing document, params to `BPM`,
+  which falls back to the item's own `title` when it has no SEO title).
 - **`sanity/presentation.js`:** `new-page` added each page to `PAGES`. You still
   add dynamic routes to `mainDocuments` with a `$slug` filter, and `siteSettings`
   to `GLOBAL_TYPES` if it exists.
-- The project setup checklist already ships at `/design/checklist` (starter code).
-  Do not recreate it on Home.
+- The project setup checklist already ships at `/design/checklist` (starter code:
+  the page and `ProjectChecklist.js` together in `app/(site)/design/checklist/`).
+  Do not recreate it on Home or link to it from anywhere else: `/design`'s own
+  link disappears when the folder is removed at launch.
 - Update `DARK_NAV_ROUTES` in `data/config/navigation.js` only if the design
   shows a dark-hero route. Ask if unsure.
 

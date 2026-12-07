@@ -1,6 +1,6 @@
 # 0005. Which code uses which Sanity token
 
-**Status:** Accepted (starter 1.0.0, seed added in 1.3.0)
+**Status:** Superseded by 0022 (starter 1.7.0). Was: Accepted (starter 1.0.0, seed added in 1.3.0)
 
 **Decision:**
 - Published reads (every normal page): no token, public dataset (`sanityClient`).

@@ -36,7 +36,8 @@ const DesignSystemPreview = () => {
 			{activeTab === 'buttons' && (
 				<p className='text-center pb-2'>
 					The variants of{' '}
-					<code className='text-primary font-black'>components/ui/ButtonLink.js</code>
+					<code className='text-primary font-black'>ButtonLink</code> (look in{' '}
+					<code className='text-primary font-black'>components/ui/buttonStyles.js</code>)
 					, styled from the style guide by <code className='font-black'>/theme</code>
 				</p>
 			)}

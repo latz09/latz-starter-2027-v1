@@ -12,6 +12,7 @@
 			"Bash(npm run new-page *)",
 			"Bash(npm run new-section *)",
 			"Bash(npm run check)",
+			"Bash(npm run check -- --launch)",
 			"Bash(npm run report)",
 			"Bash(npm run report *)",
 			"Bash(npm run seed -- --dry-run)",
@@ -35,6 +36,7 @@
 			"PowerShell(npm run new-page *)",
 			"PowerShell(npm run new-section *)",
 			"PowerShell(npm run check)",
+			"PowerShell(npm run check -- --launch)",
 			"PowerShell(npm run report)",
 			"PowerShell(npm run report *)",
 			"PowerShell(npm run seed -- --dry-run)",
@@ -66,6 +68,20 @@
 			"Bash(git push *)",
 			"PowerShell(git push)",
 			"PowerShell(git push *)",
+			"Bash(git reset --hard)",
+			"Bash(git reset --hard *)",
+			"Bash(git clean -f*)",
+			"Bash(git branch -D *)",
+			"Bash(git checkout .)",
+			"Bash(git checkout -- .)",
+			"Bash(git restore .)",
+			"PowerShell(git reset --hard)",
+			"PowerShell(git reset --hard *)",
+			"PowerShell(git clean -f*)",
+			"PowerShell(git branch -D *)",
+			"PowerShell(git checkout .)",
+			"PowerShell(git checkout -- .)",
+			"PowerShell(git restore .)",
 			"Bash(vercel)",
 			"Bash(vercel *)",
 			"Bash(npx vercel *)",
@@ -76,10 +92,23 @@
 			"Read(./.env.local)",
 			"Read(./.env.*.local)",
 			"Read(./.env.production)",
-			"Read(./.env.development)"
+			"Read(./.env.development)",
+			"Read(./.env.neon)"
 		]
 	},
 	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Bash|PowerShell",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/git-guard.mjs\"",
+						"timeout": 10
+					}
+				]
+			}
+		],
 		"PostToolUse": [
 			{
 				"matcher": "Edit|Write",

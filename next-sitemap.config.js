@@ -11,7 +11,9 @@ module.exports = {
 	siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com',
 	generateRobotsTxt: true,
 	exclude: [
-		'/opengraph-image.jpg',
+		// Favicon files from npm run icons are routes too; never sitemap entries.
+		'/icon.png',
+		'/apple-icon.png',
 		...NOINDEX_PATHS.flatMap((path) => [path, `${path}/*`]),
 	],
 	robotsTxtOptions: {

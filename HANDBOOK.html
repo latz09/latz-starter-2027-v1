@@ -6,33 +6,36 @@
 <meta name="robots" content="noindex">
 <title>Latz Starter: Handbook</title>
 <style>
+	/* GitHub-dark look, shared by HANDBOOK.html and START-HERE.html: keep the two in step. */
 	:root {
-		--bg: #f7f8fa;
-		--card: #ffffff;
-		--ink: #0f172a;
-		--body: #334155;
-		--muted: #64748b;
-		--line: #e2e8f0;
-		--line-strong: #cbd5e1;
-		--soft: #f1f5f9;
-		--accent: #2563eb;
-		--you: #2563eb;
-		--claude: #7c3aed;
-		--script: #0d9488;
-		--web: #d97706;
-		--warn-bg: #fffbeb;
-		--warn-line: #d97706;
-		--note-bg: #eff6ff;
-		--note-line: #2563eb;
-		--nav-bg: #0b1120;
-		--nav-ink: #cbd5e1;
-		--nav-muted: #7c8aa3;
-		--nav-line: #1e293b;
+		color-scheme: dark;
+		--bg: #0d1117;
+		--card: #151b23;
+		--ink: #f0f6fc;
+		--body: #d1d9e0;
+		--muted: #9198a1;
+		--line: #3d444d;
+		--line-soft: #2a313c;
+		--soft: rgba(101, 108, 118, 0.2);
+		--accent: #4493f8;
+		--accent-strong: #1f6feb;
+		--you: #4493f8;
+		--claude: #ab7df8;
+		--script: #3fb950;
+		--web: #d29922;
+		--warn: #d29922;
+		--warn-line: #9e6a03;
+		--note: #4493f8;
+		--note-line: #1f6feb;
+		--nav-bg: #010409;
+		--nav-ink: #d1d9e0;
+		--nav-muted: #9198a1;
+		--nav-hover: rgba(101, 108, 118, 0.12);
+		--nav-active: rgba(101, 108, 118, 0.2);
 		--side: 284px;
-		--radius: 8px;
-		--shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-		--sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-		--mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+		--radius: 6px;
+		--sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+		--mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 	}
 	* { box-sizing: border-box; }
 	html { scroll-behavior: smooth; scroll-padding-top: 32px; }
@@ -40,7 +43,7 @@
 		margin: 0;
 		background: var(--bg);
 		color: var(--body);
-		font: 15.5px/1.65 var(--sans);
+		font: 16px/1.6 var(--sans);
 		-webkit-font-smoothing: antialiased;
 	}
 	.layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
@@ -49,97 +52,111 @@
 	nav.toc {
 		position: sticky; top: 0; align-self: start;
 		height: 100vh; overflow-y: auto;
-		padding: 44px 16px 40px;
+		padding: 40px 16px 40px;
 		background: var(--nav-bg);
+		border-right: 1px solid var(--line);
 		color: var(--nav-ink);
-		font-size: 0.89rem;
+		font-size: 0.875rem;
 		scrollbar-width: thin;
-		scrollbar-color: var(--nav-line) transparent;
+		scrollbar-color: var(--line) transparent;
 	}
-	nav.toc .brand { color: #fff; font-weight: 650; letter-spacing: -0.01em; padding: 0 10px; }
+	nav.toc .brand { color: var(--ink); font-weight: 600; font-size: 0.95rem; padding: 0 10px; }
 	nav.toc .brand-sub {
-		color: var(--nav-muted); font: 0.72rem var(--mono); letter-spacing: 0.02em;
-		padding: 4px 10px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--nav-line);
+		color: var(--nav-muted); font: 0.75rem var(--mono);
+		padding: 4px 10px 16px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
 	}
 	nav.toc ol { list-style: none; margin: 0; padding: 0; }
 	nav.toc li { margin: 0; }
-	nav.toc a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--nav-ink); text-decoration: none; }
-	nav.toc a:hover { background: #151f33; color: #fff; }
-	nav.toc a.active { background: #17233d; color: #fff; box-shadow: inset 2px 0 0 #60a5fa; }
-	nav.toc ol ol { margin: 2px 0 4px 18px; border-left: 1px solid var(--nav-line); }
-	nav.toc ol ol a { padding: 3px 12px; color: var(--nav-muted); font: 0.8rem var(--mono); }
-	nav.toc .other { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nav-line); }
-	nav.toc .other a { color: #93c5fd; }
+	nav.toc a {
+		position: relative; display: block; padding: 6px 10px; border-radius: var(--radius);
+		color: var(--nav-ink); text-decoration: none;
+	}
+	nav.toc a:hover { background: var(--nav-hover); color: var(--ink); }
+	nav.toc a.active { background: var(--nav-active); color: var(--ink); font-weight: 600; }
+	nav.toc a.active::before {
+		content: ""; position: absolute; left: -8px; top: 6px; bottom: 6px;
+		width: 4px; border-radius: 6px; background: var(--accent-strong);
+	}
+	nav.toc ol ol { margin: 2px 0 6px 16px; border-left: 1px solid var(--line); }
+	nav.toc ol ol a { padding: 3px 12px; color: var(--nav-muted); font: 0.8rem var(--mono); border-radius: 0 var(--radius) var(--radius) 0; }
+	nav.toc ol ol a.active::before { left: -1px; top: 3px; bottom: 3px; width: 2px; border-radius: 0; }
+	nav.toc a.done { color: var(--muted); }
+	nav.toc a.done::after { content: " ✓"; color: var(--script); }
+	nav.toc .other { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+	nav.toc .other a { color: var(--accent); }
 	details.toc-mobile { display: none; }
 
 	/* Content */
-	main { width: 100%; max-width: 980px; margin: 0 auto; padding: 68px 48px 120px; min-width: 0; }
-	.masthead { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+	main { width: 100%; max-width: 980px; margin: 0 auto; padding: 64px 48px 120px; min-width: 0; }
+	.masthead { padding-bottom: 24px; border-bottom: 1px solid var(--line-soft); }
 	.eyebrow {
 		display: flex; align-items: center; gap: 10px;
-		font: 600 0.72rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+		font: 600 0.75rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
 		color: var(--accent); margin-bottom: 12px;
 	}
 	.eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; }
-	h1, h2, h3, h4 { color: var(--ink); }
-	h1 { font-size: 2.35rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.028em; margin: 0 0 10px; }
-	h2 { font-size: 1.5rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.018em; margin: 64px 0 16px; padding-top: 36px; border-top: 1px solid var(--line); }
-	h2:first-of-type { border-top: 0; margin-top: 8px; }
-	h3 { font-size: 1.06rem; font-weight: 650; letter-spacing: -0.008em; margin: 28px 0 8px; }
-	h4 { font-size: 0.95rem; font-weight: 650; margin: 18px 0 6px; }
+	h1, h2, h3, h4 { color: var(--ink); font-weight: 600; }
+	h1 { font-size: 2.25rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 10px; }
+	h2 {
+		font-size: 1.5rem; line-height: 1.3; letter-spacing: -0.01em;
+		margin: 56px 0 16px; padding-bottom: 0.3em; border-bottom: 1px solid var(--line-soft);
+	}
+	h2:first-of-type { margin-top: 12px; }
+	h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+	h4 { font-size: 1rem; margin: 18px 0 6px; }
 	p { margin: 0 0 12px; }
-	strong, b { color: var(--ink); font-weight: 650; }
+	strong, b { color: var(--ink); font-weight: 600; }
 	.sub { color: var(--muted); font-size: 1.05rem; max-width: 62ch; margin: 0; }
-	a { color: var(--accent); text-decoration-color: rgba(37, 99, 235, 0.35); text-underline-offset: 3px; }
-	a:hover { text-decoration-color: currentColor; }
+	a { color: var(--accent); text-decoration: none; }
+	a:hover { text-decoration: underline; text-underline-offset: 3px; }
 	code {
 		font: 0.85em var(--mono);
 		color: var(--ink);
 		background: var(--soft);
-		border: 1px solid var(--line);
-		padding: 0.5px 5px;
-		border-radius: 4px;
+		padding: 0.2em 0.4em;
+		border-radius: var(--radius);
 		overflow-wrap: anywhere;
 	}
 	.card {
-		background: var(--card);
+		background: var(--bg);
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
-		box-shadow: var(--shadow);
-		padding: 20px 22px;
+		padding: 18px 22px;
 		margin-bottom: 14px;
 	}
 	.card > :last-child { margin-bottom: 0; }
 	.card h3 { margin-top: 0; }
-	.card > h3:first-child { padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+	.card > h3:first-child {
+		margin: -18px -22px 16px; padding: 12px 22px;
+		background: var(--card); border-bottom: 1px solid var(--line);
+		border-radius: var(--radius) var(--radius) 0 0;
+	}
+
+	/* Alerts, in GitHub's style: a colored left rule and a colored title */
 	.warn, .note {
-		border: 1px solid var(--line);
-		border-left-width: 3px;
-		border-radius: 6px;
-		padding: 14px 18px;
+		border-left: 0.25em solid var(--line);
+		padding: 8px 16px;
 		margin: 16px 0;
 	}
-	.warn { background: var(--warn-bg); border-color: #fde68a; border-left-color: var(--warn-line); }
-	.note { background: var(--note-bg); border-color: #bfdbfe; border-left-color: var(--note-line); }
-	.warn strong.head, .note strong.head { display: block; margin-bottom: 4px; }
+	.warn { border-left-color: var(--warn-line); }
+	.note { border-left-color: var(--note-line); }
+	.warn > strong:first-child, .warn strong.head { display: block; margin-bottom: 4px; color: var(--warn); }
+	.note > strong:first-child, .note strong.head { display: block; margin-bottom: 4px; color: var(--note); }
 	.warn > :last-child, .note > :last-child { margin-bottom: 0; }
-	ul, ol { margin: 6px 0 12px; padding-left: 20px; }
+	ul, ol { margin: 6px 0 12px; padding-left: 22px; }
 	li { margin-bottom: 5px; }
 	li::marker { color: var(--muted); }
 
+	/* Who-does-what labels */
 	.tag {
 		--tone: var(--muted);
 		display: inline-flex; align-items: center; gap: 6px;
-		font: 600 0.67rem/1.5 var(--mono);
-		letter-spacing: 0.07em;
-		text-transform: uppercase;
-		padding: 2px 8px;
-		border-radius: 4px;
+		font: 500 0.72rem/1.5 var(--sans);
+		padding: 1px 9px;
+		border-radius: 2em;
 		color: var(--tone);
-		background: #fff;
-		background: color-mix(in srgb, var(--tone) 7%, #fff);
-		border: 1px solid var(--line-strong);
-		border-color: color-mix(in srgb, var(--tone) 28%, #fff);
+		background: color-mix(in srgb, var(--tone) 12%, transparent);
+		border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
 		margin-left: 6px;
 		vertical-align: middle;
 		white-space: nowrap;
@@ -152,55 +169,58 @@
 	.tag.web { --tone: var(--web); }
 	.tag.plain { --tone: var(--muted); }
 
+	/* Copyable commands, like a GitHub code block */
 	.cmd {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		background: var(--nav-bg);
-		color: #e2e8f0;
-		border-radius: 6px;
+		background: var(--card);
+		color: var(--ink);
+		border: 1px solid var(--line-soft);
+		border-radius: var(--radius);
 		padding: 8px 8px 8px 14px;
 		margin: 8px 0;
 		font: 0.85rem var(--mono);
 	}
 	.cmd span { flex: 1; overflow-x: auto; white-space: pre; }
 	.cmd button {
-		background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 5px;
-		padding: 5px 12px; cursor: pointer; font: inherit; font-size: 0.78rem;
+		background: #212830; color: var(--body); border: 1px solid var(--line); border-radius: var(--radius);
+		padding: 4px 12px; cursor: pointer; font: 500 0.78rem var(--sans);
 	}
-	.cmd button:hover { background: #334155; }
+	.cmd button:hover { background: #262c36; color: var(--ink); }
 
 	/* Tables */
 	.table-wrap {
 		overflow-x: auto; margin: 12px 0 18px;
-		background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+		border: 1px solid var(--line); border-radius: var(--radius);
 	}
 	table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
-	th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+	th, td { text-align: left; padding: 8px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
 	tbody tr:last-child td { border-bottom: 0; }
-	tbody tr:hover td { background: #f8fafc; }
-	th { background: var(--soft); color: var(--muted); font: 600 0.69rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+	tbody tr:nth-child(even) td { background: rgba(21, 27, 35, 0.6); }
+	tbody tr:hover td { background: var(--card); }
+	th { background: var(--card); color: var(--ink); font-weight: 600; font-size: 0.85rem; }
 	td code { white-space: nowrap; }
 	td.wrap code { white-space: normal; }
-	.card .table-wrap { box-shadow: none; margin-bottom: 0; }
+	.card .table-wrap { margin-bottom: 0; }
 
-	dl.glossary { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0 22px 18px; }
-	dl.glossary dt { color: var(--ink); font-weight: 650; padding-top: 16px; scroll-margin-top: 16px; border-top: 1px solid var(--line); }
+	dl.glossary { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 22px 18px; }
+	dl.glossary dt { color: var(--ink); font-weight: 600; padding-top: 16px; scroll-margin-top: 16px; border-top: 1px solid var(--line-soft); }
 	dl.glossary dt:first-of-type { border-top: 0; }
 	dl.glossary dd { margin: 3px 0 0; padding-bottom: 14px; }
 	dl.glossary dd:last-child { padding-bottom: 0; }
-	dl.glossary dt:target, dl.glossary dt:target + dd { background: #eff6ff; box-shadow: 0 0 0 8px #eff6ff; }
+	dl.glossary dt:target, dl.glossary dt:target + dd { background: rgba(56, 139, 253, 0.1); box-shadow: 0 0 0 8px rgba(56, 139, 253, 0.1); }
 
 	.kv { display: grid; grid-template-columns: 120px 1fr; gap: 10px 16px; margin: 8px 0 0; }
-	.kv > div:nth-child(odd) { color: var(--muted); font: 600 0.69rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em; padding-top: 6px; }
+	.kv > div:nth-child(odd) { color: var(--muted); font: 600 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding-top: 6px; }
 
 	/* Diagrams: plain boxes and arrows */
 	.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 16px 0; }
 	.flow .box {
-		--tone: var(--line-strong);
+		--tone: var(--line);
 		flex: 1 1 0; min-width: 104px;
 		background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--tone);
-		border-radius: 6px; box-shadow: var(--shadow);
+		border-radius: var(--radius);
 		padding: 12px 10px; font-size: 0.82rem; line-height: 1.45; text-align: center;
 		display: flex; flex-direction: column; justify-content: center;
 	}
@@ -209,10 +229,10 @@
 	.flow .box.claude { --tone: var(--claude); }
 	.flow .box.script { --tone: var(--script); }
 	.flow .box.web { --tone: var(--web); }
-	.flow .arrow { flex: 0 0 24px; display: flex; align-items: center; justify-content: center; color: var(--line-strong); font-size: 1.1rem; }
+	.flow .arrow { flex: 0 0 24px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.1rem; }
 	.flow .arrow::before { content: "→"; }
 	.lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
-	.lane { --tone: var(--line-strong); background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--tone); border-radius: 6px; box-shadow: var(--shadow); padding: 14px 16px; font-size: 0.89rem; }
+	.lane { --tone: var(--line); background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--tone); border-radius: var(--radius); padding: 14px 16px; font-size: 0.89rem; }
 	.lane h4 { margin: 0 0 10px; }
 	.lane h4 .tag { float: right; }
 	.lane ul { margin: 0; padding-left: 16px; }
@@ -221,9 +241,21 @@
 	.lane.script { --tone: var(--script); }
 	.legend { font-size: 0.85rem; color: var(--muted); }
 
-	.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
-	.back { font-size: 0.85rem; margin: 32px 0 0; }
-	:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+	/* Checklist steps (START-HERE) */
+	.step { display: grid; grid-template-columns: 28px 1fr; gap: 14px; scroll-margin-top: 24px; }
+	.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent-strong); cursor: pointer; }
+	.step h3 { margin: 0 0 6px; font-size: 1.1rem; }
+	.step.done { border-color: color-mix(in srgb, var(--script) 45%, var(--line)); }
+	.step.done h3 { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+
+	.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
+	.toolbar button {
+		background: #212830; border: 1px solid var(--line); border-radius: var(--radius);
+		padding: 4px 12px; cursor: pointer; color: var(--body); font: 500 0.85rem var(--sans);
+	}
+	.toolbar button:hover { background: #262c36; color: var(--ink); }
+	.back { font-size: 0.875rem; margin: 32px 0 0; }
+	:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 
 	@media (max-width: 900px) {
 		.layout { display: block; }
@@ -248,17 +280,20 @@
 	}
 	@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 	@media print {
-		body { background: #fff; font-size: 11pt; }
+		:root {
+			color-scheme: light;
+			--bg: #fff; --card: #f6f8fa; --ink: #000; --body: #1f2328; --muted: #59636e;
+			--line: #d1d9e0; --line-soft: #d1d9e0; --soft: #eff1f3;
+		}
+		body { font-size: 11pt; }
 		.layout { display: block; }
-		nav.toc, details.toc-mobile, .cmd button, .back { display: none; }
+		nav.toc, details.toc-mobile, .cmd button, .toolbar button, .back { display: none; }
 		main { max-width: none; padding: 0; }
-		.card, .table-wrap, dl.glossary, .flow .box, .lane { box-shadow: none; }
 		.card, .warn, .note, .lane, .flow, tr { break-inside: avoid; }
-		h2 { break-before: page; border-top: 0; padding-top: 0; }
+		h2 { break-before: page; }
 		h2:first-of-type { break-before: auto; }
 		h2, h3 { break-after: avoid; }
 		a { color: inherit; }
-		.cmd { background: #f2f2f2; color: #000; border: 1px solid #ccc; }
 	}
 </style>
 </head>
@@ -435,7 +470,7 @@
 	<dd>Blocks in <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code> between comments like <code>/* @gen:colors start */</code> and <code>/* @gen:colors end */</code>. <code>npm run theme</code> rewrites only what is between them. Edit outside them; never delete the markers, or the theme script stops with "missing markers".</dd>
 
 	<dt id="g-todo">_todo note</dt>
-	<dd>A key starting with an underscore in a seed file (<code>"_todo": "confirm phone"</code>). The seed skips it but lists it, so missing copy stays visible. <code>npm run check</code> and <code>npm run report</code> count them.</dd>
+	<dd>A key starting with an underscore in a seed file (<code>"_todo": "confirm phone"</code>). The seed skips it but lists it, so missing copy stays visible. <code>npm run check</code> and <code>npm run report</code> count only <code>_todo</code> as open work; any other note (<code>"_note": "..."</code>) is information: check lists it and never warns about it.</dd>
 
 	<dt id="g-agents">AGENTS.md</dt>
 	<dd>A short file that <code>npm run dev</code> (Next.js) writes and re-adds by itself, telling AI tools that this Next.js version differs from what they learned. <code>CLAUDE.md</code> imports it. Leave it alone and commit it with your work.</dd>
@@ -444,13 +479,16 @@
 	<dd>The three lists in <a href="#g-settings">settings</a>. <strong>Allow</strong>: Claude runs it without asking. <strong>Ask</strong>: Claude must get your OK each time. <strong>Deny</strong>: blocked. Anything on none of the lists asks by default. See <a href="#safety">Safety rails</a>.</dd>
 
 	<dt id="g-app-router">App Router</dt>
-	<dd>Next.js's way of making pages: each folder under <code>app/</code> with a <code>page.js</code> is a URL. The contact form's API is the one exception, still in the older <code>pages/api/</code> folder (decision 0015).</dd>
+	<dd>Next.js's way of making pages: each folder under <code>app/</code> with a <code>page.js</code> is a URL. The four API routes are the exception, still in the older <code>pages/api/</code> folder: <code>submitContactForm.js</code>, <code>formToken.js</code>, <code>insights/collect.js</code> and <code>insights/cleanup.js</code> (decision 0023). Draft mode's routes are in <code>app/api/draft-mode/</code>.</dd>
 
 	<dt id="g-branch">Branch, commit, push</dt>
 	<dd>Git words. A <strong>commit</strong> saves a snapshot of your files locally. A <strong>branch</strong> is a separate line of commits (work on one without touching <code>main</code>). A <strong>push</strong> sends commits to GitHub; for a client, that triggers a Vercel deploy. Claude never pushes.</dd>
 
 	<dt id="g-buttonlink">ButtonLink and its variants</dt>
-	<dd><code>components/ui/ButtonLink.js</code>, the one component for every button-style link. It has six named looks, the <strong>variants</strong>: <code>primary</code>, <code>secondary</code> and <code>tertiary</code>, each <code>-on-light</code> or <code>-on-dark</code>. <code>/theme</code> restyles them from the client's style guide (decision 0016); the names stay the same so everything else can rely on them.</dd>
+	<dd><code>components/ui/ButtonLink.js</code>, the one component for every button-style link. It has six named looks, the <strong>variants</strong>: <code>primary</code>, <code>secondary</code> and <code>tertiary</code>, each <code>-on-light</code> or <code>-on-dark</code>. The look lives in <code>components/ui/buttonStyles.js</code>, a plain module so server components can share it; <code>/theme</code> restyles that file from the client's style guide (decision 0026) and <code>ButtonLink.js</code> itself is never edited. The names stay the same so everything else can rely on them. Out of the box <code>tertiary</code> is a text link with an arrow (<code>public/images/icons/arrow-right.svg</code>, drawn in the text colour); <code>/theme</code> swaps in the guide's arrow or drops it.</dd>
+
+	<dt id="g-phonebutton">PhoneButton</dt>
+	<dd><code>components/ui/PhoneButton.js</code>, the starter's call button for any section. The number always comes from Studio → SEO Settings, so it is never typed into a section; the section passes only the words before it (<code>prefix</code>), a <code>variant</code> and a <code>location</code> for tracking. It is a plain link, not a ButtonLink, so a click counts once as <code>phone_click</code>. It shows nothing until SEO Settings has a phone number.</dd>
 
 	<dt id="g-claude-md">CLAUDE.md</dt>
 	<dd>The file Claude Code reads at the start of every session in this folder: the house rules (Tailwind limits, data conventions, schema rules, gotchas). Written so you can read it as a rulebook too. Each client adds its own notes in the "Client project" section at the bottom.</dd>
@@ -459,7 +497,7 @@
 	<dd>One client's copy of the starter, made by <code>npm run new-client</code>. Its own folder, git repo, Sanity project and Vercel project. Its <code>package.json</code> name is the client's slug, not <code>latz-starter</code>.</dd>
 
 	<dt id="g-insights">Client Insights (tracking)</dt>
-	<dd>What every site records from launch day so a dashboard can later show where leads come from and how visitors move (decision 0018, spec <code>docs/specs/07</code>, Phase 1). All first-party and cookieless. <code>InsightsCapture</code> (in <code>SiteShell</code>) remembers how a visitor found the site (UTM campaign links, Google/Facebook ad click IDs, the referring site) and the pages they view; the contact form saves that on the lead (Studio → submission → <strong>Source</strong> tab), and the client tracks each lead's <strong>Status</strong> (New, Contacted, Won, Lost) and job value. Clicks on buttons, phone and email links, form starts and 404s go to Vercel Analytics as custom events (Vercel Pro allows 2 properties per event, so each has 2 at most) and, with every page view, into the <a href="#g-journey-store">journey store</a>. Visitors with Do Not Track or Global Privacy Control on aren't recorded. A visit (session) is one tab, and a new one starts in the same tab when a new campaign arrives (different UTMs, click ID or referring site) or after 30 minutes without a page view; the same page is never counted twice in a row. A referrer from the site itself, its <code>*.vercel.app</code> URLs, localhost, or a domain in <code>data/config/insights.js</code> <code>ignoredReferrers</code> is not a new source: add your booking or payment provider's domain there (calendly.com is already in). Only a lead that was actually saved marks the visit converted. Nothing here can break a page or the form.</dd>
+	<dd>What every site records from launch day so a dashboard can later show where leads come from and how visitors move (decision 0025, spec <code>docs/specs/07</code>, Phase 1). All first-party and cookieless. <code>InsightsCapture</code> (in <code>SiteShell</code>) remembers how a visitor found the site (UTM campaign links, Google/Facebook ad click IDs, the referring site) and the pages they view; the contact form saves that on the lead (Studio → submission → <strong>Source</strong> tab), and the client tracks each lead's <strong>Status</strong> (New, Contacted, Won, Lost) and job value. Clicks on buttons, phone and email links, form starts and 404s go to Vercel Analytics as custom events (Vercel Pro allows 2 properties per event, so each has 2 at most) and, with every page view, into the <a href="#g-journey-store">journey store</a>. Visitors with Do Not Track or Global Privacy Control on aren't recorded. A visit (session) is one tab, and a new one starts in the same tab when a new campaign arrives (different UTMs, click ID or referring site) or after 30 minutes without a page view; the same page is never counted twice in a row. A referrer from the site itself, its <code>*.vercel.app</code> URLs, localhost, or a domain in <code>data/config/insights.js</code> <code>ignoredReferrers</code> is not a new source: add your booking or payment provider's domain there (calendly.com and the client's own preview host <code>&lt;slug&gt;.latzwebdesign.com</code> are already in). Only a lead that was actually saved marks the visit converted. Nothing here can break a page or the form.</dd>
 
 	<dt id="g-collection">Collection</dt>
 	<dd>A Sanity document type with many entries (testimonials, services, case studies), as opposed to a <a href="#g-singleton">singleton</a>.</dd>
@@ -474,7 +512,7 @@
 	<dd>How much Claude can hold in mind at once in one session: everything said, every file read, every command output. When it fills up, older parts get summarized and detail is lost. The context indicator in Claude Code shows how full it is.</dd>
 
 	<dt id="g-cors">CORS</dt>
-	<dd>A browser rule: a page on one web address may only talk to Sanity if Sanity's list of allowed addresses ("CORS origins") includes it. The embedded Studio needs its address listed with "Allow credentials" on. Each client allows exactly localhost, the live domain and www, no wildcards (decision 0006).</dd>
+	<dd>A browser rule: a page on one web address may only talk to Sanity if Sanity's list of allowed addresses ("CORS origins") includes it. The embedded Studio needs its address listed with "Allow credentials" on. Each client allows exactly localhost, the live domain, www and, during development only, its preview <code>https://&lt;slug&gt;.latzwebdesign.com</code> (removed at launch, B3). All set by <code>new-client</code>; no wildcards, never a vercel.app URL (decision 0021).</dd>
 
 	<dt id="g-dataset">Dataset</dt>
 	<dd>One named set of content inside a Sanity project. Every client has one, <code>production</code>, and it is public (anyone can read published content; writing needs a token).</dd>
@@ -492,7 +530,7 @@
 	<dd>How hard Claude thinks before answering, set in Claude Code's model picker. Higher effort is slower and costs more, and is worth it for hard problems.</dd>
 
 	<dt id="g-env">.env.local</dt>
-	<dd>The file with this project's secrets and settings: Sanity project ID, tokens, Resend key, client email. It lives only on your machine (git ignores it) and in Vercel's settings. Claude is blocked from reading it.</dd>
+	<dd>The file with this project's secrets and settings, the same names as <code>.env.example</code>: <code>NEXT_PUBLIC_SANITY_PROJECT_ID</code>, <code>NEXT_PUBLIC_SANITY_DATASET</code>, <code>SANITY_VIEWER_TOKEN</code>, <code>SANITY_API_TOKEN</code>, <code>RESEND_API_KEY</code>, <code>CLIENT_EMAIL</code>, <code>FORM_TOKEN_SECRET</code>, <code>NEXT_PUBLIC_SITE_URL</code>, <code>NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION</code> (optional), <code>CRON_SECRET</code>, and from launch <code>DATABASE_URL</code>. It lives only on your machine (git ignores it) and in Vercel's settings. Claude is blocked from reading it.</dd>
 
 	<dt id="g-eslint">ESLint (lint)</dt>
 	<dd>A tool that reads code and flags mistakes and rule breaks without running it. <code>npm run lint</code> checks the whole project; the <a href="#g-hook">lint hook</a> checks each file right after Claude edits it.</dd>
@@ -529,6 +567,8 @@
 
 	<dt id="g-clients-dir">LATZ_CLIENTS_DIR</dt>
 	<dd>A Windows environment variable on your machine naming the folder client projects live under (<code>C:/LatzWebDesign/CODE/Client-Code/latz-v2</code>). <code>new-client</code> creates each client at <code>&lt;LATZ_CLIENTS_DIR&gt;/&lt;year&gt;/&lt;client-slug&gt;</code>, so clients no longer sit next to the <a href="#g-starter">starter</a>. Not set: next to the starter. <code>--dir</code> overrides it. Restart VS Code and terminals after setting it.</dd>
+	<dt id="g-email-user">LATZ_EMAIL_USER</dt>
+	<dd>A Windows environment variable on your machine: your mailbox name on latzwebdesign.com (the part before the <code>@</code>). <code>new-client</code> prints each client's Resend login from it, the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code> (decision 0027). That address is only the Resend login and the inbox for your test submissions during the build; live forms always go to the client's inbox, and there is no catch-all. Not set: <code>new-client</code> warns and prints <code>&lt;you&gt;+&lt;slug&gt;</code>. Set it once in PowerShell, the same way as <a href="#g-clients-dir">LATZ_CLIENTS_DIR</a>: <code>[Environment]::SetEnvironmentVariable('LATZ_EMAIL_USER', '&lt;you&gt;', 'User')</code>, then restart VS Code and terminals.</dd>
 
 	<dt id="g-latzstarter">latzStarter</dt>
 	<dd>A field in a client's <code>package.json</code>: <code>{ version, commit }</code> of the starter it was copied from. <code>/promote</code> uses it to see what the starter has gained since.</dd>
@@ -537,7 +577,7 @@
 	<dd>A view inside Sanity Studio that shows the real site next to the editor, in <a href="#g-draft-mode">draft mode</a>. Click text on the page to jump to the field that holds it. Each page must be listed in <code>sanity/presentation.js</code> for this to work (<code>new-page</code> does it).</dd>
 
 	<dt id="g-node">Node, nvm, PATH</dt>
-	<dd><strong>Node</strong> runs all the JavaScript tooling (needs 22.12 or newer). <strong>nvm</strong> switches between Node versions in a terminal. The Windows <strong>PATH</strong> is the list of places Windows looks for programs. Claude Code's hooks use the Node on the PATH, not nvm's, which is why Node must be installed system-wide.</dd>
+	<dd><strong>Node</strong> runs all the JavaScript tooling (Node 24, pinned in <code>package.json</code>). <strong>nvm</strong> switches between Node versions in a terminal. The Windows <strong>PATH</strong> is the list of places Windows looks for programs. Claude Code's hooks use the Node on the PATH, not nvm's, which is why Node must be installed system-wide.</dd>
 
 	<dt id="g-npm-ci">npm ci</dt>
 	<dd>Installs exactly the package versions in <code>package-lock.json</code>, from scratch. <code>npm install</code> can change versions; <code>npm ci</code> never does. Refuses to run on a Node that's too old (<code>engine-strict</code> in <code>.npmrc</code>).</dd>
@@ -582,7 +622,7 @@
 	<dd>A written workflow Claude follows, in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, started by typing its name (<code>/theme</code>). These skills run only when you type them, never on Claude's own initiative (decision 0008). See <a href="#skills">section 4</a>.</dd>
 
 	<dt id="g-spam-guard">Spam guard</dt>
-	<dd>What keeps bots out of the contact form, all on the site's own server, with no outside service and nothing for the visitor to click (decision 0017). A hidden <strong>honeypot</strong> field that only bots fill in (they get a fake "sent", nothing is emailed or stored), a signed <strong>timer token</strong> (a submit under 2 seconds after the page loaded counts as a bot; it needs <code>FORM_TOKEN_SECRET</code> in <code>.env.local</code> and Vercel), strict checks on every field, and a small <strong>score</strong> that blocks obvious junk with a "please call or email us" message. Blocks show up in the Vercel logs as <code>[form-guard]</code>. The honeypot must never be filled by browser autofill (Chrome once filled the old <code>company_website</code> from a saved address and real leads were silently dropped), so its name is random per client (<code>f_</code> + 6 characters, set by <code>new-client</code>), its label is "Leave this field empty", and it is <code>inert</code> with the password-manager opt-outs. Keep the honeypot as is when restyling the form: <code>npm run check</code> blocks launch without it, if it isn't <code>inert</code>, or if its name or label uses an autofill word.</dd>
+	<dd>What keeps bots out of the contact form, all on the site's own server, with no outside service and nothing for the visitor to click (decision 0024). A hidden <strong>honeypot</strong> field that only bots fill in (they get a fake "sent", nothing is emailed or stored), a signed <strong>timer token</strong> (a submit under 2 seconds after the page loaded counts as a bot; it needs <code>FORM_TOKEN_SECRET</code> in <code>.env.local</code> and Vercel), strict checks on every field, and a small <strong>score</strong> that blocks obvious junk with a "please call or email us" message. Blocks show up in the Vercel logs as <code>[form-guard]</code> lines with <code>blocked:true</code> and the reason; a scored message that still went through logs <code>blocked:false</code> with its score. The honeypot must never be filled by browser autofill (Chrome once filled the old <code>company_website</code> from a saved address and real leads were silently dropped), so its name is random per client (<code>f_</code> + 6 characters, set by <code>new-client</code>), its label is "Leave this field empty", and it is <code>inert</code> with the password-manager opt-outs. Keep the honeypot as is when restyling the form: <code>npm run check</code> blocks launch without it, if it isn't <code>inert</code>, or if its name or label uses an autofill word.</dd>
 
 	<dt id="g-starter">Starter</dt>
 	<dd>This template repo. Its <code>package.json</code> name is <code>latz-starter</code>, which is how scripts and skills know they are in it (and refuse to do client work there). It changes only through <code>/promote</code> or a release build (decision 0010).</dd>
@@ -591,7 +631,7 @@
 	<dd>Invisible characters Sanity adds to text in draft mode, so Live Preview knows which field each piece of text came from. Harmless on screen, but they break code that compares text (<code>if (style === 'dark')</code>), so such values are wrapped in <code>stegaClean()</code>.</dd>
 
 	<dt id="g-stub">Stub, stub marker</dt>
-	<dd>A <strong>stub</strong> is a placeholder file a script creates for Claude to fill in. Section stubs start with the line <code>// @stub new-section</code>, the <strong>stub marker</strong>. <code>/section</code> deletes it once the component is real; <code>npm run report</code> reads it to tell built from unbuilt. The same idea for buttons: <code>// STARTER TEMPLATE BUTTON</code> on line 1 of <code>ButtonLink.js</code> means the buttons aren't styled yet.</dd>
+	<dd>A <strong>stub</strong> is a placeholder file a script creates for Claude to fill in. Section stubs start with the line <code>// @stub new-section</code>, the <strong>stub marker</strong>. <code>/section</code> deletes it once the component is real; <code>npm run report</code> reads it to tell built from unbuilt. The same idea for buttons: <code>// STARTER TEMPLATE BUTTON</code> on line 1 of <code>buttonStyles.js</code> means the buttons aren't styled yet.</dd>
 
 	<dt id="g-subagent">Subagent</dt>
 	<dd>A separate Claude that a session hands one job to, with its own instructions and tools. This setup has one, the <code>reviewer</code>: read-only, and it didn't write the code it reviews.</dd>
@@ -600,7 +640,7 @@
 	<dd>Font sizes in this setup come only from <code>h1</code>–<code>h6</code> and classes like <code>.text-paragraph</code> defined in <code>app/globals.css</code>. Tailwind's <code>text-lg</code> does nothing here. Every one of them takes its color from one variable, <code>--heading-color</code>.</dd>
 
 	<dt id="g-token">Token</dt>
-	<dd>A password-like key for Sanity's API. Two per client: a <strong>viewer</strong> token (<code>SANITY_VIEWER_TOKEN</code>, reads drafts for Live Preview) and an <strong>editor</strong> token (<code>SANITY_API_TOKEN</code>, writes contact-form submissions and seeds). Neither is ever in code or public (decision 0005).</dd>
+	<dd>A password-like key for Sanity's API. Two per client: a <strong>viewer</strong> token (<code>SANITY_VIEWER_TOKEN</code>, reads drafts for Live Preview) and an <strong>editor</strong> token (<code>SANITY_API_TOKEN</code>, writes contact-form submissions and seeds; <code>check -- --launch</code> also uses it to look for public leads). Neither is ever in code or public (decision 0022).</dd>
 
 	<dt id="g-turbopack">Turbopack</dt>
 	<dd>The bundler Next.js 16 uses by default: the part that turns the source files into what the browser loads.</dd>
@@ -611,116 +651,122 @@
 
 <!-- ============ 3. FLOW ============ -->
 <h2 id="flow">3. Starting a client, start to finish</h2>
-<p>The order matters: each step uses what the previous one made. The tick-box version is <a href="/start-here" data-file="START-HERE.html">START-HERE</a>.</p>
-<p>It runs in two parts. <strong>Part A, development</strong> (steps 1–11): the project lives on your Vercel Hobby account with <strong>no Neon</strong>, so there is no <code>DATABASE_URL</code> and <code>npm run check</code> warns about the journey store (expected, never a blocker). <strong>Part B, launch</strong> (step 12): the project moves to the client's Vercel Pro team, and Neon is added there, after the move, because integrations don't travel with a transfer. The full runbook is <code>docs/specs/09-client-setup-runbook.md</code>.</p>
+<p>The order matters: each step uses what the previous one made. The step IDs are the runbook's (<code>docs/specs/09-client-setup-runbook.md</code>, the source of truth for setup), and the same in START-HERE, the README and CLAUDE.md. The tick-box version is <a href="/start-here" data-file="START-HERE.html">START-HERE</a>.</p>
+<p>It runs in two parts. <strong>Part A, development</strong> (A0–A6): the project lives on your Vercel Hobby account, on the preview subdomain <code>&lt;slug&gt;.latzwebdesign.com</code>, with <strong>no Neon</strong>, so there is no <code>DATABASE_URL</code> and <code>npm run check</code> warns about the journey store and the empty sending domain (expected, never a blocker). Emails go out from Resend's test sender until the client's <code>mail.</code> domain is verified at final review (A6). <strong>Part B, launch</strong> (B1–B6): the project moves to the client's Vercel Pro team, Neon is added there after the move (integrations don't travel with a transfer), the site goes live on <code>www.&lt;domain&gt;</code>, and <code>npm run check -- --launch</code> runs last, at B4.</p>
+
+<div class="card" id="step-plan">
+	<h3>A0. Plan the build <span class="tag you">You</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Before A1 and before the proposal: list the site's pages and features and mark each <strong>Standard</strong> (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages) or <strong>Custom</strong> (extra forms, payments such as Square, e-commerce such as Shopify, booking, embeds or APIs, member areas). For each Custom item: who owns the data, the client's accounts and third-party fees (they go in the proposal), env vars, lead and tracking impact, manual launch checks.</div>
+		<div>Behind it</div><div>The starter ships the template at <code>docs/build-plan.md</code>, so every client folder has it after A1: fill it in, delete its marker line, and add a short summary under "Client project" in <code>CLAUDE.md</code>. <code>npm run docs</code> shows whether it's filled in and lists any <code>&lt;...&gt;</code> slot still unfilled; <code>npm run check</code> warns while it isn't filled in, and <code>check -- --launch</code> blocks. <code>/schema</code> designs around the Custom items (who owns the data especially), or asks about custom pieces when the plan isn't filled in.</div>
+		<div>Check</div><div>Client-specific: never change the starter for one client. When the same Custom item shows up on a second client, <code>/promote</code> the generic version so it becomes Standard. <code>check -- --launch</code> doesn't read the plan yet: its manual checks are yours. Full step: runbook A0.</div>
+	</div>
+</div>
 
 <div class="card" id="step-new-client">
-	<h3>Step 1. Create the client project <span class="tag you">You</span> <span class="tag script">Script</span></h3>
+	<h3>A1. Create the client project <span class="tag you">You</span> <span class="tag script">Script</span></h3>
 	<div class="kv">
-		<div>You do</div><div>From the starter folder (on <code>main</code>, pulled): <code>npm run new-client -- --name "Client Name" --domain clientdomain.com</code>. The script prints the target folder first: <code>&lt;<a href="#g-clients-dir">LATZ_CLIENTS_DIR</a>&gt;/&lt;current year&gt;/&lt;client-slug&gt;</code> (the year folder is created if needed), or next to the starter if the variable isn't set; <code>--dir</code> always wins. Then open the new folder in VS Code and trust it.</div>
-		<div>Behind it</div><div><code>scripts/new-client.mjs</code> copies the starter's committed files of the current branch, sets the client name in <code>package.json</code>, <code>sanity/branding.js</code> and <code>data/config/contact.js</code>, writes a random <a href="#g-spam-guard">spam-honeypot</a> name (<code>f_</code> + 6 characters, never a word browser autofill fills) into <code>contactConfig.spam.honeypotField</code>, records <code>latzStarter</code>, removes the starter-only scripts (<code>new-client</code>, <code>bump</code>), runs <code>npm ci</code>, then in Sanity creates the organization (or uses <code>--org &lt;id&gt;</code>), project, dataset, CORS origins and both tokens, writes <code>.env.local</code> (with freshly generated <code>FORM_TOKEN_SECRET</code> and <code>CRON_SECRET</code>, and <code>NEXT_PUBLIC_SITE_URL</code> from <code>--domain</code>; it warns when <code>--domain</code> is missing), and makes the first commit. Nothing is pushed.</div>
-		<div>Check</div><div>The output shows the starter version you expect, the honeypot name, the project, CORS for localhost, both tokens, both secrets and "Committed on main". <code>npm run dev</code>: the site loads with placeholder content, <code>/latz-studio</code> lets you log in. Add <code>RESEND_API_KEY</code> and <code>CLIENT_EMAIL</code> to <code>.env.local</code>; the Resend "from" domain must be verified in that account. <strong>No <code>DATABASE_URL</code> during development, and never an empty <code>DATABASE_URL=</code> line</strong>: it comes from Neon at launch (step 12, B2). Every account the client gets (code, Sanity, Vercel Hobby then Pro, Neon Free at launch, Resend) and the test-client setup are in <code>docs/specs/09-client-setup-runbook.md</code>.</div>
+		<div>You do</div><div>From the starter folder (on <code>main</code>, pulled): <code>npm run new-client -- --name "Client Name" --domain clientdomain.com</code> (the live domain, without www). The script prints the target folder first: <code>&lt;<a href="#g-clients-dir">LATZ_CLIENTS_DIR</a>&gt;/&lt;current year&gt;/&lt;client-slug&gt;</code> (the year folder is created if needed), or next to the starter if the variable isn't set; <code>--dir</code> always wins. It also prints the client's Resend login, the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>, from <a href="#g-email-user">LATZ_EMAIL_USER</a> (unset: a warning and the PowerShell line that sets it). It deletes the <code>http://localhost:3333</code> CORS origin Sanity adds to every new project (this Studio is embedded at <code>localhost:3000/latz-studio</code>), repeats any starter warning (not on main, uncommitted changes) above <code>Done.</code>, prints paths with forward slashes, and its next steps end with "fill in <code>docs/build-plan.md</code>" (A0). Then open the new folder in VS Code and trust it.</div>
+		<div>Behind it</div><div><code>scripts/new-client.mjs</code> copies the starter's committed files of the current branch, sets the client name in <code>package.json</code>, <code>sanity/branding.js</code> and <code>data/config/contact.js</code>, writes a random <a href="#g-spam-guard">spam-honeypot</a> name (<code>f_</code> + 6 characters, never a word browser autofill fills) into <code>contactConfig.spam.honeypotField</code>, records <code>latzStarter</code>, removes the starter-only scripts (<code>new-client</code>, <code>bump</code>), runs <code>npm ci</code>, then in Sanity creates the organization (or uses <code>--org &lt;id&gt;</code>), project, dataset, the <a href="#g-cors">CORS origins</a> (localhost, apex, www and the preview <code>https://&lt;slug&gt;.latzwebdesign.com</code>, decision 0021) and both tokens, writes <code>.env.local</code> (with freshly generated <code>FORM_TOKEN_SECRET</code> and <code>CRON_SECRET</code>, and <code>NEXT_PUBLIC_SITE_URL=https://www.&lt;domain&gt;</code> from <code>--domain</code>; it warns when <code>--domain</code> is missing), and makes the first commit. Nothing is pushed.</div>
+		<div>Check</div><div>The output shows the starter version you expect, <code>✓ Spam honeypot field: f_…</code>, the project, a <code>✓ CORS:</code> line per origin, both tokens, both secrets and "Committed on main". Every account the client gets and the test-client setup are in the runbook.</div>
+	</div>
+</div>
+
+<div class="card" id="step-env">
+	<h3>A2. Local env and the client's Resend account <span class="tag you">You</span> <span class="tag web">Browser</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Sign up a new Resend account (free) as the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code> that <code>new-client</code> printed (from <a href="#g-email-user">LATZ_EMAIL_USER</a>; it lands in your own inbox, the client does nothing, and there is no catch-all) and create a <strong>Full access</strong> API key. In <code>.env.local</code>: <code>RESEND_API_KEY</code> = that key, <code>CLIENT_EMAIL</code> = the same plus address (only the Resend login and your test inbox during the build; live forms always go to the client's inbox, set at B3). <strong>No <code>DATABASE_URL</code> during development, and never an empty <code>DATABASE_URL=</code> line</strong>: it comes from Neon at launch (B2).</div>
+		<div>Behind it</div><div>One Resend account per client, on a plus address (decision 0027). While <code>contactConfig.email.fromDomain</code> is empty the form is in <strong>test mode</strong>: it sends from <code>onboarding@resend.dev</code>, which Resend only delivers to the account's own address, so <code>CLIENT_EMAIL</code> has to be that address. Notification only; the auto-response is skipped and logged.</div>
+		<div>Check</div><div><code>npm run dev</code>: the site loads with placeholder content, <code>/latz-studio</code> lets you log in, and a test submit emails the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>.</div>
 	</div>
 </div>
 
 <div class="card" id="step-dev-project">
-	<h3>Step 1b. GitHub and the Vercel dev project (Hobby) <span class="tag you">You</span> <span class="tag web">Browser</span></h3>
+	<h3>A3–A4. GitHub and the Vercel dev project (Hobby) <span class="tag you">You</span> <span class="tag web">Browser</span></h3>
 	<div class="kv">
-		<div>You do</div><div>A private GitHub repo, added as <code>origin</code>, <code>main</code> pushed. In <strong>your Hobby account</strong>: import the repo, copy every <code>.env.local</code> value into Production, Preview and Development, and set <code>NEXT_PUBLIC_SITE_URL</code> to the <code>https://&lt;project&gt;.vercel.app</code> URL. On the <strong>Optional Integrations</strong> screen <strong>skip all three</strong>: Neon comes at launch, Sanity is already set up by <code>new-client</code> (the integration would make duplicates), Resend uses the client's own key. Add the exact vercel.app URL to Sanity CORS with credentials. Deployment Protection is your choice during dev (Only Preview Deployments if the client reviews the dev URL). To match your local Node 22, set <code>"engines": { "node": "22.x" }</code> in that client's <code>package.json</code>.</div>
-		<div>Check</div><div>The vercel.app URL loads and <code>/latz-studio</code> logs in there. <strong>Never add <code>DATABASE_URL</code></strong> to Vercel by hand, not even empty: an empty one blocks the Neon integration at launch. Hobby shows page views only, no custom events.</div>
+		<div>You do</div><div><strong>A3:</strong> a private GitHub repo, added as <code>origin</code>, <code>main</code> pushed. <strong>A4:</strong> in <strong>your Hobby account</strong>, import the repo, copy every <code>.env.local</code> value (they land in Production and Preview; <code>CRON_SECRET</code> is set here, once), then set <code>NEXT_PUBLIC_SITE_URL</code> to <code>https://&lt;slug&gt;.latzwebdesign.com</code> (overriding the www value; www comes back at B3). On the <strong>Optional Integrations</strong> screen <strong>skip all three</strong>: Neon comes at launch, Sanity is already set up by <code>new-client</code> (the integration would make duplicates), Resend's key is already in the env vars. Settings → Domains → add <code>&lt;slug&gt;.latzwebdesign.com</code> (no DNS step: <code>*.latzwebdesign.com</code> has a wildcard record). CORS needs nothing: <code>new-client</code> added the preview origin. Deployment Protection is your choice during dev (Standard Protection if the client reviews the preview). Node needs nothing: <code>package.json</code> pins <code>"engines": { "node": "24.x" }</code> and Vercel follows it.</div>
+		<div>Check</div><div>The preview loads and <code>/latz-studio</code> logs in there. <code>https://&lt;slug&gt;.latzwebdesign.com/design</code> loads with the ✦ badge (the preview is a design host; first test on a real host, so a 404 here means the host gate needs fixing). It's noindexed (<code>proxy.js</code> sends <code>X-Robots-Tag: noindex</code> on <code>*.latzwebdesign.com</code> and <code>*.vercel.app</code>). Clients never see a vercel.app URL. <strong>Never add <code>DATABASE_URL</code></strong> to Vercel by hand, not even empty: an empty one blocks the Neon integration at launch. Hobby shows page views only, no custom events.</div>
 	</div>
 </div>
 
+<p>A5 is the build itself, A5.1 to A5.6:</p>
+
 <div class="card" id="step-docs">
-	<h3>Step 2. Put the source material in <code>docs/</code> <span class="tag you">You</span></h3>
+	<h3>A5.1. Put the source material in <code>docs/</code> <span class="tag you">You</span></h3>
 	<div class="kv">
-		<div>You do</div><div>Figma screenshots, one per section, named <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code> (for example <code>01-home-page-landing-hero.png</code>). The style guide in <code>docs/style-guide/</code>. Optional: overview, wireframe, content draft, design brief.</div>
-		<div>Behind it</div><div><code>npm run docs</code> reads the folder and shows every page and section it found, what each maps to (schema group, component), which background docs it found, and any misnamed screenshot.</div>
+		<div>You do</div><div>Figma screenshots, one per section, named <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code> (for example <code>01-home-page-landing-hero.png</code>). The style guide in <code>docs/style-guide/</code>. Optional: overview, wireframe, content draft, design brief. The build plan from A0 in <code>docs/build-plan.md</code>.</div>
+		<div>Behind it</div><div><code>npm run docs</code> reads the folder and shows every page and section it found, what each maps to (schema group, component), which background docs it found, whether the build plan is filled in, and any misnamed screenshot.</div>
 		<div>Check</div><div><code>npm run docs</code> lists no problems. The file name is the contract (decision 0013): the scripts derive everything from it.</div>
 	</div>
 </div>
 
 <div class="card" id="step-theme">
-	<h3>Step 3. Design system: <code>/theme</code> <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
+	<h3>A5.2. Design system: <code>/theme</code>, then check <code>/design</code> <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
 	<div class="kv">
-		<div>You do</div><div>Type <code>/theme</code>. Check the token summary (colors, fonts, type sizes) and approve. Later, check the buttons.</div>
-		<div>Behind it</div><div>Claude reads the style guide and writes <code>docs/style-guide/tokens.json</code>, then pauses. After your OK it runs <code>npm run theme</code>, which rewrites the <a href="#g-gen">@gen regions</a> of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code>. Then Claude restyles <code>components/ui/ButtonLink.js</code> from the guide's buttons, deletes its marker line, and pauses again.</div>
-		<div>Check</div><div>See step 4.</div>
-	</div>
-</div>
-
-<div class="card" id="step-design">
-	<h3>Step 4. Check <code>/design</code> <span class="tag you">You</span></h3>
-	<div class="kv">
-		<div>You do</div><div>Open <code>localhost:3000/design</code>: the Buttons, Colors and Typography tabs show this client's real system.</div>
+		<div>You do</div><div>Type <code>/theme</code>. Check the token summary (colors, fonts, type sizes) and approve. Later, check the buttons. Then open <code>localhost:3000/design</code>: the Buttons, Colors and Typography tabs show this client's real system.</div>
+		<div>Behind it</div><div>Claude reads the style guide and writes <code>docs/style-guide/tokens.json</code>, then pauses. After your OK it runs <code>npm run theme</code>, which rewrites the <a href="#g-gen">@gen regions</a> of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code> and <code>data/config/theme.js</code> (the <code>/design</code> preview and the contact emails' colors, <code>emailColors</code>). Then Claude restyles <code>components/ui/buttonStyles.js</code> from the guide's buttons (and the arrow file, if the guide has one), deletes its marker line, and pauses again.</div>
 		<div>Check</div><div>Hexes match the guide, type sizes look right on desktop and phone, every button variant reads on its background. Fix now: every section is built on top of this.</div>
 	</div>
 </div>
 
 <div class="card" id="step-schema">
-	<h3>Step 5. Content structure: <code>/schema</code> <span class="tag claude">Claude</span> <span class="tag you">You decide</span></h3>
+	<h3>A5.3. Content structure: <code>/schema</code> <span class="tag claude">Claude</span> <span class="tag you">You decide</span></h3>
 	<div class="kv">
 		<div>You do</div><div>Type <code>/schema</code>. Read the analysis and answer its behavior questions (what's editable, what's a collection, who edits what). Approve each of the three phases.</div>
-		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code>. <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
+		<div>Behind it</div><div><strong>Analysis</strong>: pages, sections, collections, where background docs disagree with Figma, copy state, the build plan's Custom items (who owns the data), shared components. <strong>Phase 1</strong>: <code>npm run new-page</code> per page, then the real schema fields, plus the seed files in <code>docs/seed/</code> (always one for SEO Settings too: the business facts the design shows, such as name, phone, address and opening hours). <strong>Phase 2</strong>: the queries. <strong>Phase 3</strong>: the page files and <code>sanity/presentation.js</code>.</div>
 		<div>Check</div><div>After Phase 1, open <code>/latz-studio</code> and look for red or yellow warnings on each new document (the build can't see these). Read the seed files like you read the schemas. After Phase 3, every route loads.</div>
 	</div>
 </div>
 
 <div class="card" id="step-seed">
-	<h3>Step 6. Seed the copy <span class="tag you">You</span> <span class="tag script">Script</span></h3>
+	<h3>A5.4. Seed the copy <span class="tag you">You</span> <span class="tag script">Script</span></h3>
 	<div class="kv">
 		<div>You do</div><div><code>npm run seed -- --dry-run</code>, read it, then <code>npm run seed</code>.</div>
-		<div>Behind it</div><div><code>scripts/seed.mjs</code> reads <code>docs/seed/*.json</code> and the token from <code>.env.local</code>, fills only empty fields, and publishes. It lists every Studio draft it touched and every image it skipped (images go in by hand in Studio for now).</div>
+		<div>Behind it</div><div><code>scripts/seed.mjs</code> reads <code>docs/seed/*.json</code> and the token from <code>.env.local</code>, fills only empty fields, and publishes. It lists every Studio draft it touched and every image it skipped (images go in by hand in Studio for now). It never writes leads: they come only from the contact API (decision 0019). One bad file stops the whole run, by design: every problem is listed and nothing is written for any file (fix it, or seed the good ones by name, <code>npm run seed -- home about</code>). It refuses an empty Portable Text block (<code>{ "_type": "block" }</code> with no text), naming the file, document and field. A collection file never takes a page slug (<code>services.json</code> is the services page; the items go in <code>service-items.json</code>). Field names are read from the literal <code>name: '...'</code> in the schema files: a name a helper builds is reported as not in the schema and skipped. Details: <code>.claude/skills/schema/seed.md</code>.</div>
 		<div>Check</div><div>Open <code>/latz-studio</code>: the copy is there. A second dry run says "nothing to do".</div>
 	</div>
 </div>
 
 <div class="card" id="step-section">
-	<h3>Step 7. Build each section: <code>/section</code> <span class="tag claude">Claude</span></h3>
+	<h3>A5.5. Build each section: <code>/section</code>, localhost, <code>/review</code>, <code>/retro</code> <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
 	<div class="kv">
-		<div>You do</div><div>Type <code>/section home landing-hero</code> (page, then section; a loose name like <code>hero</code> works if it's unique).</div>
-		<div>Behind it</div><div>Claude reads that one screenshot, the page's query and schema, and the client's real design system. <code>npm run new-section</code> creates the component stub and places it on the page in screenshot order. Claude builds the real component, runs build and lint, then <code>npm run report -- &lt;page&gt;</code> to prove the section reads <code>done</code>.</div>
-		<div>Check</div><div>The note it ends with says what to look at on localhost.</div>
+		<div>You do</div><div>Type <code>/section home landing-hero</code> (page, then section; a loose name like <code>hero</code> works if it's unique). Check it on localhost, type <code>/review</code>, say which findings to fix. Repeat per section. At the end of a session, <code>/retro</code>.</div>
+		<div>Behind it</div><div>Claude reads that one screenshot, the page's query and schema, and the client's real design system. <code>npm run new-section</code> creates the component stub and places it on the page in screenshot order. Claude builds the real component, runs build and lint, then <code>npm run report -- &lt;page&gt;</code> to prove the section reads <code>done</code>. <code>/review</code> is a separate, read-only reviewer that checks the change against your own words and the house rules. <code>/retro</code> turns the corrections you made into lasting rules (see <a href="#skill-retro">/retro</a>).</div>
+		<div>Check</div><div>Compare against the screenshot at phone width and the widest design width: layout, spacing, type, image crops, hover and motion. If the section is editable, change a word in Live Preview and see it update. <code>npm run report</code> any time: what is built, section by section.</div>
 	</div>
 </div>
 
-<div class="card" id="step-localhost">
-	<h3>Step 8. Check it on localhost <span class="tag you">You</span></h3>
-	<p>Compare against the screenshot at phone width and the widest design width: layout, spacing, type, image crops, hover and motion. If the section is editable, change a word in Live Preview and see it update.</p>
+<div class="card" id="step-settings">
+	<h3>A5.6. Per-client settings <span class="tag you">You</span></h3>
+	<p>The business name needs nothing in most cases: <code>new-client</code> already replaced <code>CLIENT_NAME</code> (<code>studioTitle</code>, the emails' <code>branding.name</code>); change it only if the name differs, and keep it the same as SEO Settings → Site Name. The contact emails are already branded: their colors come from the theme (<code>emailColors</code> in <code>data/config/theme.js</code>), only the logo from SEO Settings → Email Logo; send one test submission and check the HTML and plain-text parts. The share image goes in SEO Settings → <strong>Default OG Image</strong> (at least 1200x630; B3 has the full rule). Then: <code>sanity/branding.js</code> (Studio title, CMS guide link; the logo comes from <code>npm run icons</code>, below); the site logo files in <code>public/images/logos/</code> (the footer has its own <code>footer</code> slot in <code>components/lib/Logo.js</code>, pointing at the main logo until the design gives the footer a different one; every logo's alt is "&lt;site name&gt; home" from SEO Settings; <code>business-name.png</code> is also the logo search engines get, in the JSON-LD); SEO Settings' Default Title and the home page's SEO title, both <strong>full titles, brand included</strong> (the Title Template is added to every other page, never to home); <code>public/cms-guide.html</code>, which uses the labels the Studio shows (the <strong>Edit Content</strong> tool, the <strong>Leads</strong> list) and must include the <strong>Leads</strong> section (Status, job value, notes, the Source tab, UTM links); <code>data/config/contact.js</code> (fields, copy, <code>email.timeZone</code>; leave <code>email.fromDomain</code> empty, A6 writes it); <code>data/config/insights.js</code> (add a booking/payment provider's domain to <code>ignoredReferrers</code> if visitors come back from one; calendly.com and the client's preview host are already there); <code>data/config/redirects.mjs</code>; the privacy policy's effective date; the favicon set and the Studio logo from one square brand mark (the only ask of the designer: <strong>"export the square mark (icon only, no wordmark) as a PNG"</strong>, transparent or on its own background; the <strong>Studio logo rule</strong>: the square mark on a contrasting rounded square, never the wordmark, since Studio shows it at 25 × 25; save it as <code>public/images/logos/brand-mark.png</code>, then <code>npm run icons</code> after <code>/theme</code>, which also writes <code>public/cms/client-logo.png</code> and <code>app/apple-icon.png</code> as the tile (a transparent mark centred on the first theme color with 3:1 contrast against it, else white or the dark slot; a mark on a solid background as is) and points <code>branding.logoUrl</code> at it). <code>npm run check</code> during the build shows what's still open (blockers exit 1; the launch items are warnings until B4).</p>
 </div>
 
-<div class="card" id="step-review">
-	<h3>Step 9. <code>/review</code>, then fix <span class="tag claude">Claude</span> <span class="tag you">You pick</span></h3>
-	<p>Type <code>/review</code>. A separate, read-only reviewer checks the change against your own words and the house rules. You say which findings to fix ("fix 1 and 3"). Repeat steps 7–9 per section.</p>
-</div>
-
-<div class="card" id="step-retro">
-	<h3>Step 10. <code>/retro</code> at the end of a session <span class="tag claude">Claude</span> <span class="tag you">You approve</span></h3>
-	<p>Turns the corrections you made this session into lasting rules, so the same mistake doesn't come back. See <a href="#skill-retro">/retro</a>.</p>
-</div>
-
-<div class="card" id="step-check">
-	<h3>Step 11. Report and pre-launch check <span class="tag you">You</span> <span class="tag script">Script</span></h3>
-	<p><code>npm run report</code> any time: what is built, section by section. Before launch: <code>npm run check</code> (exits with an error while a blocker remains; it also connects to the journey database and shows its tables and session count, so a wrong <code>DATABASE_URL</code> or a skipped <code>insights-db</code> shows up as a warning; during development, before Neon exists, a missing <code>DATABASE_URL</code> is a warning too, never a blocker), then <code>npm run build</code> and <code>npm run lint</code>. Also fill in the per-client settings: <code>sanity/branding.js</code> (Studio logo, CMS guide link), <code>public/cms-guide.html</code>, <code>data/config/contact.js</code>, <code>data/config/insights.js</code> (add your booking/payment provider's domain to <code>ignoredReferrers</code> if visitors come back from one; calendly.com is already there), <code>data/config/redirects.mjs</code>.</p>
+<div class="card" id="step-email-domain">
+	<h3>A6. Sending domain (final review) <span class="tag you">You</span> <span class="tag script">Script</span></h3>
+	<div class="kv">
+		<div>You do</div><div>Once you have DNS access: <code>npm run email-domain</code>, enter the 4 printed records (TXT <code>resend._domainkey.mail</code>, MX + TXT <code>send.mail</code>, CNAME <code>rsend.mail</code> → <code>send.forge.rmta.net</code>) in the client domain's DNS exactly as printed (names relative to the domain, shortest TTL; keep the client's DMARC, never a second <code>_dmarc</code>), check them with the DNS rule (<code>nslookup -type=TXT &lt;domain&gt; 8.8.8.8</code> and <code>nslookup -type=TXT _dmarc.&lt;domain&gt; 8.8.8.8</code> return the SPF and DMARC; never trust the registrar screen or its presets, add root SPF, <code>_dmarc</code> and a null <code>_domainkey</code> as custom TXT records, delete a leftover wildcard CNAME), then <code>npm run email-domain -- --verify</code> until it says verified (under a minute to an hour). Commit and push <code>data/config/contact.js</code>.</div>
+		<div>Behind it</div><div><code>scripts/email-domain.mjs</code> reads <code>RESEND_API_KEY</code> (full access) and <code>NEXT_PUBLIC_SITE_URL</code> from <code>.env.local</code> (<code>--domain</code> overrides), adds <code>mail.&lt;domain&gt;</code> to the client's Resend account only if missing, and prints its records as registrar-ready blocks (Type, Name relative to the client's domain, Priority for MX, Data). <code>--verify</code> asks Resend to check and, once verified, writes <code>email.fromDomain</code>; otherwise it exits 1 and changes nothing. Only the <code>mail.</code> subdomain is touched, so the client's current site and email keep working. It refuses latzwebdesign.com, resend.dev and vercel.app, and the starter. You only: it writes to Resend and to <code>contact.js</code>.</div>
+		<div>Check</div><div>A test submit's notification comes from <code>forms@mail.&lt;domain&gt;</code>. The auto-response is a paid add-on, off by default: only sent when <code>features.autoResponseEmail</code> is on and the lead gave an email.</div>
+	</div>
 </div>
 
 <div class="card" id="step-launch">
-	<h3>Step 12. Launch (Part B) <span class="tag you">You</span> <span class="tag web">Browser</span></h3>
+	<h3>B1–B6. Launch (Part B) <span class="tag you">You</span> <span class="tag web">Browser</span></h3>
 	<p>The project moves to the client's Vercel Pro team and Neon is added there, in this order. The full runbook with every gotcha is <code>docs/specs/09-client-setup-runbook.md</code>; the tick-box version is <a href="/start-here" data-file="START-HERE.html">START-HERE</a> B1–B6.</p>
 	<ol>
-		<li><strong>B1. Move to the client's Pro team:</strong> the client's Vercel team on Pro (you're a member). Dev project → Settings → General → <strong>Transfer</strong> → the client's team. Env vars, deployments and domains come along; <strong>integrations don't</strong>, which is why Neon comes next and not during development. Check Settings → Environment Variables in the new team. If a transfer gives trouble, import the GitHub repo fresh in the client's team and re-enter the env vars from <code>.env.local</code>.</li>
-		<li><strong>B2. Neon:</strong> client's team → project → Storage → Create Database → Neon. Region Washington, D.C. (East, next to <code>iad1</code>), Managed Better Auth off, Realtime off, Free plan, all three environments, custom prefix empty (a prefix renames <code>DATABASE_URL</code>). If it reports an existing <code>DATABASE_URL</code>, delete that variable in Settings → Environment Variables and retry. Only <code>DATABASE_URL</code> is used; ignore the other <code>PG*</code>/<code>POSTGRES_*</code> variables. <strong><code>DATABASE_URL</code> onto your machine:</strong> Settings → Environment Variables → eye icon → copy into <code>.env.local</code> as one line, or <code>npx vercel env pull .env.neon</code> and copy just that line (then delete <code>.env.neon</code>). Never <code>vercel env pull .env.local</code>: it overwrites the file and wipes the Sanity tokens and secrets. Then <code>npm run insights-db</code> (2 tables, 2 indexes, 0 sessions).</li>
-		<li><strong>B3. Domain, site URL, protection, CORS, SEO Settings:</strong> Vercel → Domains, DNS. <code>NEXT_PUBLIC_SITE_URL</code> (Production) = the live https URL (<code>npm run check</code> blocks while it's unset). Deployment Protection → Vercel Authentication = <strong>Only Preview Deployments</strong>, so production is public (server-side <code>lead_submitted</code> 401s otherwise). Sanity CORS for the domain and www, with credentials (already done if you passed <code>--domain</code>; never a wildcard; drop the dev vercel.app origin when it's no longer used). Analytics → Enable Web Analytics (custom events show on Pro). Studio → SEO Settings: phone, email (the footer's <code>tel:</code>/<code>mailto:</code> links and the email branding come from here), site name, Site URL, Email Logo, publish. A booking or payment provider's domain in <code>ignoredReferrers</code>. Then <strong>redeploy</strong>, so production has <code>DATABASE_URL</code> and the final site URL.</li>
-		<li><strong>B4. Check:</strong> delete <code>app/(site)/design/checklist</code> (<code>/design</code> itself stays; it's noindexed), then <code>npm run check</code>. The <code>DATABASE_URL</code> and journey-store lines must now be green: tables found and a session count.</li>
-		<li><strong>B5. Live check</strong> (fresh Chrome incognito window; Firefox/Brave private send GPC, so no journey): visit <code>?utm_source=test&amp;utm_medium=email&amp;utm_campaign=launch</code>, 2–3 pages, submit the form. The lead shows Status New and test/email/launch on its Source tab, the email arrives. In Neon's SQL Editor:
+		<li><strong>B1. Move to the client's Pro team:</strong> the client's Vercel team on Pro (you're a member). <strong>First remove the preview domain</strong> <code>&lt;slug&gt;.latzwebdesign.com</code> from the project (it's your domain). Dev project → Settings → General → <strong>Transfer</strong> → the client's team. Env vars, deployments and domains come along; <strong>integrations don't</strong>, which is why Neon comes next and not during development. Check Settings → Environment Variables in the new team. If a transfer gives trouble, import the GitHub repo fresh in the client's team and re-enter the env vars from <code>.env.local</code>. ⏳ The rehearsal skipped the transfer: the first real client is its first run, so note anything that differs.</li>
+		<li><strong>B2. Neon</strong> (Neon's screens now say "built on <strong>Lakebase</strong> Postgres": wording only, same product): client's team → project → Storage → Create Database → Neon. Region Washington, D.C. (East, next to <code>iad1</code>; Neon's console shows it as AWS US East 1, N. Virginia), Managed Better Auth off, Realtime off, Free plan, Resource Name <code>&lt;slug&gt;</code>. There's no compute setting on Vercel's screen. <strong>Connect a Project:</strong> All Environments, "Create database branch for deployment" Production and Preview both <strong>unticked</strong>, custom prefix empty (a prefix renames <code>DATABASE_URL</code>), Sensitive off. Then in Neon's console (Open in Neon) check <strong>Default compute = 0.25 CU</strong>, scale-to-zero on; Free gives 100 CU-hours per project a month. If it reports an existing <code>DATABASE_URL</code>, delete that variable in Settings → Environment Variables and retry. About 30 variables land; only <code>DATABASE_URL</code> is used. At launch mark the unused credentials Sensitive and leave them. <strong><code>DATABASE_URL</code> onto your machine:</strong> Settings → Environment Variables → eye icon → copy into <code>.env.local</code> as one line, or <code>npx vercel env pull .env.neon</code> and copy just that line (then delete <code>.env.neon</code>). Never <code>vercel env pull .env.local</code>: it overwrites the file and wipes the Sanity tokens and secrets. Then <code>npm run insights-db</code> (2 tables, 2 indexes, 0 sessions). <code>CRON_SECRET</code> needs nothing: it went in at A4 and moves with the project.</li>
+		<li><strong>B3. Domain, site URL, email, protection, CORS, SEO Settings:</strong> Vercel → Domains → Add Domain: type only <code>www.&lt;domain&gt;</code> and tick "Redirect apex to www" (www is primary, Vercel adds the apex as the redirect). Use the DNS values Vercel shows for this project (they're project-specific); at Squarespace delete "Squarespace Defaults" <strong>before</strong> adding them, and enter values with no trailing dot. Then the DNS rule from A6 (SPF and DMARC still answer at 8.8.8.8, no leftover wildcard CNAME). <code>NEXT_PUBLIC_SITE_URL</code> (all environments) = <code>https://www.&lt;domain&gt;</code>: the site's only address (metadata base, every page's <code>og:url</code> and canonical, the JSON-LD, the sitemap); SEO Settings has no Site URL field. <code>CLIENT_EMAIL</code> = the client's real inbox, in Vercel and <code>.env.local</code>, never any <code>@latzwebdesign.com</code> address. Deployment Protection → Vercel Authentication = <strong>Standard Protection</strong>, so the production domains are public (server-side <code>lead_submitted</code> 401s otherwise). Sanity CORS: apex and www are there from A1; <strong>remove the preview origin</strong> (<code>npx sanity cors delete https://&lt;slug&gt;.latzwebdesign.com</code>). Analytics → Enable Web Analytics (custom events show on Pro). Studio → SEO Settings: phone, email (the client's public address: the footer's <code>tel:</code>/<code>mailto:</code> links, the privacy policy and the accessibility statement come from here, and so do the contact emails' logo, name, phone and email, while their colors come from the theme; <code>check -- --launch</code> blocks while it's empty or <code>@latzwebdesign.com</code>), site name, Email Logo, <strong>Default OG Image</strong> (at least 1200x630), publish. OG image rule: the page's own SEO image, else a collection item's main image, else this Default OG Image, else the starter's <code>public/images/og/default-og.jpg</code> (Latz artwork, so <code>check -- --launch</code> blocks while it would show); every one served at 1200x630, and <code>twitter:image</code> always follows <code>og:image</code>. A booking or payment provider's domain in <code>ignoredReferrers</code>. No separate redeploy: pushing the B4 cache commit after these env changes gives production <code>DATABASE_URL</code>, the www site URL and the real <code>CLIENT_EMAIL</code> (redeploy by hand only if you push nothing at B4).</li>
+		<li><strong>B4. Launch check:</strong> <strong>fail test first</strong>: with <code>utils/cms/fetchSeoSettings.js</code> still at <code>revalidate: 10</code>, <code>npm run check -- --launch</code> must block on the SEO cache; set another value that isn't 300 and it must still block. Then the launch caches: <code>fetchSeoSettings</code> <code>revalidate</code> to 300 (5 minutes: phone, email and site name rarely change); every page's and layout's <code>export const revalidate</code> and the <code>10</code> in <code>utils/cms/fetchContent.js</code> to 60 (the lowest value in a route wins; a client's content edit then shows within a minute). Only page and layout files carry <code>revalidate</code>: Next ignores it in a component. Commit and push (this deploy applies B3's env changes). Delete the <code>app/(site)/design/checklist</code> folder (page and <code>ProjectChecklist.js</code> together; <code>/design</code>'s link to it goes on the next build). <code>/design</code> itself stays: noindexed, shown with the ✦ badge on localhost and the preview host <code>&lt;slug&gt;.latzwebdesign.com</code> for the client's review, a 404 on the live domain (<code>data/config/designHosts.mjs</code>); <code>/handbook</code> and <code>/start-here</code> are dev-only. Then <code>npm run check -- --launch</code>, <code>npm run build</code>, <code>npm run lint</code>. Every launch item blocks: journey store (tables and a session count), honeypot, www site URL, dev pages hidden on the live domain, <code>CLIENT_EMAIL</code> not <code>@latzwebdesign.com</code>, <code>email.fromDomain</code> verified in Resend, leads counted ("N leads, 0 public"; no lead at all blocks, so send one test submission first) and none with a root ID, real business name matching SEO Settings → Site Name, privacy date, SEO Settings email, SEO cache 300, page cache 60, favicon set, OG image not the starter's. Then the off-machine list it prints.</li>
+		<li><strong>B5. Live check</strong> (fresh Chrome incognito window; Firefox/Brave private send GPC, so no journey): visit <code>https://www.&lt;domain&gt;/?utm_source=test&amp;utm_medium=email&amp;utm_campaign=launch</code>, 2–3 pages, submit the form. The lead shows Status New and test/email/launch on its Source tab; the notification arrives at <code>CLIENT_EMAIL</code> from <code>forms@mail.&lt;domain&gt;</code> (the auto-response only if <code>features.autoResponseEmail</code> is on). An incognito query for <code>*[_type=="contactForm"]</code> on the project's API returns <code>[]</code>. In Neon's SQL Editor:
 			<pre><code>SELECT id, started_at, source, medium, device, converted, page_count, exit_path
 FROM sessions ORDER BY started_at DESC LIMIT 5;
 
 SELECT seq, type, path, label FROM events
-WHERE session_id = (SELECT id FROM sessions ORDER BY started_at DESC LIMIT 1)
+WHERE session_id = (SELECT id FROM sessions WHERE converted ORDER BY started_at DESC LIMIT 1)
 ORDER BY seq;</code></pre>
-			The top session is test/email, <code>converted = true</code>, with the right page count. Vercel → Analytics → Events (Pro) shows <code>lead_submitted</code>, <code>cta_click</code>, <code>form_start</code>. Delete the test lead in Studio; optionally clear the test sessions right after launch, before real traffic.</li>
-		<li><strong>B6. Hand-off:</strong> invite the client in sanity.io/manage as Editor, show them Lead Status, job value, notes, the Source tab and UTM links. At handover, transfer the Sanity organization to them.</li>
+			The top session is test/email, <code>converted = true</code>, with the right page count. The second query reads the newest converted session (the test lead's); expect <code>page</code>, <code>click</code> (a navbar CTA reads <code>cta: &lt;text&gt; (navbar)</code>), <code>form_start</code>, <code>lead</code>. Vercel → Analytics → Events (Pro only; skip on Hobby) shows <code>lead_submitted</code>, <code>cta_click</code>, <code>form_start</code>. Open <code>https://www.&lt;domain&gt;/design</code>: it must be the 404, with no ✦ badge anywhere on the live domain (first test on a real host). Delete the test lead in Studio; optionally clear the test sessions right after launch, before real traffic.</li>
+		<li><strong>B6. Hand-off:</strong> invite the client in sanity.io/manage as Editor and walk them through the CMS guide's Leads section (Studio → Edit Content → Leads: Lead Status, job value, notes, the Source tab, UTM links). At handover, transfer the Sanity organization to them. Resend: the account (login: the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>) belongs to the client. Note it in the hand-off. Forms don't go to that login: they go to the client's inbox (<code>CLIENT_EMAIL</code>, B3). If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.</li>
 	</ol>
 </div>
 
@@ -734,7 +780,7 @@ ORDER BY seq;</code></pre>
 		<div>For</div><div>Turning the client's style guide into the design system: colors, type, radius, fonts, buttons.</div>
 		<div>When</div><div>Once per client, first, before <code>/schema</code>. Again if the style guide changes.</div>
 		<div>Reads</div><div>The screenshots in <code>docs/style-guide/</code>; the existing <code>tokens.json</code> on a re-theme.</div>
-		<div>Writes</div><div><code>docs/style-guide/tokens.json</code>; through the script, the @gen regions of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code>, <code>data/config/theme.js</code>; <code>components/ui/ButtonLink.js</code>.</div>
+		<div>Writes</div><div><code>docs/style-guide/tokens.json</code>; through the script, the @gen regions of <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>app/layout.js</code>, <code>data/config/theme.js</code>; <code>components/ui/buttonStyles.js</code> (and <code>public/images/icons/arrow-right.svg</code>).</div>
 		<div>Scripts</div><div><code>npm run theme</code>, <code>npm run build</code>, <code>npm run lint</code>.</div>
 		<div>Pauses</div><div>After writing <code>tokens.json</code> (check the hexes and values). After styling the buttons (check <code>/design</code>).</div>
 		<div>Never</div><div>Renames the six button variants, invents colors outside the six slots, or guesses buttons when the guide shows none (it asks).</div>
@@ -746,11 +792,11 @@ ORDER BY seq;</code></pre>
 	<div class="kv">
 		<div>For</div><div>Turning the Figma design into the content structure: Sanity schemas, queries, page files, and the seed copy.</div>
 		<div>When</div><div>Once per client after <code>/theme</code>. You can limit it to some pages: <code>/schema home about</code>.</div>
-		<div>Reads</div><div><code>npm run docs -- --json</code>, every page screenshot, the optional docs, and the real files (schemas, structure, presentation, queries, navigation and contact config, page files).</div>
+		<div>Reads</div><div><code>npm run docs -- --json</code>, every page screenshot, <code>docs/build-plan.md</code> (asks about custom pieces if it's missing or still the template), the optional docs, and the real files (schemas, structure, presentation, queries, navigation and contact config, page files).</div>
 		<div>Writes</div><div><code>sanity/schemaTypes/*</code>, <code>sanity/structure.js</code>, <code>sanity/presentation.js</code>, <code>data/queries/**</code>, <code>app/(site)/**/page.js</code>, <code>docs/seed/*.json</code>, and the "Shared components" list in <code>CLAUDE.md</code>.</div>
 		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-page</code>, <code>npm run remove-page</code> (after asking), <code>node scripts/check-icon.mjs</code>, <code>npm run seed -- --init</code>, <code>npm run seed -- --dry-run --offline</code>, build, lint.</div>
 		<div>Pauses</div><div>After the analysis (your answers). After Phase 1 (schemas + seed files), Phase 2 (queries), Phase 3 (page files).</div>
-		<div>Never</div><div>Follows a background doc over Figma silently, invents copy or uses lorem ipsum, runs a real seed, touches <code>seoSettings.js</code>, <code>seoField.js</code> or <code>sanity.config.js</code>, or builds section components.</div>
+		<div>Never</div><div>Follows a background doc over Figma silently, invents copy or uses lorem ipsum, runs a real seed, touches <code>seoSettings.js</code>, <code>seoField.js</code> or <code>sanity.config.js</code>, or builds section components. (Opening hours need no edit: they already live in SEO Settings, feed the search-engine data, and any section that shows hours reads them from there.)</div>
 	</div>
 </div>
 
@@ -759,7 +805,7 @@ ORDER BY seq;</code></pre>
 	<div class="kv">
 		<div>For</div><div>Building one section component from its screenshot, against the page's real data.</div>
 		<div>When</div><div>After the seed, once per section: <code>/section &lt;page&gt; &lt;section&gt;</code>.</div>
-		<div>Reads</div><div>That one screenshot (and the design brief if any), the page file, its query and schema, <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>IMAGE_PRESETS</code>, <code>ButtonLink.js</code>, <code>app/layout.js</code>, the shared-components list.</div>
+		<div>Reads</div><div>That one screenshot (and the design brief if any), the page file, its query and schema, <code>tailwind.config.js</code>, <code>app/globals.css</code>, <code>IMAGE_PRESETS</code>, <code>buttonStyles.js</code>, <code>app/layout.js</code>, the shared-components list (plus the starter's <code>PhoneButton</code>).</div>
 		<div>Writes</div><div><code>components/sections/&lt;Page&gt;/&lt;Section&gt;.js</code>, the page file, shared components in <code>components/ui/</code>, new image presets.</div>
 		<div>Scripts</div><div><code>npm run docs</code>, <code>npm run new-section</code>, build, lint, <code>npm run report -- &lt;page&gt;</code>.</div>
 		<div>Pauses</div><div>Only if a field the design needs is missing from the schema or query: it stops and tells you instead of hardcoding.</div>
@@ -821,8 +867,16 @@ ORDER BY seq;</code></pre>
 	<p><strong>What it is.</strong> <code>scripts/hooks/lint-edited.mjs</code>, wired in <code>.claude/settings.json</code> to run after every Edit or Write Claude makes.</p>
 	<p><strong>What it does.</strong> If the edited file is <code>.js</code>, <code>.mjs</code> or <code>.jsx</code> inside the project, it runs <code>eslint --fix</code> on that one file and hands any remaining <em>errors</em> back to Claude, which fixes them before moving on. Catching a mistake right after the edit is cheaper than finding it at build time.</p>
 	<p><strong>What it skips.</strong> Warnings; files in <code>node_modules</code>, <code>.next</code> and <code>public</code>; files outside the project (so starter files edited during <code>/promote</code>). It lists at most 20 errors and counts the rest. It never blocks Claude and never breaks a session: on any failure it stays quiet.</p>
-	<p><strong>The Node catch.</strong> Claude Code runs hooks with the Node on the Windows PATH, not nvm's. On Node below 18.18 the hook says "lint hook skipped"; with no usable Node it can't run at all and you see nothing. Install Node 22.12+ system-wide (check <code>node -v</code> in PowerShell). The hook also needs <a href="#g-trust">folder trust</a>.</p>
+	<p><strong>The Node catch.</strong> Claude Code runs hooks with the Node on the Windows PATH, not nvm's. On Node below 18.18 the hook says "lint hook skipped"; with no usable Node it can't run at all and you see nothing. Install Node 24 system-wide (check <code>node -v</code> in PowerShell). The hook also needs <a href="#g-trust">folder trust</a>.</p>
 	<p><strong>What it can't catch.</strong> Anything ESLint doesn't know about: wrong Tailwind classes, a prop the query doesn't send, Studio schema warnings. Those are for build, report, the reviewer and you.</p>
+</div>
+
+<div class="card">
+	<h3>The git guardrail hook <span class="tag script">Script</span></h3>
+	<p><strong>What it is.</strong> <code>scripts/hooks/git-guard.mjs</code>, wired in <code>.claude/settings.json</code> to run before every Bash or PowerShell command Claude makes.</p>
+	<p><strong>What it blocks.</strong> The git commands you run yourself (decision 0007): <code>git push</code>, <code>git reset --hard</code>, <code>git clean -f</code> (any flag set with <code>f</code>, or <code>--force</code>), <code>git branch -D</code> (or <code>-d --force</code>), <code>git checkout .</code> and <code>git restore .</code> (any whole-tree pathspec: <code>.</code>, <code>-- .</code>, <code>:/</code>, <code>*</code>). Whatever the shape: <code>git -C &lt;dir&gt; push</code>, chained with <code>;</code> <code>&amp;&amp;</code> <code>||</code> <code>|</code>, inside <code>$( )</code> or backticks, through <code>bash -c</code>, <code>powershell -Command</code>, <code>cmd /c</code> or <code>Invoke-Expression</code>, quoted, escaped, extra spaces or flags, a full path to <code>git.exe</code>. Claude gets a message saying why and that you run it yourself.</p>
+	<p><strong>What it lets through.</strong> Everything else: <code>git status</code>, <code>log</code>, <code>diff</code>, <code>add</code>, <code>commit</code>, <code>checkout -b</code>, <code>checkout &lt;branch&gt;</code>, <code>branch -d</code>, <code>restore --staged &lt;file&gt;</code>, <code>merge</code>. Quoted text is an argument, not a command, so a commit message that mentions <code>git push</code> (also in a heredoc or a PowerShell here-string) passes.</p>
+	<p><strong>Second layer.</strong> The deny rules in the table below stay: if the hook can't run (no Node on the PATH, no <a href="#g-trust">folder trust</a>), they still stop the plain forms. Bad input or a crash never blocks a command. Test it by hand: <code>echo '{"tool_name":"Bash","tool_input":{"command":"git push"}}' | node scripts/hooks/git-guard.mjs</code> prints a deny.</p>
 </div>
 
 <!-- ============ 6. SCRIPTS ============ -->
@@ -838,19 +892,23 @@ ORDER BY seq;</code></pre>
 		<tr><td><code>npm run lint</code></td><td>ESLint over the whole project</td><td>code → nothing</td><td>Either</td><td>–</td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run sitemap</code> / <code>postbuild</code></td><td>Sitemap and robots.txt (runs automatically after build)</td><td>build → <code>public/</code></td><td>Automatic</td><td>–</td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run email:dev</code></td><td>Preview the contact-form emails on :3001</td><td>emails → nothing</td><td>You</td><td>–</td><td>Both</td><td>Safe</td></tr>
-		<tr><td><code>npm run docs</code></td><td>What <code>/schema</code> and <code>/section</code> will read in <code>docs/</code>; flags misnamed screenshots (exits 1 if any)</td><td>docs → nothing</td><td>Either</td><td><code>--json</code></td><td>Both</td><td>Safe</td></tr>
+		<tr><td><code>npm run docs</code></td><td>What <code>/schema</code> and <code>/section</code> will read in <code>docs/</code>, including whether <code>docs/build-plan.md</code> is filled in (and any <code>&lt;...&gt;</code> placeholder left); flags misnamed screenshots (exits 1 if any)</td><td>docs → nothing</td><td>Either</td><td><code>--json</code></td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run report</code></td><td>What is actually built, per page and section, plus copy state and traps. Always exits 0</td><td>docs, schemas, queries, pages, components, seed → nothing</td><td>Either</td><td><code>&lt;slug&gt;…</code>, <code>--json</code></td><td>Both</td><td>Safe</td></tr>
-		<tr><td><code>npm run check</code></td><td>Pre-launch check: blockers (exit 1) and warnings, plus the off-machine list. Connects to the journey store and reports its tables and session count. During development, before Neon is added at launch, a missing <code>DATABASE_URL</code> is only a warning</td><td>project, names in <code>.env.local</code> (never values), <code>DATABASE_URL</code> used only to connect, never printed → nothing</td><td>You (Claude may)</td><td>–</td><td>Both (meant for clients)</td><td>Safe</td></tr>
+		<tr><td><code>npm run check</code></td><td>Pre-launch check: blockers (exit 1) and warnings, plus the off-machine list. Connects to the journey store and reports its tables and session count. During development, before Neon is added at launch, a missing <code>DATABASE_URL</code> is only a warning. In the starter itself it compares the result with <code>scripts/lib/check-expected.json</code> (the starter's known blockers and warnings by id) and prints "matches the expected starter result" or names what differs; a starter change that moves the result updates that file in the same commit</td><td>project, names in <code>.env.local</code> (never values), <code>DATABASE_URL</code> used only to connect, never printed → nothing</td><td>You (Claude may)</td><td>–</td><td>Both (meant for clients)</td><td>Safe</td></tr>
+		<tr><td><code>npm run check -- --launch</code></td><td>The same check for launch day (B4): every launch item becomes a blocker. Adds: www site URL (not the preview subdomain or vercel.app), dev pages hidden there (<code>/design</code> and ✦ gated by host, the site URL not a design host), <code>CLIENT_EMAIL</code> not the plus-address Resend login (no <code>@latzwebdesign.com</code> address), <code>email.fromDomain</code> set and verified in Resend, all leads counted with the token ("N leads, 0 public"; none at all blocks: "no leads yet: send one test submission") and none with a root ID, real business name (<code>studioTitle</code>, <code>branding.name</code>) matching SEO Settings → Site Name, privacy date not the starter's, SEO Settings email set and not <code>@latzwebdesign.com</code>, SEO settings cache at 300, no page or <code>fetchContent</code> caching below 60 s, favicon set made from the brand mark, SEO Settings Default OG Image set (while <code>public/images/og/default-og.jpg</code> is still the starter's), <code>docs/build-plan.md</code> filled in</td><td>project, <code>.env.local</code> (Sanity project ID and token, <code>RESEND_API_KEY</code>, <code>DATABASE_URL</code> used only to query, never printed) → nothing</td><td>You (Claude may)</td><td>–</td><td>Client</td><td>Safe</td></tr>
+		<tr><td><code>npm run email-domain</code></td><td>Final review, once you have DNS access: adds <code>mail.&lt;domain&gt;</code> to the client's Resend account (only if missing) and prints the DNS records for the <code>mail.</code> subdomain. <code>-- --verify</code> asks Resend to check them and, once verified, writes <code>email.fromDomain</code> in <code>data/config/contact.js</code></td><td><code>RESEND_API_KEY</code> (full access) and <code>NEXT_PUBLIC_SITE_URL</code> from <code>.env.local</code> → the client's Resend account, <code>data/config/contact.js</code></td><td>You only</td><td><code>--verify</code>, <code>--domain &lt;domain&gt;</code>, <code>--help</code></td><td>Client</td><td>Changes</td></tr>
 		<tr><td><code>npm run insights-db</code></td><td>Creates the <a href="#g-journey-store">journey store</a> tables (<code>CREATE … IF NOT EXISTS</code>: safe to rerun, never drops anything). Run at launch, once Neon is added in the client's Pro team</td><td><code>DATABASE_URL</code> from <code>.env.local</code> → the client's Neon database</td><td>You only (Claude: <code>--dry-run</code>)</td><td><code>--dry-run</code> (prints the SQL, connects to nothing)</td><td>Client</td><td>Changes</td></tr>
 		<tr><td class="wrap"><code>node scripts/check-icon.mjs &lt;names&gt;</code></td><td>Confirms <code>@sanity/icons</code> names exist and prints the import line</td><td>node_modules → nothing</td><td>Either</td><td>icon names</td><td>Both</td><td>Safe</td></tr>
 		<tr><td><code>npm run theme</code></td><td>tokens.json → the @gen regions</td><td><code>docs/style-guide/tokens.json</code> → <code>tailwind.config.js</code>, <code>globals.css</code>, <code>layout.js</code>, <code>theme.js</code></td><td>Either</td><td><code>--init</code> (blank tokens file), <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
+		<tr><td><code>npm run icons</code></td><td>The favicon set and the Studio logo from the square brand mark (icon only, never the wordmark, Studio shows it at 25 × 25). The Studio logo and <code>apple-icon.png</code> are the tile (the Studio logo rule: a contrasting square): a transparent mark is centred on the first theme color with 3:1 against it (else white or the dark slot), a mark on a solid background is used as is. Next serves the favicon files itself; no <code>icons</code> key in a layout. Points <code>branding.logoUrl</code> at the PNG while it is still the placeholder. Idempotent: unchanged files are left alone. Uses sharp, which comes with Next</td><td><code>public/images/logos/brand-mark.png</code> (or <code>.svg</code>) → <code>app/favicon.ico</code> (16/32/48), <code>app/icon.png</code> (512), <code>app/apple-icon.png</code> (180, square tile), <code>public/cms/client-logo.png</code> (128, rounded tile), <code>sanity/branding.js</code> (<code>logoUrl</code>)</td><td>Either</td><td><code>--src &lt;path&gt;</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
 		<tr><td><code>npm run new-page</code></td><td>Stub schema + query + page file, registered in <code>index.js</code>, <code>structure.js</code>, <code>presentation.js</code>. Skips what exists</td><td>→ those files</td><td>Either</td><td><code>&lt;slug&gt;</code>, <code>--title "…"</code>, <code>--icon Name</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
 		<tr><td><code>npm run remove-page</code></td><td>Deletes a page's schema, query, page folder and section components, and unregisters it. Leaves navigation content alone. Runs without asking when you run it</td><td>→ deletes files</td><td>You, or Claude after asking</td><td><code>&lt;slug&gt;</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
 		<tr><td><code>npm run new-section</code></td><td>Section component stub, imported and placed on the page in screenshot order</td><td>docs → component + page file</td><td>Either</td><td><code>&lt;page&gt; &lt;section&gt;</code>, <code>--dry-run</code></td><td>Client (refuses in starter)</td><td>Changes</td></tr>
 		<tr><td><code>npm run seed</code></td><td>Writes <code>docs/seed/*.json</code> into Sanity as published content, fill-empty only</td><td>seed files, <code>.env.local</code> → Sanity</td><td>You only (Claude: dry runs and <code>--init</code>)</td><td><code>--dry-run</code>, <code>--dry-run --offline</code>, <code>&lt;slug&gt;…</code>, <code>--force</code>, <code>--init &lt;slug&gt;</code>, <code>--help</code></td><td>Client (refuses in starter)</td><td>Changes (dry runs are safe)</td></tr>
 		<tr><td><code>npm run bump</code></td><td>Version + CHANGELOG entry; appends if a bump is already uncommitted. Warns if HANDBOOK.html misses a skill or script</td><td>→ <code>package.json</code>, lockfile, <code>CHANGELOG.md</code></td><td>Either (via <code>/promote</code>)</td><td><code>patch|minor|major "&lt;line&gt;"</code>, <code>--section Fixed</code></td><td><span class="tag plain">Starter only</span></td><td>Changes</td></tr>
-		<tr><td><code>npm run new-client</code></td><td>Creates a client project (see step 1)</td><td>starter, <code>LATZ_CLIENTS_DIR</code> → new folder, Sanity, <code>.env.local</code></td><td>You only</td><td><code>--name</code> (required), <code>--domain</code>, <code>--dir</code> (default <code>LATZ_CLIENTS_DIR/&lt;year&gt;/&lt;slug&gt;</code>, else next to the starter), <code>--org</code>, <code>--skip-sanity</code>, <code>--skip-install</code></td><td><span class="tag plain">Starter only</span></td><td>Changes</td></tr>
+		<tr><td><code>npm run new-client</code></td><td>Creates a client project (A1)</td><td>starter, <code>LATZ_CLIENTS_DIR</code>, <code>LATZ_EMAIL_USER</code> → new folder, Sanity, <code>.env.local</code></td><td>You only</td><td><code>--name</code> (required), <code>--domain</code>, <code>--dir</code> (default <code>LATZ_CLIENTS_DIR/&lt;year&gt;/&lt;slug&gt;</code>, else next to the starter), <code>--org</code>, <code>--skip-sanity</code>, <code>--skip-install</code></td><td><span class="tag plain">Starter only</span></td><td>Changes</td></tr>
 		<tr><td><code>scripts/hooks/lint-edited.mjs</code></td><td>The lint hook (section 5)</td><td>edited file → fixes it</td><td>Automatic</td><td>–</td><td>Both</td><td>Changes (auto-fixes)</td></tr>
+		<tr><td><code>scripts/hooks/git-guard.mjs</code></td><td>The git guardrail hook (section 5)</td><td>Claude's command → blocked or let through</td><td>Automatic</td><td>–</td><td>Both</td><td>Read-only</td></tr>
 	</tbody>
 </table></div>
 <p><code>new-client</code> removes <code>new-client</code> and <code>bump</code> from every client copy. Shared helpers live in <code>scripts/lib/</code> (argument parsing, name conversions, newline-safe file edits, reading <code>docs/</code>, the report and seed logic, the handbook check).</p>
@@ -871,7 +929,7 @@ ORDER BY seq;</code></pre>
 		<tr><td><code>/review</code> + reviewer</td><td>After each <code>/schema</code> or <code>/section</code></td><td>The change matches your words and the house rules, as far as code can show</td><td>Visual match, behavior in the browser</td></tr>
 		<tr><td>Studio</td><td>After schema changes</td><td>No red or yellow warnings on documents</td><td>–</td></tr>
 		<tr><td>Localhost</td><td>After each section</td><td>It looks and behaves like the design</td><td>–</td></tr>
-		<tr><td><code>npm run check</code></td><td>Before launch</td><td>Env names set (<code>FORM_TOKEN_SECRET</code> included; <code>DATABASE_URL</code>, <code>CRON_SECRET</code> warned), placeholders replaced, <code>NEXT_PUBLIC_SITE_URL</code> set and https, form honeypot still rendered, <code>inert</code>, not clashing with a real field, no autofill word in its name or label, not the <code>f_starter</code> placeholder (warned), journey store reachable with both tables (warned), buttons styled, theme run, checklist page gone, pages registered, seed files present, Client Insights wired (<code>InsightsCapture</code> in <code>SiteShell</code>, attribution saved, cleanup cron in <code>vercel.json</code>, no old <code>CTA Click -</code> events)</td><td>Anything off the machine (it lists those)</td></tr>
+		<tr><td><code>npm run check</code></td><td>During the build; <code>-- --launch</code> at B4, after the transfer, Neon and the domain</td><td>Env names set (<code>FORM_TOKEN_SECRET</code> and <code>SANITY_API_TOKEN</code> included; <code>DATABASE_URL</code>, <code>CRON_SECRET</code> warned), placeholders replaced, <code>NEXT_PUBLIC_SITE_URL</code> set and https (and the site metadata reading it, not an old SEO Settings Site URL), real business name set (no <code>CLIENT_NAME</code> placeholder), form honeypot still rendered, <code>inert</code>, not clashing with a real field, no autofill word in its name or label, not the <code>f_starter</code> placeholder (warned), journey store reachable with both tables (warned), buttons styled, theme run, favicon set and Studio logo made with <code>npm run icons</code> and no <code>icons</code> key or <code>app/opengraph-image.*</code> file (warned), the starter's default OG image (warned until SEO Settings has one: <code>--launch</code> asks Sanity), checklist page gone, accessibility statement written (blocks on the old one-word stub), pages registered, seed files present and no open <code>_todo</code> (<code>_note</code>s listed, not warned), <code>docs/build-plan.md</code> filled in (warned: no template marker, no <code>&lt;...&gt;</code> slot left), Client Insights wired (<code>InsightsCapture</code> in <code>SiteShell</code>, attribution saved, cleanup cron in <code>vercel.json</code>, no old <code>CTA Click -</code> events), sending domain set (warned). With <code>--launch</code> every launch item blocks, plus: www site URL, <code>CLIENT_EMAIL</code> not <code>@latzwebdesign.com</code>, <code>email.fromDomain</code> verified in Resend, leads counted and not publicly readable (one test lead needed), business name matching SEO Settings, privacy date, SEO Settings email, SEO cache 300</td><td>Anything off the machine (it lists those)</td></tr>
 	</tbody>
 </table></div>
 
@@ -891,10 +949,12 @@ ORDER BY seq;</code></pre>
 	<ol>
 		<li><code>npm run report</code>: every section <code>done</code>, no traps, no open notes.</li>
 		<li><code>npm run seed -- --dry-run</code> says "nothing to do".</li>
-		<li><code>npm run check</code>: no blockers; warnings reviewed.</li>
-		<li><code>npm run build</code> and <code>npm run lint</code> pass.</li>
-		<li><code>app/(site)/design/checklist</code> deleted.</li>
-		<li>The off-machine list: CORS, Vercel env vars, project moved to the client's Pro team, then the journey store (Neon) added there, real contact-form test, client invited, and the Client Insights data check done.</li>
+		<li><code>npm run check</code> during the build: no blockers; warnings reviewed.</li>
+		<li>Sending domain verified (A6).</li>
+		<li>Project moved to the client's Pro team (B1, preview domain removed first), Neon added there (B2), domain, www site URL, real <code>CLIENT_EMAIL</code>, CORS without the preview origin, SEO Settings Default OG Image (B3).</li>
+		<li><code>app/(site)/design/checklist</code> folder deleted; <code>https://&lt;slug&gt;.latzwebdesign.com/design</code> loaded during the build (A4), <code>https://www.&lt;domain&gt;/design</code> is a 404 (B5).</li>
+		<li>Then the B4 fail test, SEO cache 300 and page cache 60, and <code>npm run check -- --launch</code> (B4): no blockers. <code>npm run build</code> and <code>npm run lint</code> pass.</li>
+		<li>The off-machine list it prints, the live check (B5) and the hand-off (B6).</li>
 	</ol>
 </div>
 
@@ -904,10 +964,10 @@ ORDER BY seq;</code></pre>
 <div class="table-wrap"><table>
 	<thead><tr><th>List</th><th>Commands</th><th>Why</th></tr></thead>
 	<tbody>
-		<tr><td><strong>Allowed</strong> (no prompt)</td><td class="wrap"><code>npm run build</code>, <code>lint</code>, <code>theme</code>, <code>docs</code>, <code>new-page</code>, <code>new-section</code>, <code>check</code>, <code>report</code>, <code>bump</code>; <code>npm run seed -- --dry-run …</code> and <code>npm run seed -- --init …</code>; <code>npm run insights-db -- --dry-run</code>; <code>node scripts/check-icon.mjs</code>; <code>git status</code>, <code>git diff</code>, <code>git log</code>, <code>git show</code></td><td>Read-only, or writes local files you review in the diff</td></tr>
+		<tr><td><strong>Allowed</strong> (no prompt)</td><td class="wrap"><code>npm run build</code>, <code>lint</code>, <code>theme</code>, <code>docs</code>, <code>new-page</code>, <code>new-section</code>, <code>check</code>, <code>check -- --launch</code>, <code>report</code>, <code>bump</code>; <code>npm run seed -- --dry-run …</code> and <code>npm run seed -- --init …</code>; <code>npm run insights-db -- --dry-run</code>; <code>node scripts/check-icon.mjs</code>; <code>git status</code>, <code>git diff</code>, <code>git log</code>, <code>git show</code></td><td>Read-only, or writes local files you review in the diff</td></tr>
 		<tr><td><strong>Ask</strong> (your OK each time)</td><td class="wrap"><code>npm install</code>, <code>npm ci</code>, <code>npm run remove-page</code>, <code>git commit</code></td><td>Change dependencies, delete files, or record history</td></tr>
-		<tr><td><strong>Denied</strong></td><td class="wrap"><code>git push</code>, <code>vercel</code>, <code>npx vercel</code>; reading <code>.env</code>, <code>.env.local</code>, <code>.env.*.local</code>, <code>.env.production</code>, <code>.env.development</code></td><td>A push is a deploy (0007); secrets stay out of the conversation (0005)</td></tr>
-		<tr><td><strong>Anything else</strong></td><td>A real <code>npm run seed</code> or <code>npm run insights-db</code>, <code>--force</code>, <code>git add</code>, switching branches…</td><td>Not listed, so Claude asks</td></tr>
+		<tr><td><strong>Denied</strong></td><td class="wrap"><code>git push</code>, <code>git reset --hard</code>, <code>git clean -f…</code>, <code>git branch -D</code>, <code>git checkout .</code>, <code>git restore .</code> (plain forms; the git guardrail hook catches every other shape), <code>vercel</code>, <code>npx vercel</code>; reading <code>.env</code>, <code>.env.local</code>, <code>.env.*.local</code>, <code>.env.production</code>, <code>.env.development</code>, <code>.env.neon</code></td><td>A push is a deploy and the git ones throw work away (0007); secrets stay out of the conversation (0022)</td></tr>
+		<tr><td><strong>Anything else</strong></td><td>A real <code>npm run seed</code> or <code>npm run insights-db</code>, <code>npm run email-domain</code> (yours only: it writes to Resend and <code>contact.js</code>), <code>--force</code>, <code>git add</code>, switching branches…</td><td>Not listed, so Claude asks</td></tr>
 	</tbody>
 </table></div>
 <p>A rule matches the command exactly as written. <code>npm run build 2>&amp;1</code> or <code>npm run lint &amp;&amp; …</code> no longer matches the allow rule and prompts, which is why Claude is told to run commands plain, and through Git Bash. File edits follow the permission mode you pick in Claude Code.</p>
@@ -963,6 +1023,8 @@ ORDER BY seq;</code></pre>
 		<tr><td><strong>Effort</strong>: medium by default, higher for debugging and hard problems</td><td>Higher effort thinks longer: worth it when the problem is hard, wasted when it isn't.</td></tr>
 		<tr><td><strong>Model</strong>: Opus 5.5 on medium for building (<code>/theme</code>, <code>/schema</code>, <code>/section</code>, <code>/retro</code>); high effort for audits and hard debugging; Sonnet for straightforward doc and text edits</td><td>Building needs judgment; plain text edits don't, and a lighter model is faster and cheaper there.</td></tr>
 		<tr><td><strong>After each section</strong>: check on localhost, <code>/review</code>, fix what matters. <code>/retro</code> at the end of the session</td><td>Problems are cheapest to fix while the section is fresh, and the retro keeps them from coming back.</td></tr>
+		<tr><td><strong>Remote Control</strong> (approving from the phone): plain <strong>Allow</strong> only, never "Always allow". A Jordan-only command (<code>npm run seed</code>, <code>npm run insights-db</code>, <code>npm run email-domain</code>) approved from the phone counts as Jordan running it, if he reads the exact command first and uses plain Allow</td><td>"Always allow" saves a standing permission that outlives the session. Reading the exact command is what makes the approval yours.</td></tr>
+		<tr><td><strong>Windows, for Remote Control</strong>: sleep "Never" while plugged in; lid action "Do nothing" if you close the lid</td><td>A sleeping laptop drops the session, and the phone can no longer reach it.</td></tr>
 	</tbody>
 </table></div>
 
@@ -971,11 +1033,11 @@ ORDER BY seq;</code></pre>
 <div class="table-wrap"><table>
 	<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
 	<tbody>
-		<tr><td>The lint hook never reports anything, or says "lint hook skipped"</td><td>The Node on the Windows PATH is too old or missing. Hooks use it, not nvm's Node.</td><td>Run <code>node -v</code> in PowerShell (not Git Bash). Install Node 22.12+ system-wide, then restart VS Code.</td></tr>
+		<tr><td>The lint hook never reports anything, or says "lint hook skipped"</td><td>The Node on the Windows PATH is too old or missing. Hooks use it, not nvm's Node.</td><td>Run <code>node -v</code> in PowerShell (not Git Bash). Install Node 24 system-wide, then restart VS Code.</td></tr>
 		<tr><td>Claude asks permission for everything and the lint hook never runs</td><td>The folder isn't <a href="#g-trust">trusted</a>, so <code>.claude/settings.json</code> is ignored.</td><td>Trust the folder when VS Code / Claude Code asks (or in VS Code's Workspace Trust settings), then reload.</td></tr>
 		<tr><td>Claude prompts for a command that should be allowed</td><td>The command was decorated (<code>2>&amp;1</code>, <code>&amp;&amp;</code>, <code>; echo</code>), run in PowerShell with a different form, or simply isn't on the list.</td><td>Ask Claude to run it exactly as the skill writes it, through the Bash tool. Check <code>/permissions</code>.</td></tr>
 		<tr><td>Hundreds of "tarball data … seems to be corrupted" or <code>TAR_ENTRY_ERROR</code> during install</td><td>A corrupted npm cache, not the project.</td><td><code>npm cache clean --force</code>, delete <code>node_modules</code>, <code>npm ci</code>.</td></tr>
-		<tr><td><code>npm ci</code> refuses with an engine error</td><td>Node is older than 22.12 (<code>engine-strict</code> in <code>.npmrc</code>).</td><td>Upgrade Node.</td></tr>
+		<tr><td><code>npm ci</code> refuses with an engine error</td><td>Node is not 24 (<code>engines</code> pins <code>24.x</code>, <code>engine-strict</code> in <code>.npmrc</code>).</td><td>Install Node 24 LTS system-wide.</td></tr>
 		<tr><td>A skill or script says "This is the starter"</td><td>You're in the starter folder, or Claude is.</td><td>Open the client folder. Client work never happens in the starter.</td></tr>
 		<tr><td>The starter shows up in a normal client session (Claude can see or edit it)</td><td><code>.claude/settings.local.json</code> from a <code>/promote</code> is still there.</td><td>Delete that file in the client, Reload Window.</td></tr>
 		<tr><td>A page shows its placeholder title even though Sanity has content</td><td>The compound-query trap: the query returns <code>{ page, … }</code> but the page reads <code>data?.title</code>.</td><td><code>npm run report</code> names the trap. Read from <code>data?.page</code>.</td></tr>
@@ -989,8 +1051,10 @@ ORDER BY seq;</code></pre>
 		<tr><td><code>npm run seed</code> fails with HTTP 401 or 403</td><td><code>SANITY_API_TOKEN</code> is missing or isn't an Editor token for this project.</td><td>Make an Editor token in sanity.io/manage → API → Tokens and put it in <code>.env.local</code>.</td></tr>
 		<tr><td>The form says "sent" but no lead or email arrives</td><td>The spam honeypot was filled, usually by browser autofill when the field has a guessable name.</td><td><code>npm run check</code> flags a bad or placeholder honeypot name. Set <code>contactConfig.spam.honeypotField</code> to <code>f_</code> + 6 random characters. The Vercel logs show a <code>[form-guard]</code> honeypot line.</td></tr>
 		<tr><td>Studio says "needs site data allowed for this domain"</td><td>The browser blocks site storage (cookies and site data) for that domain; Studio needs localStorage.</td><td>Allow site data for the domain and reload. The public site and the form work either way.</td></tr>
-		<tr><td><code>npm run check</code> warns "DATABASE_URL not set" during development</td><td>Expected: Neon is added at launch, in the client's Pro team.</td><td>Nothing until launch (step 12, B2). It's a warning, never a blocker.</td></tr>
-		<tr><td>Neon is gone after moving the project to the client's team</td><td>Integrations don't move with a Vercel project transfer.</td><td>Add Neon after the move, in the client's team (step 12, B1 then B2).</td></tr>
+		<tr><td><code>npm run check</code> warns "DATABASE_URL not set" during development</td><td>Expected: Neon is added at launch, in the client's Pro team.</td><td>Nothing until launch (B2). It's a warning, never a blocker; <code>check -- --launch</code> (B4) blocks on it.</td></tr>
+		<tr><td>Neon is gone after moving the project to the client's team</td><td>Integrations don't move with a Vercel project transfer.</td><td>Add Neon after the move, in the client's team (B1 then B2).</td></tr>
+		<tr><td>No email arrives from the form during development</td><td><code>email.fromDomain</code> is empty, so Resend's test sender is used, and it only delivers to the Resend account's own address.</td><td><code>CLIENT_EMAIL</code> = the account's plus-address login (<code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>, as <code>new-client</code> printed it) until launch. A <code>[contact-email]</code> line in the Vercel logs names any Resend error.</td></tr>
+		<tr><td>No "Create" button for leads in Studio</td><td>By design (decision 0019): leads come only from the contact API, with private <code>leads.&lt;id&gt;</code> IDs; Studio could only make public ones.</td><td>Nothing. Never re-enable it.</td></tr>
 		<tr><td>Neon: "existing environment variable DATABASE_URL"</td><td>An empty <code>DATABASE_URL</code> was copied into Vercel.</td><td>Settings → Environment Variables → delete it, retry the integration.</td></tr>
 		<tr><td><code>npm run check</code>: "journey store: couldn't connect" or "table(s) missing"</td><td>A wrong or old <code>DATABASE_URL</code> in <code>.env.local</code>, or <code>npm run insights-db</code> never ran.</td><td>Copy Neon's current value from Vercel (eye icon), then <code>npm run insights-db</code>.</td></tr>
 		<tr><td>Two test visits show as one session</td><td>Same tab, no new campaign and under 30 minutes, or the second referrer is ignored (the site itself, its Vercel URLs, <code>ignoredReferrers</code>).</td><td>A fresh incognito window per test. Firefox/Brave private windows send GPC: no journey at all there.</td></tr>
@@ -1004,14 +1068,17 @@ ORDER BY seq;</code></pre>
 <div class="card">
 	<h3>The flow</h3>
 	<div class="flow" role="img" aria-label="The per-client flow">
-		<div class="box script"><b>1</b>new-client</div><div class="arrow"></div>
-		<div class="box you"><b>2</b>docs/</div><div class="arrow"></div>
-		<div class="box claude"><b>3</b>/theme</div><div class="arrow"></div>
-		<div class="box you"><b>4</b>/design</div><div class="arrow"></div>
-		<div class="box claude"><b>5</b>/schema</div><div class="arrow"></div>
-		<div class="box you"><b>6</b>seed</div><div class="arrow"></div>
-		<div class="box claude"><b>7</b>/section · /review</div><div class="arrow"></div>
-		<div class="box you"><b>8</b>check · launch</div>
+		<div class="box you"><b>A0</b>build plan</div><div class="arrow"></div>
+		<div class="box script"><b>A1</b>new-client</div><div class="arrow"></div>
+		<div class="box you"><b>A2–A4</b>Resend · GitHub · preview</div><div class="arrow"></div>
+		<div class="box you"><b>A5.1</b>docs/</div><div class="arrow"></div>
+		<div class="box claude"><b>A5.2</b>/theme · /design</div><div class="arrow"></div>
+		<div class="box claude"><b>A5.3</b>/schema</div><div class="arrow"></div>
+		<div class="box you"><b>A5.4</b>seed</div><div class="arrow"></div>
+		<div class="box claude"><b>A5.5</b>/section · /review</div><div class="arrow"></div>
+		<div class="box you"><b>A6</b>email-domain</div><div class="arrow"></div>
+		<div class="box you"><b>B1–B3</b>transfer · Neon · domain</div><div class="arrow"></div>
+		<div class="box you"><b>B4</b>check --launch</div>
 	</div>
 </div>
 <div class="card">
@@ -1021,12 +1088,15 @@ ORDER BY seq;</code></pre>
 			<tr><td><code>npm run dev</code></td><td>Dev server (you only)</td></tr>
 			<tr><td><code>npm run docs</code></td><td>What's in <code>docs/</code></td></tr>
 			<tr><td><code>npm run theme</code></td><td>Tokens → design system</td></tr>
+			<tr><td><code>npm run icons</code></td><td>Brand mark → favicon set and Studio logo</td></tr>
 			<tr><td><code>npm run new-page -- &lt;slug&gt;</code></td><td>Scaffold a page</td></tr>
 			<tr><td><code>npm run new-section -- &lt;page&gt; &lt;section&gt;</code></td><td>Scaffold a section</td></tr>
-			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page</td></tr>
+			<tr><td><code>npm run remove-page -- &lt;slug&gt;</code></td><td>Remove a page (files, section components, registration)</td></tr>
 			<tr><td><code>npm run seed -- --dry-run</code> then <code>npm run seed</code></td><td>Copy into Sanity</td></tr>
 			<tr><td><code>npm run report</code></td><td>What's built</td></tr>
-			<tr><td><code>npm run check</code></td><td>Pre-launch</td></tr>
+			<tr><td><code>npm run check</code></td><td>What's still open, during the build</td></tr>
+			<tr><td><code>npm run email-domain</code> then <code>-- --verify</code></td><td>Sending domain, A6 (you only)</td></tr>
+			<tr><td><code>npm run check -- --launch</code></td><td>Launch check (B4)</td></tr>
 			<tr><td><code>npm run insights-db</code></td><td>Journey store tables (you only)</td></tr>
 			<tr><td><code>npm run build</code> · <code>npm run lint</code></td><td>Build, lint</td></tr>
 		</tbody>

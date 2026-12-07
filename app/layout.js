@@ -23,6 +23,15 @@ const headingFont = Inter({
 const fontVars = headingFont.variable;
 /* @gen:fontImport end */
 
+import { SITE_URL } from '@/utils/seo/siteUrl';
+
+// metadataBase here too, not only in app/(site)/layout.js: file-based metadata
+// in this segment (the favicon set from npm run icons) resolves against it, and
+// the build warned "metadataBase ... not set, using localhost:3000" without it.
+export const metadata = {
+	metadataBase: new URL(SITE_URL),
+};
+
 export default function RootLayout({ children }) {
 	return (
 		<html lang='en' className={fontVars}>

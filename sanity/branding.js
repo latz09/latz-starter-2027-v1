@@ -7,8 +7,15 @@ export const branding = {
 	studioTitle: 'CLIENT_NAME',
 	studioSubtitle: 'Powered by Latz Web Design',
 
-	// Small logo in the Studio navbar. Drop the file in public/ and point at it.
-	// Leave as-is to show the placeholder monogram.
+	// Small logo in the Studio navbar, shown at 25 × 25. The rule: the client's
+	// square brand mark on a contrasting rounded square, never the wordmark
+	// (unreadable that small). The designer exports only the square mark (icon
+	// only) as a PNG. npm run icons makes the tile from the same
+	// public/images/logos/brand-mark.png as the favicons
+	// (public/cms/client-logo.png): a transparent mark is centred on the first
+	// theme color with 3:1 contrast against it (else white or the dark slot), a
+	// mark on a solid background is used as is, corners rounded either way. It
+	// points this at the PNG. Until then the placeholder monogram shows.
 	logoUrl: '/cms/client-logo.svg',
 
 	// The per-client "How to edit your website" HTML page, linked from the

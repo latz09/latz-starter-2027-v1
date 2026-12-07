@@ -1,6 +1,6 @@
 # 0011. Starter-owned components
 
-**Status:** Accepted (starter 1.1.0)
+**Status:** Accepted (starter 1.1.0). Its ButtonLink part is superseded by 0026.
 
 **Decision:** `components/layout/Section.js`, `components/ui/ButtonLink.js` (apart
 from styling its variants in `/theme`, see 0016), `components/ui/SanityImage.js`, the CMS utilities in

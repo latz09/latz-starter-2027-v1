@@ -4,7 +4,7 @@ export const FETCH_SERVICES_PAGE_QUERY = `*[_type == "servicesPage" && _id == "s
     title,
     description,
     keywords,
-    "ogImage": ogImage.asset->url,
+    ogImage{ asset->{url}, hotspot },
     noIndex,
   }
 }`

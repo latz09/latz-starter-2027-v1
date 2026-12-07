@@ -1,9 +1,9 @@
 {
 	"name": "latz-starter",
-	"version": "1.6.2",
+	"version": "1.7.2",
 	"private": true,
 	"engines": {
-		"node": ">=22.12"
+		"node": "24.x"
 	},
 	"scripts": {
 		"dev": "next dev",
@@ -14,6 +14,7 @@
 		"postbuild": "next-sitemap",
 		"email:dev": "email dev --port 3001",
 		"theme": "node scripts/theme.mjs",
+		"icons": "node scripts/icons.mjs",
 		"docs": "node scripts/docs-index.mjs",
 		"new-page": "node scripts/new-page.mjs",
 		"remove-page": "node scripts/remove-page.mjs",
@@ -22,6 +23,7 @@
 		"report": "node scripts/report.mjs",
 		"seed": "node scripts/seed.mjs",
 		"insights-db": "node scripts/insights-db.mjs",
+		"email-domain": "node scripts/email-domain.mjs",
 		"bump": "node scripts/bump-version.mjs",
 		"new-client": "node scripts/new-client.mjs"
 	},

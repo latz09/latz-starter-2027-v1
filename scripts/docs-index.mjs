@@ -3,8 +3,11 @@
 // Shows what /schema and /section will see in docs/: the Figma design (the page
 // screenshots, required: pages and sections in order, with the schema group and
 // component name each maps to), the optional background docs it found (overview,
-// wireframe, content draft, design brief), the seed files in docs/seed/, and any
-// screenshots whose names don't match the convention. Pure Node, read-only.
+// wireframe, content draft, design brief), the build plan (docs/build-plan.md,
+// runbook A0: filled, still the template, <...> placeholders left, or missing;
+// informational, never an
+// error), the seed files in docs/seed/, and any screenshots whose names don't
+// match the convention. Pure Node, read-only.
 //
 //   npm run docs            human-readable
 //   npm run docs -- --json  machine-readable (skills read this)
@@ -19,11 +22,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
 const JSON_OUT = process.argv.includes('--json');
 
-const { sources, pages, seed, problems, notes } = readDocs(DOCS);
+const { sources, pages, seed, buildPlan, problems, notes } = readDocs(DOCS);
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
 
 if (JSON_OUT) {
 	const out = {
+		// docs/build-plan.md (runbook A0). status: filled | template | placeholders | missing.
+		// placeholders: the <...> slots still unfilled.
+		buildPlan: { file: buildPlan.file ? rel(buildPlan.file) : null, status: buildPlan.status, placeholders: buildPlan.placeholders },
 		// Optional background docs. content is a list (every content draft found).
 		sources: Object.fromEntries(
 			Object.entries(sources).map(([k, v]) => [k, Array.isArray(v) ? v.map(rel) : v ? rel(v) : null]),
@@ -55,6 +61,19 @@ for (const [k, v] of Object.entries(sources)) {
 	const files = Array.isArray(v) ? v : v ? [v] : [];
 	const label = k === 'content' ? 'content draft' : k;
 	console.log(`  ${files.length ? c.green('✓') : c.yellow('–')} ${label.padEnd(14)} ${files.length ? files.map(rel).join(', ') : c.dim('not found (fine)')}`);
+}
+
+console.log(c.bold('\nBuild plan (runbook A0)'));
+if (buildPlan.status === 'filled') {
+	console.log(`  ${c.green('✓')} ${rel(buildPlan.file)}  ${c.dim('/schema designs around its Custom items')}`);
+} else if (buildPlan.status === 'template') {
+	console.log(`  ${c.yellow('–')} ${rel(buildPlan.file)}  ${c.yellow('still the starter template')} ${c.dim('(fill it in, delete the marker line)')}`);
+} else if (buildPlan.status === 'placeholders') {
+	const shown = buildPlan.placeholders.slice(0, 5).join(', ');
+	const more = buildPlan.placeholders.length > 5 ? ` +${buildPlan.placeholders.length - 5} more` : '';
+	console.log(`  ${c.yellow('–')} ${rel(buildPlan.file)}  ${c.yellow('placeholders left:')} ${shown}${more}`);
+} else {
+	console.log(`  ${c.yellow('–')} docs/build-plan.md  ${c.yellow('missing')} ${c.dim('(/schema will ask whether the site has custom pieces)')}`);
 }
 
 console.log(c.bold(`\nPages (${pages.length})`));

@@ -24,7 +24,7 @@ const Footer = async ({ businessName }) => {
 				bg=''
 				className='flex flex-col md:flex-row  items-center gap-2 md:gap-0  md:items-end justify-between'
 			>
-				<Logo className='w-10' />
+				<Logo className='w-10' variant='footer' siteName={siteName} />
 
 				<div className='flex flex-col items-center md:items-end gap-1'>
 					<nav className='flex flex-wrap items-center justify-center gap-2'>
@@ -53,4 +53,3 @@ const Footer = async ({ businessName }) => {
 };
 
 export default Footer;
-export const revalidate = 10;

@@ -42,23 +42,31 @@ export function isEmpty(v) {
 const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ── Open notes ──────────────────────────────────────────────────────────────
-// Count the open `_todo` / `_note` style notes (any `_` key that is not a Sanity
-// system key, with a non-blank string value) anywhere in a parsed seed file.
+// Notes in a parsed seed file: any `_` key that is not a Sanity system key, with
+// a non-blank string value. Only `_todo` is open work (spec 16 F19); every other
+// note (`_note`, `_source`...) is information, listed but never warned about.
 // Shared by check.mjs and report.mjs so both count the same way.
-export function countSeedNotes(json) {
-	let open = 0;
-	const walk = (v) => {
-		if (Array.isArray(v)) return v.forEach(walk);
+// Returns { todos, notes: [{ path, key, text }] } (notes = the non-_todo ones).
+export function readSeedNotes(json) {
+	let todos = 0;
+	const notes = [];
+	const walk = (v, p) => {
+		if (Array.isArray(v)) return v.forEach((item, i) => walk(item, `${p}[${i}]`));
 		if (!isPlainObject(v)) return;
 		for (const [k, val] of Object.entries(v)) {
 			if (k.startsWith('_') && !SYSTEM_KEYS.has(k)) {
-				if (typeof val === 'string' && val.trim()) open++;
-			} else walk(val);
+				if (typeof val !== 'string' || !val.trim()) continue;
+				if (k === '_todo') todos++;
+				else notes.push({ path: p || '(document)', key: k, text: val });
+			} else walk(val, p ? `${p}.${k}` : k);
 		}
 	};
-	walk(json);
-	return open;
+	walk(json, '');
+	return { todos, notes };
 }
+
+// The open `_todo` notes in a parsed seed file (see readSeedNotes).
+export const countSeedNotes = (json) => readSeedNotes(json).todos;
 
 // ── .env.local (read by the script itself; Claude never reads .env files) ───
 export function parseEnv(text) {
@@ -143,6 +151,14 @@ export function normalizeDoc(raw, { type, id, knownNames }) {
 		}
 		if (!isPlainObject(value)) return value;
 
+		// Portable Text (spec 16 F22): an empty { _type: 'block' } would be written
+		// as a blank paragraph Studio can't remove cleanly. Refuse it, naming the
+		// document and field; full Portable Text support comes later (B18).
+		if (value._type === 'block' && !blockHasText(value)) {
+			errors.push(`${p || '(document)'}: empty Portable Text block ({ "_type": "block" } with no text) in document "${id}" (${type}). Remove it or give it text; the seed never writes an empty block`);
+			return undefined;
+		}
+
 		// Image marker: skipped in this version. Sibling keys (alt) still seed.
 		if ('$image' in value) {
 			images.push({ path: p, source: String(value.$image) });
@@ -183,6 +199,12 @@ export function normalizeDoc(raw, { type, id, knownNames }) {
 	const body = walk(raw, '');
 	const doc = { ...(isPlainObject(body) ? body : {}), _id: id, _type: type };
 	return { doc, notes, images, unknown, errors };
+}
+
+// A block has text when any child span carries a non-blank string.
+function blockHasText(block) {
+	const children = Array.isArray(block.children) ? block.children : [];
+	return children.some((ch) => isPlainObject(ch) && typeof ch.text === 'string' && ch.text.trim() !== '');
 }
 
 function keyFor(arrayPath, i) {
@@ -231,6 +253,11 @@ export function loadSeedFiles(root, { only = [] } = {}) {
 			}
 			const id = raw._id || (Array.isArray(json) ? undefined : type);
 			if (!id) return problems.push(`${where}: list items need an "_id" (a stable id keeps re-runs from duplicating)`);
+			// Leads come only from the contact form API, with private leads.<uuid>
+			// IDs (decision 0019). A seeded lead would have a public root ID.
+			if (type === 'contactForm' || String(id).startsWith('leads.')) {
+				return problems.push(`${where}: leads (contactForm) are never seeded; they come only from the contact form API (decision 0019)`);
+			}
 			const schema = schemas.get(type);
 			if (!schema) return problems.push(`${where}: no document type "${type}" in sanity/schemaTypes/`);
 			const n = normalizeDoc(raw, { type, id, knownNames: schema.names });

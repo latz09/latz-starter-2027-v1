@@ -1,6 +1,6 @@
 # 0017. Contact form spam guard, server-side, no outside service
 
-**Status:** Accepted (starter 1.5.0)
+**Status:** Superseded by 0024 (starter 1.7.0). Was: Accepted (starter 1.5.0)
 
 **Decision:** The contact form is guarded in `utils/spam/formGuard.js`, called
 by `pages/api/submitContactForm.js`: a honeypot field (fake success when filled),

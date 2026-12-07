@@ -3,7 +3,7 @@
 // What is actually built, read from the real files, not from anyone's summary.
 // Per page: route and schema type, the sections in screenshot order and, for
 // each, whether the schema group, the query projection, the component (stub or
-// real) and the page wiring exist; copy state (seed file, open _todo/_note);
+// real) and the page wiring exist; copy state (seed file, open _todo);
 // and known traps (a compound query read as data?.title). Read-only, offline.
 //
 //   npm run report               every page
@@ -55,7 +55,7 @@ for (const pg of pages) {
 		? c.dim('no seed file')
 		: !pg.seed.valid
 			? c.red(`${pg.seed.file} is not valid JSON`)
-			: `${pg.seed.file}${pg.seed.openNotes ? c.yellow(` · ${pg.seed.openNotes} open _todo/_note`) : c.green(' · no open notes')}`;
+			: `${pg.seed.file}${pg.seed.openNotes ? c.yellow(` · ${pg.seed.openNotes} open _todo`) : c.green(' · no open _todo')}`;
 	console.log(`  copy: ${copy}`);
 
 	if (!pg.screenshots) {
@@ -85,6 +85,6 @@ const s = summary;
 console.log(c.bold('\nSummary'));
 console.log(`  ${s.pages} page(s), ${s.sections} section(s): ${c.green(`${s.done} done`)}, ${c.yellow(`${s.stubbed} stubbed`)}, ${c.yellow(`${s.needsWiring} need wiring`)}, ${c.red(`${s.missing} missing`)}`);
 if (s.traps) console.log(`  ${c.red(`${s.traps} trap(s)`)} to fix (see above)`);
-if (s.openNotes) console.log(`  ${c.yellow(`${s.openNotes} open _todo/_note`)} in docs/seed/`);
+if (s.openNotes) console.log(`  ${c.yellow(`${s.openNotes} open _todo`)} in docs/seed/`);
 console.log(c.dim('\n  Columns: schema group exists · in the page query · component file · real (not the new-section stub) · rendered in the page file · props spread ({...group})'));
 console.log('');

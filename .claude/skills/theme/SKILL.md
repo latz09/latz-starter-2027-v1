@@ -1,6 +1,6 @@
 ---
 name: theme
-description: Client projects only. Read the style guide screenshots in docs/style-guide/ into tokens.json, pause for review, run the theme script, then style ButtonLink's variants from the guide's buttons and pause again.
+description: Client projects only. Read the style guide screenshots in docs/style-guide/ into tokens.json, pause for review, run the theme script, then style the button variants in buttonStyles.js from the guide's buttons and pause again.
 disable-model-invocation: true
 argument-hint: "(no arguments)"
 ---
@@ -10,7 +10,7 @@ argument-hint: "(no arguments)"
 Turns the client's brand style guide into the project's themed foundation: the
 colors, type scale and radius in `tailwind.config.js`, `app/globals.css` and
 `app/layout.js`, the `/design` preview, and the button styles in
-`components/ui/ButtonLink.js`. This is **step one** for every client, before
+`components/ui/buttonStyles.js` (decision 0026). This is **step one** for every client, before
 `/schema` and `/section`. Follow `CLAUDE.md` for conventions.
 
 The split: **you** (judgment) read the screenshots and decide the slot mapping,
@@ -18,8 +18,8 @@ the class-to-style mapping, aliases and single-vs-split font, writing them into
 `docs/style-guide/tokens.json`. The **script** (`npm run theme`) does the
 mechanical regeneration of the four files from that JSON. Without Claude, Jordan
 runs `npm run theme -- --init`, fills the JSON by hand, and runs `npm run theme`.
-The buttons are judgment only (no script): you restyle ButtonLink's variants to
-match the guide (decision 0016).
+The buttons are judgment only (no script): you restyle the variants in
+`components/ui/buttonStyles.js` to match the guide (decision 0026).
 
 ## Guard
 
@@ -77,8 +77,10 @@ check the hexes and values.
 
 After approval, run `npm run theme`. It validates `tokens.json`, regenerates the
 `/* @gen:* */` regions of `tailwind.config.js`, `app/globals.css`,
-`app/layout.js` and `data/config/theme.js`, and prints flags (slot mapping,
-single/split, derived fluid mins, aliases, self-hosted font reminders). Read the
+`app/layout.js` and `data/config/theme.js` (the `/design` preview and the
+contact emails' `emailColors`), and prints flags (slot mapping, single/split,
+derived fluid mins, aliases, which slot the email accent took, self-hosted font
+reminders). Read the
 flags back to Jordan. If it fails validation, fix `tokens.json` and re-run; it is
 deterministic and safe to re-run.
 
@@ -90,23 +92,32 @@ build fails until they exist) and to check the license for client use.
 
 Look at the buttons in the style guide screenshots (shape, fill or outline,
 border, padding, type style, icon or arrow, hover state if shown, on light and on
-dark). Then edit `components/ui/ButtonLink.js` to match:
+dark). Then edit `components/ui/buttonStyles.js` to match. Never edit
+`ButtonLink.js`: it is starter code and imports the look from `buttonStyles.js`
+(so does `PhoneButton`, a server component).
 
 - **Keep the six variant keys exactly** (`primary-on-light`, `primary-on-dark`,
   `secondary-on-light`, `secondary-on-dark`, `tertiary-on-light`,
   `tertiary-on-dark`): `/section` and the reviewer pick variants by these names.
-  Keep the props, the analytics tracking and the external-link markup.
-- Restyle `VARIANTS` and `baseStyles`. Only the six color slots, the radius keys
-  left after Step 3, literal-rem spacing and `.text-*` classes that exist in
-  `app/globals.css` (grep first; `text-button` is the usual one). Class names
-  written out literally. Hover and focus states included.
-- An arrow or icon the guide shows goes into the component markup, the same for
-  every variant unless the guide says otherwise.
+  Keep the exports (`VARIANTS`, `BUTTON_BASE`, `hasArrow`, `Arrow`).
+- Restyle `VARIANTS`, `BOX` and `BUTTON_BASE`. Only the six color slots, the
+  radius keys left after Step 3, literal-rem spacing and `.text-*` classes that
+  exist in `app/globals.css` (grep first; `text-button` is the usual one). Class
+  names written out literally. Hover and focus states included.
+- **Tertiary** starts as a text link + arrow (no box). If the guide has a text
+  link button, restyle it; if not, give `tertiary-*` the nearest boxed style and
+  make `hasArrow` return `false` (or drop the arrow for that look), and say so.
+- **The arrow:** if the guide shows one, save it (single colour, unchanged from
+  the guide) over `public/images/icons/arrow-right.svg`: `Arrow` draws it as a
+  CSS mask in the text colour. Change `hasArrow` if the guide puts it on other
+  variants. No arrow in the guide and no text-link style: `hasArrow` returns
+  `false`.
 - If the guide shows fewer than three button styles, map the missing variants to
   the nearest style that still contrasts on its background, and say which. If it
   shows no buttons at all, leave the file and the marker alone and ask Jordan.
-- **Delete the `// STARTER TEMPLATE BUTTON` first line.** `npm run check` and
-  `/section` read it to tell whether the buttons are styled.
+- **Delete the `// STARTER TEMPLATE BUTTON` first line of `buttonStyles.js`.**
+  `npm run check`, `/section` and the reviewer read it to tell whether the
+  buttons are styled.
 
 Run `npm run build` and `npm run lint`. Fix what breaks. Then summarize how each
 variant maps to the guide, and anything you inferred. **Stop and wait** for
