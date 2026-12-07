@@ -51,7 +51,7 @@ check that): a paragraph array is an array, a single `text` field is a string.
 | Reference | `{ "_ref": "<document _id>" }` (the seed adds `_type: "reference"`). |
 | Rich text | Not used. Our conventions use paragraph arrays. |
 | Missing copy | **Omit the key.** Never `""`, never lorem ipsum. Add a `_todo` note so the gap shows up. |
-| Notes | Any other key starting with `_` (`_todo`, `_note`) is a note: ignored by the seed, listed in its output. |
+| Notes | Any other key starting with `_` (`_todo`, `_note`) is a note: ignored by the seed, listed in its output. Only `_todo` is open work (`check` and `report` count it); a `_note` is information, listed but never warned about. |
 
 ## seoSettings.json: always, business facts only
 

@@ -118,10 +118,10 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | F15 | `new-client` deletes `http://localhost:3333` from Sanity CORS right after creating the project. | D14 | RB A1 | [ ] |
 | F16 | `new-client`: warn when not on main or not clean; forward slashes in printed paths; next steps end with "fill `docs/build-plan.md`" (A0). | N§2 5, 7, 8 | RB A1 | [ ] |
 | F17 | `check` warns on an unfilled build plan, `--launch` blocks; `npm run docs` looks for leftover `<...>` placeholders, not just the marker line. | N§2 6, 11 | RB A0, B4, HB | [ ] |
-| F18 | `check` counts all leads with the token: "N leads, 0 public" or "no leads yet: send one test submission" (no vacuous ✓). | N§2 12 | RB A2, B4 | [ ] |
-| F19 | `check` counts only `_todo` as open seed items; lists `_note`s without warning. | N§2 57 | HB | [ ] |
-| F20 | `check`: "`CLIENT_NAME` gone" becomes "real business name set" (compare `studioTitle` / `branding.name` with `seoSettings.siteName`). | N§2 40, D14 | RB A5.6, B4 | [ ] |
-| F21 | Define the expected `check` result in the starter (the starter's known blockers), so `check` can later be wired into `bump`. | N§2 4 | HB, CM | [ ] |
+| F18 | `check` counts all leads with the token: "N leads, 0 public" or "no leads yet: send one test submission" (no vacuous ✓). | N§2 12 | RB A2, B4 | [x] |
+| F19 | `check` counts only `_todo` as open seed items; lists `_note`s without warning. | N§2 57 | HB | [x] |
+| F20 | `check`: "`CLIENT_NAME` gone" becomes "real business name set" (compare `studioTitle` / `branding.name` with `seoSettings.siteName`). | N§2 40, D14 | RB A5.6, B4 | [x] |
+| F21 | Define the expected `check` result in the starter (the starter's known blockers), so `check` can later be wired into `bump`. | N§2 4 | HB, CM | [x] |
 | F22 | ★ **Seed + Portable Text:** never write an empty `{ _type: 'block' }`. Pass A: refuse loudly (file, document, field). Full support comes with B18. | N§2 25, D13 | SD, HB, CL | [ ] |
 | F23 | Seed docs: one bad file stops the whole run (by design); collection files can't share a page slug (e.g. `service-items.json`); literal `name:` scan limit for schema helpers. | N§2 26, 27, 39 | SD, HB | [ ] |
 | F24 | `email-domain` prints registrar-ready blocks (Type, Name relative to the client domain, Priority, Data); drop "the part before the client domain". | N§2 61, D14 | RB A6 | [ ] |

@@ -1,0 +1,26 @@
+{
+	"_about": "The expected `npm run check` result in the starter itself (spec 16 F21): the ids of the checks the starter always fails. check prints 'matches the expected starter result' or names what differs. Any starter change that moves the result updates this file in the same commit. Not used in a client project or under --launch.",
+	"blockers": [
+		"env-local",
+		"business-name",
+		"cms-guide",
+		"button-styles",
+		"design-checklist"
+	],
+	"warnings": [
+		"studio-logo",
+		"contact-phone",
+		"build-plan",
+		"honeypot-placeholder",
+		"email-from-domain",
+		"favicon-set",
+		"og-image",
+		"privacy-date",
+		"theme",
+		"placeholder-pages",
+		"seed-file:home",
+		"seed-file:about",
+		"seed-file:services",
+		"seed-file:contact"
+	]
+}

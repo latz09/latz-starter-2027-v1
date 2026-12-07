@@ -70,7 +70,7 @@ judgment (reading designs, choosing fields, building sections).
 | `npm run seed` | Writes `docs/seed/*.json` into Sanity as **published** documents. Fill-empty only: never overwrites a Studio edit. `-- <slug>` seeds one file, `-- --force` overwrites (Jordan's call), `-- --init <slug>` writes a skeleton. Reads `.env.local` itself. | by hand (Jordan) |
 | `npm run report` | What is actually built, from the real files: per page, each section's schema group, query projection, component (stub or real), page wiring, copy state, and traps (a compound query read as `data?.title`). `-- <slug>` for one page, `-- --json`. Read-only. | `/section`, `/review` |
 | `npm run check` | Pre-launch check during the build (see below). | by hand |
-| `npm run check -- --launch` | The same check for launch day (runbook B4): every launch item blocks (build plan filled in, journey store, honeypot, www site URL, `CLIENT_EMAIL` not the Resend login, `email.fromDomain` verified in Resend, leads not publicly readable, privacy date, SEO Settings email not `@latzwebdesign.com`, SEO cache at 300, page cache 60, favicon set, SEO Settings OG image). Reads only, never prints values. | by hand |
+| `npm run check -- --launch` | The same check for launch day (runbook B4): every launch item blocks (build plan filled in, journey store, honeypot, www site URL, `CLIENT_EMAIL` not the Resend login, `email.fromDomain` verified in Resend, leads counted and not publicly readable, real business name matches SEO Settings, privacy date, SEO Settings email not `@latzwebdesign.com`, SEO cache at 300, page cache 60, favicon set, SEO Settings OG image). Reads only, never prints values. | by hand |
 | `npm run email-domain` | Final review: adds `mail.<domain>` to the client's Resend account and prints the DNS records. `-- --verify` checks them and, once verified, writes `email.fromDomain` in `data/config/contact.js`. Needs a full-access `RESEND_API_KEY`. | by hand (Jordan): writes to Resend and contact.js |
 | `npm run insights-db -- --dry-run` | Prints the SQL for the Client Insights journey tables. Connects to nothing. | by hand |
 | `npm run insights-db` | Creates the journey tables in the client's Neon Postgres (`CREATE ... IF NOT EXISTS`, safe to rerun). Reads `DATABASE_URL` from `.env.local` itself. | by hand (Jordan) |
@@ -485,14 +485,15 @@ The order is the runbook's: build (A5), sending domain (A6), transfer (B1), Neon
 `npm run check` flags what's easy to forget: `docs/build-plan.md` still the
 template or with `<...>` placeholders left (warns), unset env vars (by name, never
 value; `SANITY_API_TOKEN` included), `NEXT_PUBLIC_SITE_URL` unset or not https
-(and the layout or JSON-LD still reading an old SEO Settings `siteUrl`), `CLIENT_NAME`
-left in the code, placeholder CMS guide / Studio logo, ButtonLink not styled for
+(and the layout or JSON-LD still reading an old SEO Settings `siteUrl`), no real
+business name (`CLIENT_NAME` left in `branding.js` or `contact.js`), placeholder CMS guide / Studio logo, ButtonLink not styled for
 this client, theme not run, the form's spam honeypot missing, not `inert`,
 clashing with a real field, named or labeled with an autofill word, or still the
 `f_starter` placeholder, the `/design/checklist` page still present, the
 accessibility statement still the one-word stub (blocks), pages
 still on the title placeholder, page registration out of sync, pages with no
-`docs/seed/<slug>.json`, and open `_todo` notes in the seed files (whether Sanity
+`docs/seed/<slug>.json`, and open `_todo` notes in the seed files (only `_todo`
+warns; `_note`s are listed as information; whether Sanity
 actually has the copy: `npm run seed -- --dry-run` says "nothing to do" once it does),
 and Client Insights: `InsightsCapture` missing from `SiteShell` (blocks), the
 contact route not saving attribution, the old `CTA Click -` events back, the
@@ -504,8 +505,10 @@ the favicon set not made (`npm run icons`), an `icons` key in a layout or an
 `app/opengraph-image.*` file, and the starter's default OG image (warns).
 **`-- --launch`** turns every launch item into a blocker and adds: the site URL is
 `https://www.<domain>` (not the preview subdomain or vercel.app), `CLIENT_EMAIL`
-is not `@latzwebdesign.com`, `email.fromDomain` is verified in Resend, no lead is
-publicly readable or has a root ID, SEO Settings has an email that is not
+is not `@latzwebdesign.com`, `email.fromDomain` is verified in Resend, leads
+counted with the token ("N leads, 0 public"; none at all blocks: send one test
+submission) and none has a root ID, the business name in `branding.js` and
+`contact.js` matches SEO Settings → Site Name, SEO Settings has an email that is not
 `@latzwebdesign.com`, `fetchSeoSettings` revalidate is 300, no
 page `revalidate` or `fetchContent` below 60, and SEO Settings has a Default OG
 Image while the default file is the starter's, and the dev pages are hidden on
@@ -518,6 +521,12 @@ transfer and the domain come before it, not after. Remove the
 `app/(site)/design/checklist` folder at launch (the page and
 `ProjectChecklist.js` together; `/design` links to it only while it exists,
 via `next.config.mjs`).
+
+**In the starter itself** `npm run check` always fails a known set (no
+`.env.local`, `CLIENT_NAME`, the template buttons...). Those ids are listed in
+`scripts/lib/check-expected.json` (spec 16 F21), and check prints "matches the
+expected starter result" or names each new or gone item. A starter change that
+moves the result updates that file in the same commit.
 
 **Dev pages by host, not `NODE_ENV`** (spec 16 S4): the preview host is a
 production build too. `/design` and the floating ✦ badge show on localhost and

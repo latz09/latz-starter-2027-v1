@@ -7,8 +7,12 @@
 //   - DATABASE_URL: the journey store (table names + session count)
 //   - --launch only: the Sanity project ID (unauthenticated queries: leads
 //     must not be public; SEO Settings has an OG image while the default file is
-//     the starter's) and SANITY_API_TOKEN (no lead with a public root ID),
-//     and RESEND_API_KEY (the sending domain is verified in Resend)
+//     the starter's, and a Site Name matching the business name in code) and
+//     SANITY_API_TOKEN (counts all leads, so "0 public" is never vacuous; no
+//     lead with a public root ID), and RESEND_API_KEY (the sending domain is
+//     verified in Resend)
+//
+// In the starter itself the result is compared with scripts/lib/check-expected.json.
 //
 //   npm run check               during the build: launch items are warnings
 //   npm run check -- --launch   runbook B4: every launch item is a blocker
@@ -22,7 +26,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { c } from './lib/args.mjs';
-import { countSeedNotes } from './lib/seed.mjs';
+import { readSeedNotes } from './lib/seed.mjs';
 import { readBuildPlan } from './lib/docs.mjs';
 import { isDesignHost } from '../data/config/designHosts.mjs';
 
@@ -32,11 +36,23 @@ const read = (rel) => (existsSync(P(rel)) ? readFileSync(P(rel), 'utf8') : null)
 
 const LAUNCH = process.argv.slice(2).includes('--launch');
 
-const results = []; // { level: 'blocker'|'warn', ok, msg }
-const blocker = (ok, msg) => results.push({ level: 'blocker', ok, msg });
-const warn = (ok, msg) => results.push({ level: 'warn', ok, msg });
+// { level: 'blocker'|'warn', ok, msg, id }. The id names the check for the
+// expected starter result (spec 16 F21, scripts/lib/check-expected.json): a
+// stable one where the check can fail in the starter, else one made from the
+// message's first words.
+const results = [];
+const idFrom = (msg) => msg.split(/[:(]/)[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 6).join('-');
+const blocker = (ok, msg, id) => results.push({ level: 'blocker', ok, msg, id: id || idFrom(msg) });
+const warn = (ok, msg, id) => results.push({ level: 'warn', ok, msg, id: id || idFrom(msg) });
 // A launch item: a warning while building, a blocker under --launch.
-const launch = (ok, msg) => (LAUNCH ? blocker : warn)(ok, msg);
+const launch = (ok, msg, id) => (LAUNCH ? blocker : warn)(ok, msg, id);
+const IS_STARTER = (() => {
+	try {
+		return JSON.parse(read('package.json') || '{}').name === 'latz-starter';
+	} catch {
+		return false;
+	}
+})();
 
 // The privacy policy's effective date as the starter ships it. A client
 // still on it hasn't reviewed the policy.
@@ -72,7 +88,7 @@ const env = parseEnv(read('.env.local'));
 const REQUIRED = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'SANITY_API_TOKEN', 'RESEND_API_KEY', 'CLIENT_EMAIL', 'FORM_TOKEN_SECRET'];
 const RECOMMENDED = ['SANITY_VIEWER_TOKEN', 'NEXT_PUBLIC_SANITY_DATASET'];
 if (env === null) {
-	blocker(false, '.env.local not found (run new-client, or copy .env.example)');
+	blocker(false, '.env.local not found (run new-client, or copy .env.example)', 'env-local');
 } else {
 	for (const k of REQUIRED) blocker(!!env[k], `${k} is set`);
 	for (const k of RECOMMENDED) warn(!!env[k], `${k} is set`);
@@ -82,21 +98,29 @@ if (env === null) {
 // ── Placeholders left in code ───────────────────────────────────────────────
 const branding = read('sanity/branding.js') || '';
 const contact = read('data/config/contact.js') || '';
-// Only the quoted placeholder value counts, so a comment mentioning it doesn't block.
-blocker(!/'CLIENT_NAME'/.test(branding + contact), 'CLIENT_NAME replaced in branding.js and contact.js');
+// Real business name set (spec 16 F20). new-client writes it into branding.js
+// studioTitle and contact.js branding.name / autoResponseClosing; only the
+// quoted 'CLIENT_NAME' placeholder counts, so a comment mentioning it doesn't
+// block. --launch also compares it with SEO Settings → Site Name.
+const studioTitle = branding.match(/studioTitle:\s*'([^']*)'/)?.[1] ?? '';
+const contactName = contact.match(/branding:\s*\{[\s\S]*?\bname:\s*'([^']*)'/)?.[1] ?? '';
+const namePlaceholder = /'CLIENT_NAME'/.test(branding + contact) || !studioTitle.trim() || !contactName.trim();
+blocker(!namePlaceholder, namePlaceholder
+	? 'real business name not set: CLIENT_NAME (or blank) left in sanity/branding.js studioTitle or data/config/contact.js branding.name / autoResponseClosing (new-client sets them from --name)'
+	: 'real business name set (Studio title and contact emails)', 'business-name');
 
 const cmsGuide = read('public/cms-guide.html') || '';
-blocker(!/PLACEHOLDER/.test(cmsGuide), 'public/cms-guide.html replaced (placeholder gone)');
+blocker(!/PLACEHOLDER/.test(cmsGuide), 'public/cms-guide.html replaced (placeholder gone)', 'cms-guide');
 
 // The Studio logo comes from the brand mark (npm run icons writes
 // public/cms/client-logo.png and points branding.logoUrl at it; spec 16 F13).
 const logo = read('public/cms/client-logo.svg') || '';
 const logoPlaceholder = /\/cms\/client-logo\.svg/.test(branding) && />LW</.test(logo);
 const logoPngMissing = /\/cms\/client-logo\.png/.test(branding) && !existsSync(P('public/cms/client-logo.png'));
-warn(!logoPlaceholder && !logoPngMissing, 'Studio logo set from the brand mark (npm run icons; branding.logoUrl not the placeholder)');
+warn(!logoPlaceholder && !logoPngMissing, 'Studio logo set from the brand mark (npm run icons; branding.logoUrl not the placeholder)', 'studio-logo');
 
 const contactPhone = contact.match(/phone:\s*'([^']*)'/);
-warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone filled in (or intentionally blank)");
+warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone filled in (or intentionally blank)", 'contact-phone');
 
 // ── Build plan (runbook A0, spec 16 F17) ────────────────────────────────────
 const plan = readBuildPlan(P('docs'));
@@ -105,14 +129,15 @@ launch(plan.status === 'filled', {
 	template: 'docs/build-plan.md is still the starter template: fill it in from the A0 plan, delete the marker line',
 	placeholders: `docs/build-plan.md has unfilled placeholders: ${plan.placeholders.slice(0, 3).join(', ')}${plan.placeholders.length > 3 ? ` +${plan.placeholders.length - 3} more` : ''} (npm run docs lists them)`,
 	missing: 'docs/build-plan.md is missing: write the A0 plan (the starter ships the template)',
-}[plan.status]);
+}[plan.status], 'build-plan');
 
 // ── Contact form spam guard (decision 0017) ─────────────────────────────────
 checkSpamGuard(contact);
 
 // ── Contact form email and leads ────────────────────────────────────────────
 await checkEmail(env, contact);
-if (LAUNCH) await checkLeadsPrivate(env);
+if (LAUNCH) await checkLeads(env);
+if (LAUNCH) await checkSiteName(env, studioTitle, contactName);
 
 // ── Site metadata (spec 16 F1) ──────────────────────────────────────────────
 // metadataBase, og:url, canonical and JSON-LD come from NEXT_PUBLIC_SITE_URL
@@ -151,24 +176,24 @@ await checkJourneyStore(env);
 // split still has it (and the marker) in ButtonLink.js, so read both.
 const buttonStyles =
 	(read('components/ui/buttonStyles.js') || '') + (read('components/ui/ButtonLink.js') || '');
-blocker(!/STARTER TEMPLATE BUTTON/.test(buttonStyles), 'ButtonLink styled for this client (run /theme: buttonStyles.js)');
+blocker(!/STARTER TEMPLATE BUTTON/.test(buttonStyles), 'ButtonLink styled for this client (run /theme: buttonStyles.js)', 'button-styles');
 
 // ── Theme ───────────────────────────────────────────────────────────────────
 const tw = read('tailwind.config.js') || '';
-warn(!/#025088/.test(tw), 'Theme applied (starter default palette replaced — run /theme)');
+warn(!/#025088/.test(tw), 'Theme applied (starter default palette replaced — run /theme)', 'theme');
 
 // ── Dev pages hidden on the live domain (spec 16 F8) ────────────────────────
 checkDevPages(env);
 
 // ── /design/checklist still present ─────────────────────────────────────────
-blocker(!existsSync(P('app/(site)/design/checklist/page.js')), 'Remove app/(site)/design/checklist at launch (the whole folder)');
+blocker(!existsSync(P('app/(site)/design/checklist/page.js')), 'Remove app/(site)/design/checklist at launch (the whole folder)', 'design-checklist');
 
 // ── Pages still on the title-only placeholder ───────────────────────────────
 const placeholderPages = pageFiles().filter((f) => {
 	const txt = read(f) || '';
 	return /data\?\.(page\?\.)?title \?\?/.test(txt) && !/@\/components\/sections\//.test(txt);
 });
-warn(placeholderPages.length === 0, placeholderPages.length ? `pages still on the placeholder: ${placeholderPages.map((f) => (f === 'app/(site)/page.js' ? 'home' : f.replace('app/(site)/', '').replace('/page.js', ''))).join(', ')}` : 'every page renders real sections');
+warn(placeholderPages.length === 0, placeholderPages.length ? `pages still on the placeholder: ${placeholderPages.map((f) => (f === 'app/(site)/page.js' ? 'home' : f.replace('app/(site)/', '').replace('/page.js', ''))).join(', ')}` : 'every page renders real sections', 'placeholder-pages');
 
 // ── Page registration in sync ───────────────────────────────────────────────
 checkRegistration();
@@ -252,7 +277,7 @@ async function checkEmail(env, contact) {
 	if (!LAUNCH) {
 		warn(!!fromDomain, fromDomain
 			? `contact form sends from ${fromDomain}`
-			: 'contact form sends from the Resend test sender (email.fromDomain empty): fine in development, npm run email-domain at final review');
+			: 'contact form sends from the Resend test sender (email.fromDomain empty): fine in development, npm run email-domain at final review', 'email-from-domain');
 		return;
 	}
 	const clientEmail = env?.CLIENT_EMAIL || '';
@@ -284,25 +309,41 @@ async function checkEmail(env, contact) {
 	}
 }
 
-// Leads must never be public (path IDs: submitContactForm.js, sanity/leads.js). Two queries:
-// unauthenticated (what anyone can read) and, with the editor token, leads
-// with a root ID (made before path IDs, or by hand). Counts only.
-async function checkLeadsPrivate(env) {
+// Leads must never be public (path IDs: submitContactForm.js, sanity/leads.js).
+// Three queries: unauthenticated (what anyone can read), and with the editor
+// token all leads and leads with a root ID (made before path IDs, or by hand).
+// Counts only. With no lead at all "0 public" proves nothing, so it is not a ✓:
+// one test submission first (spec 16 F18).
+async function checkLeads(env) {
 	if (!env?.NEXT_PUBLIC_SANITY_PROJECT_ID) return; // already a blocker
 	const query = (groq, token) => sanityQuery(env, groq, token);
+	let open; // the public count, 0 for a private dataset, undefined if unknown
 	try {
-		const open = await query('count(*[_type == "contactForm"])');
-		if (open.status === 401 || open.status === 403) {
-			blocker(true, 'leads are not publicly readable (private dataset)');
-		} else {
-			blocker(open.result === 0, open.result === 0
-				? 'leads are not publicly readable (unauthenticated query finds none)'
-				: `${open.result ?? '?'} lead(s) publicly readable: delete or re-create them with a leads.<uuid> ID`);
+		const res = await query('count(*[_type == "contactForm"])');
+		open = res.status === 401 || res.status === 403 ? 0 : res.result;
+		if (open === undefined) blocker(false, `couldn't query Sanity for public leads (HTTP ${res.status})`, 'leads-public');
+	} catch (error) {
+		blocker(false, `couldn't query Sanity for public leads (${error?.code || error?.name || 'error'})`, 'leads-public');
+	}
+	if (!env?.SANITY_API_TOKEN) {
+		// SANITY_API_TOKEN is already a blocker; report the public count alone.
+		if (open !== undefined) blocker(open === 0, open === 0 ? '0 leads publicly readable (no token to count them all)' : `${open} lead(s) publicly readable: delete or re-create them with a leads.<uuid> ID`, 'leads-public');
+		return;
+	}
+	try {
+		const all = await query('count(*[_type == "contactForm" && !(_id in path("drafts.**"))])', env.SANITY_API_TOKEN);
+		if (all.result === undefined) {
+			blocker(false, `couldn't count leads (HTTP ${all.status})`, 'leads-count');
+		} else if (all.result === 0) {
+			blocker(false, 'no leads yet: send one test submission from the site, then rerun (with no lead, "0 public" proves nothing)', 'leads-count');
+		} else if (open !== undefined) {
+			blocker(open === 0, open === 0
+				? `${all.result} lead(s), 0 public`
+				: `${all.result} lead(s), ${open} publicly readable: delete or re-create them with a leads.<uuid> ID`, 'leads-public');
 		}
 	} catch (error) {
-		blocker(false, `couldn't query Sanity for public leads (${error?.code || error?.name || 'error'})`);
+		blocker(false, `couldn't count leads (${error?.code || error?.name || 'error'})`, 'leads-count');
 	}
-	if (!env?.SANITY_API_TOKEN) return; // already a blocker
 	try {
 		const root = await query('count(*[_type == "contactForm" && !(_id in path("leads.**")) && !(_id in path("drafts.**"))])', env.SANITY_API_TOKEN);
 		blocker(root.result === 0, root.result === 0
@@ -312,6 +353,28 @@ async function checkLeadsPrivate(env) {
 				: `${root.result} lead(s) with a public root ID (test leads from before 1.7.0?): delete them in Studio`);
 	} catch (error) {
 		blocker(false, `couldn't count root-ID leads (${error?.code || error?.name || 'error'})`);
+	}
+}
+
+// Real business name (spec 16 F20): the name new-client wrote into the Studio
+// title and the contact emails matches SEO Settings → Site Name (the name on the
+// site, in titles and JSON-LD). Compared without case or spacing differences;
+// the names themselves are not printed.
+async function checkSiteName(env, studioTitle, contactName) {
+	if (!env?.NEXT_PUBLIC_SANITY_PROJECT_ID) return; // already a blocker
+	const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+	try {
+		const { status, result } = await sanityQuery(env, '*[_type == "seoSettings" && _id == "seoSettings"][0].siteName');
+		if (status !== 200) throw { code: `HTTP ${status}` };
+		const site = norm(result);
+		const differs = [norm(studioTitle) !== site && 'sanity/branding.js studioTitle', norm(contactName) !== site && 'data/config/contact.js branding.name'].filter(Boolean);
+		blocker(site !== '' && differs.length === 0, !site
+			? 'SEO Settings has no Site Name: add the business name in Studio'
+			: differs.length
+				? `business name differs from SEO Settings → Site Name in ${differs.join(' and ')}: make them the same`
+				: 'real business name set: Studio title and contact emails match SEO Settings → Site Name', 'site-name');
+	} catch (error) {
+		blocker(false, `couldn't check SEO Settings' Site Name (${error?.code || error?.name || 'error'})`, 'site-name');
 	}
 }
 
@@ -338,7 +401,7 @@ function checkIcons() {
 	const done = !starterIco && missing.length === 0;
 	launch(done, done
 		? 'favicon set from the brand mark (app/favicon.ico, icon.png, apple-icon.png)'
-		: `favicon set not made (${[starterIco && "favicon.ico is the starter's", missing.length && `${missing.join(', ')} missing`].filter(Boolean).join('; ')}): npm run icons`);
+		: `favicon set not made (${[starterIco && "favicon.ico is the starter's", missing.length && `${missing.join(', ')} missing`].filter(Boolean).join('; ')}): npm run icons`, 'favicon-set');
 	const iconKey = ['app/layout.js', 'app/(site)/layout.js'].filter((f) => /\bicons\s*:/.test(read(f) || ''));
 	launch(iconKey.length === 0, iconKey.length
 		? `${iconKey.join(', ')} sets an icons key: remove it (favicons are files only)`
@@ -360,7 +423,7 @@ async function checkOgImage(env) {
 		return;
 	}
 	if (!LAUNCH) {
-		warn(false, "default OG image is the starter's: set SEO Settings → Default OG Image (1200x630) before launch; --launch checks Sanity");
+		warn(false, "default OG image is the starter's: set SEO Settings → Default OG Image (1200x630) before launch; --launch checks Sanity", 'og-image');
 		return;
 	}
 	if (!env?.NEXT_PUBLIC_SANITY_PROJECT_ID) return; // already a blocker
@@ -405,7 +468,7 @@ function checkPrivacyDate() {
 	if (!date) return;
 	launch(date !== STARTER_PRIVACY_DATE, date === STARTER_PRIVACY_DATE
 		? `privacy policy effective date is still the starter's (${STARTER_PRIVACY_DATE}): review the policy and set the client's date`
-		: `privacy policy effective date set (${date})`);
+		: `privacy policy effective date set (${date})`, 'privacy-date');
 }
 
 // The accessibility statement (spec 16 F6): the starter once shipped a page that
@@ -459,7 +522,7 @@ function checkSpamGuard(contact) {
 			: 'honeypot field name is autofill-safe');
 		launch(honeypot !== 'f_starter', honeypot === 'f_starter'
 			? "honeypot field is still the starter placeholder 'f_starter' (new-client sets a random one; set f_ + 6 random characters by hand)"
-			: 'honeypot field name is unique to this client');
+			: 'honeypot field name is unique to this client', 'honeypot-placeholder');
 	}
 	// Comments stripped first: the honeypot's own comment names the attribute.
 	const form = (read('components/forms/ContactForm.js') || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -550,18 +613,26 @@ function checkRegistration() {
 // Offline only: every page type should have docs/seed/<slug>.json, and the
 // seed files should have no open notes. Whether Sanity actually has the copy is
 // a live question: `npm run seed -- --dry-run` answers it ("nothing to do" = seeded).
+// Only `_todo` is open work (spec 16 F19); `_note`s are listed, never warned about.
 function checkSeedFiles() {
 	const index = read('sanity/schemaTypes/index.js') || '';
 	const slugs = [...index.matchAll(/^import (\w+)Page from/gm)].map((m) => m[1].replace(/([A-Z])/g, '-$1').toLowerCase().replace(/^-/, ''));
 	const have = new Set(safeFiles('docs/seed').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')));
-	for (const slug of slugs) warn(have.has(slug), have.has(slug) ? `docs/seed/${slug}.json exists` : `no docs/seed/${slug}.json (that page's copy is not seeded: npm run seed -- --init ${slug})`);
+	for (const slug of slugs) warn(have.has(slug), have.has(slug) ? `docs/seed/${slug}.json exists` : `no docs/seed/${slug}.json (that page's copy is not seeded: npm run seed -- --init ${slug})`, `seed-file:${slug}`);
 	let open = 0;
 	for (const f of have) {
-		try { open += countSeedNotes(JSON.parse(read(`docs/seed/${f}.json`))); } catch { warn(false, `docs/seed/${f}.json is not valid JSON`); }
+		try {
+			const { todos, notes } = readSeedNotes(JSON.parse(read(`docs/seed/${f}.json`)));
+			open += todos;
+			for (const n of notes) seedNotes.push(`docs/seed/${f}.json ${n.path} ${n.key}: ${n.text}`);
+		} catch {
+			warn(false, `docs/seed/${f}.json is not valid JSON`, `seed-json:${f}`);
+		}
 	}
-	if (have.size) warn(open === 0, open ? `${open} open _todo/_note in docs/seed/ (npm run seed -- --dry-run --offline lists them)` : 'no open _todo/_note in docs/seed/');
+	if (have.size) warn(open === 0, open ? `${open} open _todo in docs/seed/ (npm run seed -- --dry-run --offline lists them)` : 'no open _todo in docs/seed/', 'seed-todos');
 	if (have.size) hint = 'Is the copy in Sanity yet? npm run seed -- --dry-run says "nothing to do" once it is.';
 }
+const seedNotes = [];
 const safeFiles = (rel) => (existsSync(P(rel)) ? readdirSync(P(rel), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name) : []);
 let hint = '';
 
@@ -585,6 +656,10 @@ function print() {
 		console.log(`  ${mark} ${r.msg}`);
 	}
 
+	if (seedNotes.length) {
+		console.log(c.bold(`\nNotes in docs/seed/ (information, not open work):`));
+		for (const n of seedNotes) console.log(`  ${c.dim('·')} ${c.dim(n)}`);
+	}
 	if (hint) console.log(`\n  ${c.dim(hint)}`);
 
 	console.log(c.bold('\nStill to do off the machine (check by hand):'));
@@ -602,11 +677,43 @@ function print() {
 
 	console.log('');
 	if (!LAUNCH) console.log(c.dim('At launch (runbook B4): npm run check -- --launch, where the launch items above become blockers.\n'));
+	if (IS_STARTER && !LAUNCH) compareStarter(failedBlockers, failedWarns);
 	if (failedBlockers.length) {
 		console.log(c.red(`${failedBlockers.length} blocker(s) to fix before launch.`) + (failedWarns.length ? c.yellow(` ${failedWarns.length} warning(s).`) : ''));
 		process.exit(1);
 	}
 	console.log(c.green('No blockers.') + (failedWarns.length ? c.yellow(` ${failedWarns.length} warning(s) to review.`) : ' Ready when the off-machine items are done.'));
+}
+
+// The starter itself always fails some checks (no .env.local, CLIENT_NAME, the
+// template buttons...). scripts/lib/check-expected.json lists them by id (spec
+// 16 F21); in the starter, check says whether this run matches or names what
+// differs. A change that moves the starter's result updates that file in the
+// same commit.
+function compareStarter(failedBlockers, failedWarns) {
+	let expected;
+	try {
+		expected = JSON.parse(read('scripts/lib/check-expected.json'));
+	} catch {
+		console.log(c.yellow('Starter: scripts/lib/check-expected.json missing or not valid JSON, so the result is not compared.\n'));
+		return;
+	}
+	const diff = (level, actual, want) => {
+		const have = new Set(actual.map((r) => r.id));
+		const exp = new Set(want || []);
+		return [
+			...[...have].filter((id) => !exp.has(id)).map((id) => `new ${level}: ${id}`),
+			...[...exp].filter((id) => !have.has(id)).map((id) => `expected ${level} gone: ${id}`),
+		];
+	};
+	const diffs = [...diff('blocker', failedBlockers, expected.blockers), ...diff('warning', failedWarns, expected.warnings)];
+	if (!diffs.length) {
+		console.log(c.green(`Starter: matches the expected starter result (${failedBlockers.length} blockers, ${failedWarns.length} warnings; scripts/lib/check-expected.json).\n`));
+		return;
+	}
+	console.log(c.yellow('Starter: differs from the expected starter result (scripts/lib/check-expected.json):'));
+	for (const d of diffs) console.log(`  ${c.yellow('!')} ${d}`);
+	console.log(c.dim('  Fix the starter, or update check-expected.json in the same commit if the change is intended.\n'));
 }
 
 await run();

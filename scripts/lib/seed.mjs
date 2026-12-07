@@ -42,23 +42,31 @@ export function isEmpty(v) {
 const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ── Open notes ──────────────────────────────────────────────────────────────
-// Count the open `_todo` / `_note` style notes (any `_` key that is not a Sanity
-// system key, with a non-blank string value) anywhere in a parsed seed file.
+// Notes in a parsed seed file: any `_` key that is not a Sanity system key, with
+// a non-blank string value. Only `_todo` is open work (spec 16 F19); every other
+// note (`_note`, `_source`...) is information, listed but never warned about.
 // Shared by check.mjs and report.mjs so both count the same way.
-export function countSeedNotes(json) {
-	let open = 0;
-	const walk = (v) => {
-		if (Array.isArray(v)) return v.forEach(walk);
+// Returns { todos, notes: [{ path, key, text }] } (notes = the non-_todo ones).
+export function readSeedNotes(json) {
+	let todos = 0;
+	const notes = [];
+	const walk = (v, p) => {
+		if (Array.isArray(v)) return v.forEach((item, i) => walk(item, `${p}[${i}]`));
 		if (!isPlainObject(v)) return;
 		for (const [k, val] of Object.entries(v)) {
 			if (k.startsWith('_') && !SYSTEM_KEYS.has(k)) {
-				if (typeof val === 'string' && val.trim()) open++;
-			} else walk(val);
+				if (typeof val !== 'string' || !val.trim()) continue;
+				if (k === '_todo') todos++;
+				else notes.push({ path: p || '(document)', key: k, text: val });
+			} else walk(val, p ? `${p}.${k}` : k);
 		}
 	};
-	walk(json);
-	return open;
+	walk(json, '');
+	return { todos, notes };
 }
+
+// The open `_todo` notes in a parsed seed file (see readSeedNotes).
+export const countSeedNotes = (json) => readSeedNotes(json).todos;
 
 // ── .env.local (read by the script itself; Claude never reads .env files) ───
 export function parseEnv(text) {
