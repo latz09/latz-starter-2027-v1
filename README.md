@@ -174,17 +174,22 @@ the project.
 ### A6. Sending domain
 
 At final review, once you have DNS access: `npm run email-domain` adds
-`mail.<domain>` to the client's Resend account and prints the DNS records; add
-them at the registrar; `npm run email-domain -- --verify` writes
-`email.fromDomain` into `data/config/contact.js` once Resend says verified.
-Commit it. Only the `mail.` subdomain is touched.
+`mail.<domain>` to the client's Resend account and prints the 4 DNS records as
+registrar-ready blocks (Type, Name relative to the client's domain, Priority,
+Data); enter them exactly as printed, shortest TTL, and keep the client's
+existing DMARC (never a second `_dmarc`). Check with Google's DNS, never the
+registrar screen: `nslookup -type=TXT <domain> 8.8.8.8` and
+`nslookup -type=TXT _dmarc.<domain> 8.8.8.8` return the SPF and DMARC (runbook
+A6 has the full DNS rule). `npm run email-domain -- --verify` writes
+`email.fromDomain` into `data/config/contact.js` once Resend says verified
+(under a minute to an hour). Commit it. Only the `mail.` subdomain is touched.
 
 ### Part B. Launch
 
 B1 remove the preview domain from the Vercel project, then transfer it to the
 client's Pro team. B2 add Neon there (Free, 0.25 CU, scale-to-zero), copy
 `DATABASE_URL` into `.env.local` by hand, `npm run insights-db`. B3 the domain
-with www as primary, `NEXT_PUBLIC_SITE_URL=https://www.<domain>`, `CLIENT_EMAIL`
+with www as primary (then the A6 DNS rule again), `NEXT_PUBLIC_SITE_URL=https://www.<domain>`, `CLIENT_EMAIL`
 to the client's inbox, Deployment Protection → Only Preview Deployments, remove
 the preview origin from Sanity CORS, SEO cache 300, Web Analytics, SEO Settings,
 redeploy. **B4 `npm run check -- --launch`**, build and lint. B5 the live check.

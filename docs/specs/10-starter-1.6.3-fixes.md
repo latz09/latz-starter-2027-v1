@@ -13,20 +13,20 @@
 
 | # | Decision |
 |---|---|
-| B1 | Leads get a path ID: `_id: leads.<uuid>`. Path documents are private even in a public dataset; the site's own reads stay tokenless. **Verified on `insights-test` Dec 4** (see test below): not publicly readable, listed and editable in Studio, still private after a Studio publish. New decision record next to 0005. |
-| B2 | Each client gets its own Resend **account** (free plan; "team" in the first draft, "account" as built) that Jordan creates with `<client-slug>@latzwebdesign.com` (catch-all, so no client step). **Dev:** `contactConfig.email.fromDomain` is empty, the route sends from `onboarding@resend.dev` (Resend only delivers that to the account's own address), `CLIENT_EMAIL` = the Resend signup address, auto-response skipped with a log line. **Final review (Jordan gets DNS access then):** `npm run email-domain` adds `mail.<domain>` to Resend and prints the DNS records (only on the `mail.` subdomain, so the client's current site and email are untouched); `npm run email-domain -- --verify` checks, and **writes `fromDomain` into the contact config once Resend says verified**. `new-client` does not write `fromDomain`. **Launch:** `check --launch` blocks unless `fromDomain` is set and verified in Resend; `CLIENT_EMAIL` switches to the client's real inbox. |
+| 0019 | Leads get a path ID: `_id: leads.<uuid>`. Path documents are private even in a public dataset; the site's own reads stay tokenless. **Verified on `insights-test` Dec 4** (see test below): not publicly readable, listed and editable in Studio, still private after a Studio publish. New decision record next to 0005. |
+| 0020 | Each client gets its own Resend **account** (free plan; "team" in the first draft, "account" as built) that Jordan creates with `<client-slug>@latzwebdesign.com` (catch-all, so no client step). **Dev:** `contactConfig.email.fromDomain` is empty, the route sends from `onboarding@resend.dev` (Resend only delivers that to the account's own address), `CLIENT_EMAIL` = the Resend signup address, auto-response skipped with a log line. **Final review (Jordan gets DNS access then):** `npm run email-domain` adds `mail.<domain>` to Resend and prints the DNS records (only on the `mail.` subdomain, so the client's current site and email are untouched); `npm run email-domain -- --verify` checks, and **writes `fromDomain` into the contact config once Resend says verified**. `new-client` does not write `fromDomain`. **Launch:** `check --launch` blocks unless `fromDomain` is set and verified in Resend; `CLIENT_EMAIL` switches to the client's real inbox. |
 | S6 | Under DNT/GPC the journey is not sent with the form (matches the privacy policy). |
 | S7 | Canonical URL is **www** (Vercel's recommendation; `new-client` already writes it). Vercel primary domain = www, apex redirects to it. During dev, `NEXT_PUBLIC_SITE_URL` in Vercel = `https://<client-slug>.latzwebdesign.com`; at launch overwrite with `https://www.<domain>` and redeploy. Docs that say `https://clientdomain.com` change to www. |
 | S8 | Clients never use a vercel.app URL. Dev preview is `<client-slug>.latzwebdesign.com` (Jordan's domain, wildcard DNS: only the Vercel domain is added). **As decided in the docs pass (Dec 4):** `new-client` adds localhost, apex, www **and** the preview origin to Sanity CORS at A1 (apex + www are harmless before launch and save a launch step); at launch (B3) only the preview origin is removed; the preview domain comes off the Vercel project before the transfer (B1). Decision 0021, superseding 0006. Runbook drops the vercel.app CORS step. |
 | S9 | `npm run check -- --launch` turns the B4 warnings into blockers. |
-| S10 | Drop IP and user agent from the `[form-guard]` log (keep score and reasons). No effect on Vercel Analytics, custom events, Neon journeys or spam scoring. |
+| S10 | Drop IP and user agent from the `[form-guard]` log (keep score and reasons). **As built (1.7.2):** every line says which way it went: a block logs `blocked:true` with the reason, a scored request that still passes logs `blocked:false` with its score and reasons (it was `reason: score-passed` before 1.7.2). No effect on Vercel Analytics, custom events, Neon journeys or spam scoring. |
 
 ## Pass 1: code and checks
 
 **Blockers**
-- B1: `submitContactForm.js` creates leads with `_id: leads.${randomUUID()}`.
-- B1 (new): hide "Create new" for `contactForm` in Studio (Studio can only make root IDs, which would be public). Leads come from the API only.
-- B2: sender from `contactConfig.email.fromDomain`; empty = test mode (`onboarding@resend.dev`, notification only, auto-response skipped and logged). `scripts/email-domain.mjs` (`npm run email-domain`: add domain + print records; `--verify`: check status, write `fromDomain` when verified; idempotent), needs a full-access Resend key. `check` warns while `fromDomain` is empty; `check --launch` blocks unless set and verified.
+- 0019: `submitContactForm.js` creates leads with `_id: leads.${randomUUID()}`.
+- 0019 (new): hide "Create new" for `contactForm` in Studio (Studio can only make root IDs, which would be public). Leads come from the API only.
+- 0020: sender from `contactConfig.email.fromDomain`; empty = test mode (`onboarding@resend.dev`, notification only, auto-response skipped and logged). `scripts/email-domain.mjs` (`npm run email-domain`: add domain + print records; `--verify`: check status, write `fromDomain` when verified; idempotent), needs a full-access Resend key. `check` warns while `fromDomain` is empty; `check --launch` blocks unless set and verified.
 - B3: inspect each Resend `{ data, error }`; log one `[contact-email]` line (error name + message, no PII).
 
 **Should fix**
@@ -38,7 +38,7 @@
 - S6: no journey in the form payload when `journeyOptedOut()`.
 - S7: `new-client` keeps writing `https://www.<domain>`.
 - S9 + launch guards in `check --launch`: all B4 items, sender domain set and verified in Resend (not `latzwebdesign.com`, not `resend.dev`), privacy policy date not the starter's date, an unauthenticated `contactForm` query returns `[]`, SEO cache raised for launch.
-- S10: `[form-guard]` log without ip/ua.
+- S10: `[form-guard]` log without ip/ua; `blocked:true` on a block, `blocked:false` on a scored pass (1.7.2).
 
 **New (Dec 4)**
 - Preview noindex: the dev preview (`*.latzwebdesign.com`, `*.vercel.app`) must not be indexed (`X-Robots-Tag: noindex` / robots disallow when the site URL isn't the client's domain), unless the starter already does this. **As built:** already there before 1.7.0: `proxy.js` sends `X-Robots-Tag: noindex, nofollow` on every `*.latzwebdesign.com` and `*.vercel.app` host (by host, not by comparing with the site URL). No change needed.
@@ -71,7 +71,7 @@ Decided in the docs pass (Jordan): one numbering everywhere, the runbook's A1-A6
 - README / HANDBOOK: all four `pages/api` routes, sanity/components list, full `.env.local` list, allow list incl. `insights-db -- --dry-run` and `email-domain`, "metadata falls back to example.com" corrected, remove-page also deletes section components, docs/README lists `docs/specs/`.
 - CHANGELOG 1.6.2 date (says Dec 4 but shipped Dec 3).
 - Spec 07 marked "as built" with the stale lines fixed (both copies).
-- Decisions: new records for B1 (path IDs), B2 (per-client Resend team, test sender in dev, verified `mail.` subdomain at final review) and S8 (superseding 0006); notes on 0005 (who reads `.env.local`), 0015 (all Pages Router routes, field contract), 0017 (autofill word list incl. mail/tel, "honeypot equals a real field" blocker), 0018 (no Neon in dev, 90-day first touch). From now on supersede instead of editing in place. **As built:** 0019 (B1), 0020 (B2), 0021 (S8, supersedes 0006), 0022-0025 (supersede 0005, 0015, 0017, 0018).
+- Decisions: new records for 0019 (path IDs), 0020 (per-client Resend team, test sender in dev, verified `mail.` subdomain at final review) and S8 (superseding 0006); notes on 0005 (who reads `.env.local`), 0015 (all Pages Router routes, field contract), 0017 (autofill word list incl. mail/tel, "honeypot equals a real field" blocker), 0018 (no Neon in dev, 90-day first touch). From now on supersede instead of editing in place. **As built:** 0019, 0020, 0021 (S8, supersedes 0006), 0022-0025 (supersede 0005, 0015, 0017, 0018).
 
 ## Pass 1b: code follow-ups (on `release/1.7.0`, before the merge)
 
@@ -84,7 +84,7 @@ Found in the docs pass. The docs already describe the end state.
 5. `scripts/check.mjs` off-machine list ("Add the live domain to Sanity CORS"): remove the preview origin from CORS and the preview domain from the Vercel project.
 6. "Metadata falls back to example.com" is wrong (only the sitemap does): fix the strings in `new-client.mjs` (missing `--domain` warning) and `check.mjs` (site URL message).
 
-## B1 Studio test (insights-test): PASSED Dec 4
+## 0019 Studio test (insights-test): PASSED Dec 4
 
 1. Incognito `*[_type=="contactForm"]{_id,name,email}` on `uc6k86dy`: returned all 8 test leads (names + emails). Exposure confirmed.
 2. Created `leads.path-test-1` with `npx sanity documents create test-lead.json` in the insights-test folder.
@@ -98,12 +98,12 @@ Found in the docs pass. The docs already describe the end state.
 On a **fresh throwaway client** made from 1.7.0 (`npm run new-client -- --org obe0ky18u ...`), following runbook 09 end to end (A1-B6), not on `insights-test`.
 
 - A1: `new-client` output shows CORS for localhost, apex, www and the preview subdomain; `ignoredReferrers` has the preview host.
-- B1: unauthenticated GROQ for `contactForm` returns `[]`; lead visible and editable in Studio; no "Create" or "Duplicate" for leads; `npm run seed` refuses a `contactForm` file.
-- B2 dev mode: empty `fromDomain`, submit → notification arrives at the Resend account address from `onboarding@resend.dev`; auto-response skipped with a log line.
-- B2/B3: wrong sender logs one `[contact-email]` line; verified `mail.` domain delivers the notification from `forms@mail.<domain>` (and the auto-response only with `features.autoResponseEmail` on).
+- 0019: unauthenticated GROQ for `contactForm` returns `[]`; lead visible and editable in Studio; no "Create" or "Duplicate" for leads; `npm run seed` refuses a `contactForm` file.
+- 0020 dev mode: empty `fromDomain`, submit → notification arrives at the Resend account address from `onboarding@resend.dev`; auto-response skipped with a log line.
+- 0020/B3: wrong sender logs one `[contact-email]` line; verified `mail.` domain delivers the notification from `forms@mail.<domain>` (and the auto-response only with `features.autoResponseEmail` on).
 - `email-domain`: run twice is safe; `--verify` writes `fromDomain` only when verified.
-- S1/S2: with Resend and the Sanity token unset locally, the form shows the "contact us directly" error.
-- S4: "Sarah" + empty message + first select option → `blocked=false`.
+- S1/S2: with the Sanity read failing (offline, or a wrong project ID; blanked keys are not enough) and Resend unset, the form shows the "contact us directly" error and the emails fall back to `contactConfig.branding`.
+- S4: a code-level test, since the default form has no select field: call `scoreSubmission` (`utils/spam/formGuard.js`) with "Sarah", an empty message and a select field on its first option → `blocked: false`.
 - `check --launch` fails on a fresh client and passes on a fully set-up one (SEO cache: fails at 10 and at any value but 300).
 - A4/B1/B3: preview on `<slug>.latzwebdesign.com` noindexed; preview domain removed before the transfer; preview origin removed from CORS at B3.
 - `npm run build`, `npm run lint`, `npm run check` in the starter.

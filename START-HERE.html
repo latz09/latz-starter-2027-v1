@@ -577,9 +577,14 @@
 		<h3>A6. Sending domain (final review, once you have DNS access) <span class="tag you">You</span></h3>
 		<p>The client's emails come from <code>forms@mail.&lt;domain&gt;</code>. Only the <code>mail.</code> subdomain is touched, so the client's current website and email keep working. Claude doesn't run these: they write to Resend and to <code>contact.js</code>.</p>
 		<div class="cmd"><span>npm run email-domain</span><button type="button">Copy</button></div>
-		<p>Adds <code>mail.&lt;domain&gt;</code> to the client's Resend account if it isn't there yet and prints the DNS records (domain from <code>NEXT_PUBLIC_SITE_URL</code> in <code>.env.local</code>; <code>--domain &lt;domain&gt;</code> overrides it). Safe to rerun. Add the records at the client's registrar / DNS host.</p>
+		<p>Adds <code>mail.&lt;domain&gt;</code> to the client's Resend account if it isn't there yet and prints the DNS records (domain from <code>NEXT_PUBLIC_SITE_URL</code> in <code>.env.local</code>; <code>--domain &lt;domain&gt;</code> overrides it). Safe to rerun. It prints registrar-ready blocks (Type, Name, Priority for MX, Data): enter them in the client domain's DNS exactly as printed.</p>
+		<ul>
+			<li><strong>4 records</strong>, all under <code>mail.</code>: TXT <code>resend._domainkey.mail</code> (DKIM), MX <code>send.mail</code> and TXT <code>send.mail</code> (SPF), CNAME <code>rsend.mail</code> → <code>send.forge.rmta.net</code>. Names are relative to the client's domain (the registrar adds it); shortest TTL. No inbox on the client's domain is needed.</li>
+			<li><strong>Keep the client's existing DMARC</strong>: never add a second <code>_dmarc</code>.</li>
+			<li><strong>DNS rule</strong> (after any DNS change): <code>nslookup -type=TXT &lt;domain&gt; 8.8.8.8</code> and <code>nslookup -type=TXT _dmarc.&lt;domain&gt; 8.8.8.8</code> must return the SPF and the DMARC. Never trust the registrar screen. Skip registrar presets (Squarespace "Email Security"): add the root SPF, <code>_dmarc</code> and a null <code>_domainkey</code> as custom TXT records. Delete a leftover wildcard CNAME before launch (it answers <code>_dmarc</code> / <code>_domainkey</code>).</li>
+		</ul>
 		<div class="cmd"><span>npm run email-domain -- --verify</span><button type="button">Copy</button></div>
-		<p>Asks Resend to check. Once verified it writes <code>email.fromDomain</code> into <code>data/config/contact.js</code>; until then it changes nothing (DNS can take a while, rerun). Commit and push the config change, then test a submit on the preview: the notification comes from <code>forms@mail.&lt;domain&gt;</code>. The auto-response is a paid add-on, off by default: it's only sent when <code>features.autoResponseEmail</code> is <code>true</code> and the lead gave an email.</p>
+		<p>Asks Resend to check. Once verified it writes <code>email.fromDomain</code> into <code>data/config/contact.js</code>; until then it changes nothing (verification takes under a minute to an hour: rerun until verified). Commit and push the config change, then test a submit on the preview: the notification comes from <code>forms@mail.&lt;domain&gt;</code>. The auto-response is a paid add-on, off by default: it's only sent when <code>features.autoResponseEmail</code> is <code>true</code> and the lead gave an email.</p>
 	</div>
 </div>
 
@@ -640,7 +645,7 @@
 	<div>
 		<h3>B3. Domain, site URL, email, protection, CORS, SEO Settings <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<ol>
-			<li><strong>Custom domain:</strong> Settings → Domains → add <code>www.&lt;domain&gt;</code> and <code>&lt;domain&gt;</code>, follow the DNS instructions. <strong>Primary = www</strong>; the apex redirects to it.</li>
+			<li><strong>Custom domain:</strong> Settings → Domains → add <code>www.&lt;domain&gt;</code> and <code>&lt;domain&gt;</code>, follow the DNS instructions. <strong>Primary = www</strong>; the apex redirects to it. Then the <strong>DNS rule</strong> (A6): <code>nslookup -type=TXT &lt;domain&gt; 8.8.8.8</code> and <code>nslookup -type=TXT _dmarc.&lt;domain&gt; 8.8.8.8</code> still return the SPF and DMARC, and no leftover wildcard CNAME answers <code>_dmarc</code> / <code>_domainkey</code>.</li>
 			<li><strong><code>NEXT_PUBLIC_SITE_URL</code></strong> (all environments) = <code>https://www.&lt;domain&gt;</code>, overwriting the preview URL. <code>NEXT_PUBLIC_*</code> values are baked in at build time (the tracking's own-hostname list too), so the redeploy below is what applies it.</li>
 			<li><strong><code>CLIENT_EMAIL</code></strong> = the client's real inbox, in Vercel and in <code>.env.local</code>.</li>
 			<li><strong>Deployment Protection:</strong> Settings → Deployment Protection → Vercel Authentication = <strong>Only Preview Deployments</strong>, so production is public (the server-side <code>lead_submitted</code> event 401s on a protected deployment).</li>

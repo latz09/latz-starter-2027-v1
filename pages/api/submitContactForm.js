@@ -46,7 +46,8 @@ const CONTACT_DIRECTLY = "We couldn't send your message. Please contact us direc
 
 // One line per block, searchable in the Vercel logs as [form-guard]. No IP or
 // user agent (decision 0018: nothing that identifies a visitor is kept).
-const logBlock = (reason, extra = {}) => console.warn('[form-guard]', JSON.stringify({ reason, ...extra }));
+// `blocked` says which way it went: true on a block, false on a scored pass.
+const logBlock = (reason, extra = {}) => console.warn('[form-guard]', JSON.stringify({ blocked: true, reason, ...extra }));
 
 // One line per failed email, searchable as [contact-email]. Error name and
 // message only, with any email address in the message masked.
@@ -123,7 +124,9 @@ export default async function handler(req, res) {
 		logBlock('score', { score, reasons });
 		return res.status(400).json({ success: false, message: CONTACT_DIRECTLY });
 	}
-	if (score > 0) console.info('[form-guard]', JSON.stringify({ reason: 'score-passed', score, reasons }));
+	// Scored but under the block line: sent and saved as normal, logged so a
+	// near miss can be read later.
+	if (score > 0) console.info('[form-guard]', JSON.stringify({ blocked: false, score, reasons }));
 
 	const formData = {};
 	formFields.forEach((field) => {

@@ -128,11 +128,22 @@ Lead attribution and Status work in dev (check a lead's Source tab in Studio aft
 
 The client's emails come from `forms@mail.<domain>`. Only the `mail.` subdomain is touched, so the client's current website and email keep working.
 
-1. Client folder: `npm run email-domain`. It reads `RESEND_API_KEY` and `NEXT_PUBLIC_SITE_URL` from `.env.local` (`--domain <domain>` overrides the domain), adds `mail.<domain>` to the client's Resend account if it isn't there yet, and prints the DNS records. Safe to rerun.
-2. Add the printed records at the client's registrar / DNS host, on `mail.<domain>`.
-3. `npm run email-domain -- --verify`: asks Resend to check. Once Resend says verified, it writes `email.fromDomain: 'mail.<domain>'` into `data/config/contact.js`; until then it exits 1 and changes nothing. DNS can take a while: rerun until verified.
-4. Commit `data/config/contact.js` and push.
-5. Test a submit on the preview: the notification arrives from `forms@mail.<domain>` (still at `CLIENT_EMAIL` = the plus address until launch). The auto-response is a paid add-on, off by default: it's only sent when `contactConfig.features.autoResponseEmail` is `true` and the lead gave an email.
+1. Client folder: `npm run email-domain`. It reads `RESEND_API_KEY` and `NEXT_PUBLIC_SITE_URL` from `.env.local` (`--domain <domain>` overrides the domain), adds `mail.<domain>` to the client's Resend account if it isn't there yet, and prints the DNS records as registrar-ready blocks: **Type, Name, Priority (MX only), Data**. Safe to rerun.
+2. Add the printed records in the client domain's DNS (registrar / DNS host), **entered exactly as printed**. Resend asks for **4 records**, all under `mail.`:
+   - TXT `resend._domainkey.mail` (DKIM)
+   - MX `send.mail` (with its priority)
+   - TXT `send.mail` (SPF)
+   - CNAME `rsend.mail` → `send.forge.rmta.net`
+
+   Names are relative to the client's domain: the registrar adds the domain itself. Use the shortest TTL it offers. **Keep the client's existing DMARC record and never add a second `_dmarc`.** No inbox on the client's domain is needed for this.
+3. **DNS rule** (after this and any other DNS change): check against Google's DNS, never the registrar screen:
+   - `nslookup -type=TXT <domain> 8.8.8.8` must return the root SPF.
+   - `nslookup -type=TXT _dmarc.<domain> 8.8.8.8` must return the DMARC.
+
+   Don't rely on registrar presets (Squarespace "Email Security" and the like): add the root SPF, `_dmarc` and a null `_domainkey` as custom TXT records. A leftover wildcard CNAME (`*`) answers `_dmarc` and `_domainkey` lookups: delete it before launch.
+4. `npm run email-domain -- --verify`: asks Resend to check. Once Resend says verified, it writes `email.fromDomain: 'mail.<domain>'` into `data/config/contact.js`; until then it exits 1 and changes nothing. Verification can take under a minute or up to an hour: rerun until verified.
+5. Commit `data/config/contact.js` and push.
+6. Test a submit on the preview: the notification arrives from `forms@mail.<domain>` (still at `CLIENT_EMAIL` = the plus address until launch). The auto-response is a paid add-on, off by default: it's only sent when `contactConfig.features.autoResponseEmail` is `true` and the lead gave an email.
 
 ---
 
@@ -174,7 +185,7 @@ Client's team → project → Storage → Create Database → **Neon**:
 
 ## B3. Domain, site URL, email, protection, CORS, SEO Settings ⏳ (verified with a vercel.app URL in 1.6.x)
 
-1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021).
+1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021). Then the **DNS rule** from A6 step 3: `nslookup -type=TXT <domain> 8.8.8.8` and `nslookup -type=TXT _dmarc.<domain> 8.8.8.8` still return the SPF and DMARC (never trust the registrar screen), and no leftover wildcard CNAME is left to answer `_dmarc` / `_domainkey`.
 2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. It is the site's only address: `metadataBase`, every page's `og:url` and canonical, the JSON-LD `url`, the sitemap and the tracking's own-hostname list (SEO Settings has no Site URL field since 1.7.2). Read at build time, so redeploy after setting it. `.env.local` already has the www value from A1.
 3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. Live forms always go there; the plus address was only the Resend login and the build's test inbox. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
 4. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).

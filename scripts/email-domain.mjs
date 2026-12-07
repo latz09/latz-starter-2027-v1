@@ -93,20 +93,39 @@ const call = async (what, promise) => {
 	return data;
 };
 
+// The record's name relative to the client's domain (what a registrar's Name
+// or Host box takes: "send.mail", not "send.mail.client.com"). Resend may
+// return it full, relative to the client domain, or relative to mail.<domain>,
+// so it is brought to the client-domain form every time.
+const SUB = 'mail';
+const apex = domain.slice(SUB.length + 1); // the client domain, without mail.
+const relativeName = (name = '') => {
+	let lower = String(name).toLowerCase().replace(/\.$/, '');
+	if (lower === apex) return '@';
+	if (lower.endsWith(`.${apex}`)) lower = lower.slice(0, -(apex.length + 1));
+	if (lower === SUB || lower.endsWith(`.${SUB}`)) return lower;
+	return lower ? `${lower}.${SUB}` : SUB;
+};
+
+// One block per record, in the order a registrar's form asks: Type, Name,
+// Priority (MX only), Data. Copy each value exactly as printed.
 const printRecords = (records = []) => {
 	if (!records.length) {
 		warn('Resend returned no DNS records.');
 		return;
 	}
-	console.log(`\n    Add these at the registrar (on ${c.bold(domain)} only, nothing on the main domain):\n`);
-	for (const r of records) {
-		const status = r.status === 'verified' ? c.green(r.status) : c.yellow(r.status);
-		console.log(`    ${c.bold(r.type.padEnd(5))} ${r.name}`);
-		console.log(`          value:    ${r.value}`);
-		if (r.priority !== undefined) console.log(`          priority: ${r.priority}`);
-		console.log(`          ${c.dim(`${r.record}, TTL ${r.ttl}`)} · ${status}\n`);
-	}
-	info('Registrars that add the domain themselves want only the part before the client domain in "name".');
+	console.log(`\n    Add these ${records.length} records in ${c.bold(apex)}'s DNS (all under mail., nothing else on the domain changes).`);
+	console.log(`    Name is relative to ${apex}: the registrar adds ${apex} itself. TTL: the shortest it offers.\n`);
+	records.forEach((r, i) => {
+		const status = r.status === 'verified' ? c.green(r.status) : c.yellow(r.status || 'pending');
+		console.log(`    ${c.bold(`Record ${i + 1} of ${records.length}`)}  ${c.dim(r.record || '')} · ${status}`);
+		console.log(`      Type      ${r.type}`);
+		console.log(`      Name      ${relativeName(r.name)}`);
+		if (r.priority !== undefined && r.priority !== null) console.log(`      Priority  ${r.priority}`);
+		console.log(`      Data      ${r.value}\n`);
+	});
+	info(`Keep the client's existing DMARC record: never add a second _dmarc.${apex}.`);
+	info(`Then check against Google's DNS, not the registrar screen: nslookup -type=TXT ${apex} 8.8.8.8 and nslookup -type=TXT _dmarc.${apex} 8.8.8.8 (runbook A6).`);
 };
 
 // ── Run ─────────────────────────────────────────────────────────────────────
@@ -133,7 +152,7 @@ const detail = await call(`read ${domain}`, resend.domains.get(found.id));
 
 if (!args.verify) {
 	printRecords(detail?.records);
-	console.log(`\n  Then: ${c.bold('npm run email-domain -- --verify')} (DNS can take a few minutes to an hour).\n`);
+	console.log(`\n  Then: ${c.bold('npm run email-domain -- --verify')} (verification takes under a minute to an hour: rerun until verified).\n`);
 	process.exit(0);
 }
 
