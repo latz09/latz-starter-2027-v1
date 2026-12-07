@@ -114,7 +114,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 
 | # | Item | Source | Docs | ✓ |
 |---|---|---|---|---|
-| F14 | ★ **Plus addressing (S5):** `new-client` prints the exact `jordan+<slug>@latzwebdesign.com` from a setting (e.g. `LATZ_EMAIL_USER`); every doc and message changes (full grep list in N§2 15). Docs state that live forms go to the client's inbox and the plus address is only the Resend login + dev test inbox. CHANGELOG and doc 10 stay as history. | N§2 15 | RB A2, B6, DEC 0020 (supersede), HB, SH, RM, CM, CL | [ ] |
+| F14 | ★ **Plus addressing (S5):** `new-client` prints the exact `jordan+<slug>@latzwebdesign.com` from a setting (e.g. `LATZ_EMAIL_USER`); every doc and message changes (full grep list in N§2 15). Docs state that live forms go to the client's inbox and the plus address is only the Resend login + dev test inbox. CHANGELOG and doc 10 stay as history. | N§2 15 | RB A2, B6, DEC 0020 (supersede), HB, SH, RM, CM, CL | [x] |
 | F15 | `new-client` deletes `http://localhost:3333` from Sanity CORS right after creating the project. | D14 | RB A1 | [ ] |
 | F16 | `new-client`: warn when not on main or not clean; forward slashes in printed paths; next steps end with "fill `docs/build-plan.md`" (A0). | N§2 5, 7, 8 | RB A1 | [ ] |
 | F17 | `check` warns on an unfilled build plan, `--launch` blocks; `npm run docs` looks for leftover `<...>` placeholders, not just the marker line. | N§2 6, 11 | RB A0, B4, HB | [ ] |
@@ -134,7 +134,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | # | Step | Correction | Source | ✓ |
 |---|---|---|---|---|
 | R1 | A1 | CORS list: Sanity adds `localhost:3333` (F15 deletes it). A1 ends with "fill `docs/build-plan.md`". | D14, N§2 5 | [ ] |
-| R2 | A2 | Plus address for Resend signup and `CLIENT_EMAIL` during dev (F14, S5). | N§2 15 | [ ] |
+| R2 | A2 | Plus address for Resend signup and `CLIENT_EMAIL` during dev (F14, S5). | N§2 15 | [x] |
 | R3 | A4 | Env vars land as "Production and Preview" (match reality). Protection label "Standard Protection". `CRON_SECRET` set here (B2 points to A4). Node 24.x (F26). | D14, D13 | [ ] |
 | R4 | A5.6 | `CLIENT_NAME` already set by `new-client` (change only if the name differs); Studio logo convention (F13); brand the email (F10); full home SEO title (F2); OG image + favicon (F28). | D14 | [ ] |
 | R5 | A6 | Resend asks for **4 records** (DKIM TXT `resend._domainkey.mail`, MX + SPF TXT `send.mail`, CNAME `rsend.mail` → `send.forge.rmta.net`); names relative to the domain, entered as printed; shortest TTL; keep the client's existing DMARC, never a second `_dmarc`; no inbox on the client domain needed; verification can take under a minute or up to an hour (keep "rerun until verified"). | D14, N§2 62 | [ ] |

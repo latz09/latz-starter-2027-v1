@@ -384,7 +384,7 @@
 			<tr><td>Sanity project + <code>production</code> dataset</td><td>Made by <code>new-client</code> in the client's Sanity org (or <code>--org &lt;id&gt;</code>)</td><td>Free unless they need more</td></tr>
 			<tr><td>Vercel project</td><td>Development: your Hobby account, on <code>&lt;slug&gt;.latzwebdesign.com</code>. Launch: moved to the client's own Vercel team, on <code>www.&lt;domain&gt;</code></td><td><strong>Pro</strong> at launch (custom events in Web Analytics)</td></tr>
 			<tr><td>Neon Postgres (journeys)</td><td>Added at launch, through Vercel in the client's team</td><td>Free, 0.25 CU, scale-to-zero</td></tr>
-			<tr><td>Resend</td><td>Its own Resend account per client, signed up as <code>&lt;slug&gt;@latzwebdesign.com</code>; sends from <code>mail.&lt;domain&gt;</code> once verified (A6)</td><td>Free</td></tr>
+			<tr><td>Resend</td><td>Its own Resend account per client, signed up as the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>; sends from <code>mail.&lt;domain&gt;</code> once verified (A6)</td><td>Free</td></tr>
 		</tbody>
 	</table>
 	<p style="margin-top:10px"><strong>Two stages.</strong> <strong>Part A, development:</strong> the project lives on your Vercel Hobby account, on the preview subdomain <code>&lt;slug&gt;.latzwebdesign.com</code> (noindexed; clients never see a vercel.app URL), with <strong>no Neon</strong> (the journey collector skips silently without <code>DATABASE_URL</code>; lead attribution and Status still work, they're saved on the lead in Sanity). Emails go out from Resend's test sender until the client's sending domain is verified at final review (A6). <strong>Part B, launch:</strong> the project moves to the client's Pro team on <code>www.&lt;domain&gt;</code>, and Neon is added there. Neon comes last because integrations don't move with a project transfer, and the client's journey history should start clean on launch day. (Want journey data during dev? Add a throwaway Neon to the Hobby project and delete it before launch. Not required.)</p>
@@ -433,9 +433,9 @@
 		<h3>A2. Local env and the client's Resend account <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<p><code>.env.local</code> is in the client's root folder (a hidden dot file, gitignored; never paste its values into chat). It already has the Sanity values, <code>FORM_TOKEN_SECRET</code>, <code>CRON_SECRET</code> and <code>NEXT_PUBLIC_SITE_URL</code>.</p>
 		<ol>
-			<li><strong>Sign up a new Resend account</strong> (free plan) as <code>&lt;slug&gt;@latzwebdesign.com</code>. It's a catch-all address: the confirmation lands in your inbox, the client does nothing.</li>
+			<li><strong>Sign up a new Resend account</strong> (free plan) as the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code> that <code>new-client</code> printed (from your <code>LATZ_EMAIL_USER</code> setting; unset, it warned and showed <code>setx LATZ_EMAIL_USER &lt;you&gt;</code>). The confirmation lands in your own inbox and the client does nothing. There is no catch-all.</li>
 			<li>Create an API key with <strong>Full access</strong> (<code>npm run email-domain</code> adds a domain at A6; a sending-only key can't).</li>
-			<li>In <code>.env.local</code>: <code>RESEND_API_KEY</code> = that key, <code>CLIENT_EMAIL</code> = <code>&lt;slug&gt;@latzwebdesign.com</code>. <code>CLIENT_EMAIL</code> switches to the client's real inbox at launch (B3).</li>
+			<li>In <code>.env.local</code>: <code>RESEND_API_KEY</code> = that key, <code>CLIENT_EMAIL</code> = the same plus address. It's only the Resend login and the inbox for your test submissions during the build: <strong>live forms always go to the client's inbox</strong>, and <code>CLIENT_EMAIL</code> switches to it at launch (B3).</li>
 		</ol>
 		<p><strong>Test mode until A6:</strong> <code>email.fromDomain</code> in <code>data/config/contact.js</code> stays empty, so the form sends from Resend's test sender <code>onboarding@resend.dev</code>, which only delivers to the account's own address. Notification only; the auto-response is skipped (a <code>[contact-email]</code> log line says so). The lead saves either way.</p>
 		<p><strong>No <code>DATABASE_URL</code> during development, and never an empty <code>DATABASE_URL=</code> line:</strong> it comes from Neon at launch (B2). Then <code>npm run dev</code>: <code>localhost:3000</code> and <code>/latz-studio</code> should both load.</p>
@@ -566,7 +566,7 @@
 			<li><code>data/config/redirects.mjs</code>: old URLs, for rebuilds.</li>
 			<li>Privacy policy: set its effective date (<code>check -- --launch</code> blocks on the starter's date).</li>
 			<li>Test the Presentation tool (live preview and click to edit).</li>
-			<li>Test the contact form end to end. Wait a few seconds after the page loads before you submit: a submit under 2 seconds counts as a bot. The email arrives at <code>&lt;slug&gt;@latzwebdesign.com</code> from <code>onboarding@resend.dev</code>, and the lead's Source tab in Studio shows its attribution (that works in dev; only the journey store waits for launch).</li>
+			<li>Test the contact form end to end. Wait a few seconds after the page loads before you submit: a submit under 2 seconds counts as a bot. The email arrives at the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code> from <code>onboarding@resend.dev</code>, and the lead's Source tab in Studio shows its attribution (that works in dev; only the journey store waits for launch).</li>
 		</ul>
 	</div>
 </div>
@@ -700,7 +700,7 @@
 			<li><strong>Invite the client:</strong> sanity.io/manage → their organization → project → Members → Invite as Editor.</li>
 			<li>Walk them through the CMS guide's <strong>Leads</strong> section (Studio → Edit Content → Leads): Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads, emails and flyers. Leads appear only from the form; Studio can't create them.</li>
 			<li><strong>At handover:</strong> transfer the Sanity organization's billing and ownership to the client.</li>
-			<li><strong>Resend:</strong> the account (<code>&lt;slug&gt;@latzwebdesign.com</code>) belongs to the client. Note it in the hand-off. If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.</li>
+			<li><strong>Resend:</strong> the account (login: the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>) belongs to the client. Note it in the hand-off. Forms don't go to that login: they go to the client's inbox (<code>CLIENT_EMAIL</code>, B3). If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.</li>
 		</ul>
 	</div>
 </div>
@@ -751,7 +751,7 @@
 		<li><strong>Live preview only updates on publish:</strong> check <code>components/ui/VisualEditingClient.js</code> (the debounced refresh handler).</li>
 		<li><strong>Studio won't load on the preview or live domain:</strong> the origin is missing from Sanity CORS, or Allow credentials is off.</li>
 		<li><strong>Studio says "needs site data allowed for this domain":</strong> the browser blocks site storage for that site. Allow it; the public site and the form work either way.</li>
-		<li><strong>No email in dev:</strong> while <code>email.fromDomain</code> is empty, Resend's test sender only delivers to the account's own address: <code>CLIENT_EMAIL</code> must be <code>&lt;slug&gt;@latzwebdesign.com</code>. Every Resend failure logs one <code>[contact-email]</code> line in the Vercel logs.</li>
+		<li><strong>No email in dev:</strong> while <code>email.fromDomain</code> is empty, Resend's test sender only delivers to the account's own address: <code>CLIENT_EMAIL</code> must be the account's plus-address login, exactly as <code>new-client</code> printed it. Every Resend failure logs one <code>[contact-email]</code> line in the Vercel logs.</li>
 		<li><strong>A test lead never shows up but the form said success:</strong> the spam honeypot was filled. Check <code>contactConfig.spam.honeypotField</code> is a random <code>f_…</code> name (<code>npm run check</code> flags it) and look for a <code>[form-guard]</code> line in the Vercel logs.</li>
 		<li><strong>No "Create" button for leads in Studio:</strong> by design. Leads come only from the contact form, with private IDs (<code>leads.&lt;id&gt;</code>); Studio could only make public ones.</li>
 		<li><strong>Two test visits merged into one session:</strong> a new campaign or 30 idle minutes starts a new one in the same tab, but a plain reload or a referrer from the site itself doesn't. Use a fresh incognito window per test.</li>

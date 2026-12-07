@@ -392,9 +392,13 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   publishing and deleting leads in Studio is fine. Studio lists them as
   **Leads** in the **Edit Content** tool (`structure.js`, `sanity.config.js`);
   every doc and the CMS guide use those two labels.
-- **Sender** (decision 0020): `contactConfig.email.fromDomain` empty = test mode
+- **Sender** (decision 0027): `contactConfig.email.fromDomain` empty = test mode
   (`onboarding@resend.dev`, notification only, delivered only to the Resend
-  account's own `<slug>@latzwebdesign.com`, which is `CLIENT_EMAIL` during dev).
+  account's own login, the plus address `<user>+<slug>@latzwebdesign.com` that
+  `new-client` prints from `LATZ_EMAIL_USER`, which is `CLIENT_EMAIL` during
+  dev). The plus address is only the Resend login and the build's test inbox;
+  there is no catch-all. Live forms always go to the client's inbox
+  (`CLIENT_EMAIL` at launch, B3).
   Jordan's `npm run email-domain -- --verify` writes it at final review (runbook
   A6); never set it by hand. Every Resend result is checked and a failure logs one
   `[contact-email]` line, addresses masked.

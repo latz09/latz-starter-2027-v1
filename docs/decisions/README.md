@@ -18,7 +18,8 @@ Don't work around a record quietly. Write a new record that says what changed
 and why, set the old one's Status to `Superseded by NNNN`, and leave the old
 text as it was. That holds for small additions too: a record that needs a new
 paragraph gets a superseding record that restates it in full, never an edit in
-place (0005, 0006, 0015, 0017 and 0018 were superseded this way in 1.7.0).
+place (0005, 0006, 0015, 0017 and 0018 were superseded this way in 1.7.0, 0020 in
+1.7.2).
 
 ## Numbering
 
@@ -50,10 +51,11 @@ to the starter through `/promote`.
 | [0017](0017-contact-form-spam-guard.md) | ~~Contact form spam guard~~ Superseded by 0024 |
 | [0018](0018-client-insights-tracking.md) | ~~Client Insights tracking~~ Superseded by 0025 |
 | [0019](0019-leads-use-private-path-ids.md) | Leads use private `leads.<uuid>` path IDs and come only from the contact API; no Create/Duplicate in Studio |
-| [0020](0020-per-client-resend-account.md) | One Resend account per client (`<slug>@latzwebdesign.com`); test sender in dev; `mail.<domain>` verified at final review |
+| [0020](0020-per-client-resend-account.md) | ~~One Resend account per client; test sender in dev~~ Superseded by 0027 |
 | [0021](0021-cors-and-preview-subdomain.md) | CORS: localhost, apex, www and the dev preview `<slug>.latzwebdesign.com` (removed at launch); never vercel.app; www canonical |
 | [0022](0022-sanity-tokens-and-env-files.md) | Which code uses which Sanity token; which scripts read `.env.local`; Claude never does |
 | [0023](0023-api-routes-in-pages-router.md) | The four API routes stay in `pages/api`; the contact route's field contract |
 | [0024](0024-contact-form-spam-guard.md) | Contact form spam guard: autofill-safe random honeypot, signed timer token with one retry, score where weak signals never block alone; no outside service |
 | [0025](0025-client-insights-tracking.md) | Client Insights tracking: first-party, cookieless, journeys in the client's Neon from launch, new session per campaign, 13-month cleanup |
 | [0026](0026-button-styles-module.md) | Button styles live in `buttonStyles.js` (shared with server components), styled by `/theme` from the client's design; tertiary = text link + arrow by default; no kits |
+| [0027](0027-resend-account-on-a-plus-address.md) | One Resend account per client, signed up as the plus address `<user>+<slug>@latzwebdesign.com` (`LATZ_EMAIL_USER`; Resend login + dev test inbox only, no catch-all); test sender in dev; live forms go to the client's inbox |

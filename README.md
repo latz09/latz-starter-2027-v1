@@ -40,6 +40,11 @@ This README is the reference; [`START-HERE.html`](START-HERE.html) (`/start-here
   [Environment]::SetEnvironmentVariable('LATZ_CLIENTS_DIR', 'C:/LatzWebDesign/CODE/Client-Code/latz-v2', 'User')
   ```
   Without it, a new client lands next to the starter.
+- **`LATZ_EMAIL_USER`** (a Windows environment variable, set once): your mailbox name on latzwebdesign.com, the part before the `@`. `new-client` uses it to print each client's Resend login, the plus address `<you>+<slug>@latzwebdesign.com` (decision 0027). Set it, then open a new terminal:
+  ```
+  setx LATZ_EMAIL_USER <you>
+  ```
+  Without it, `new-client` warns and prints `<you>+<slug>@latzwebdesign.com` for you to fill in.
 
 ---
 
@@ -100,12 +105,14 @@ your Sanity account).
 
 ### A2. `.env.local` and Resend
 
-Each client has its **own Resend account** (decision 0020): sign one up (free) as
-`<slug>@latzwebdesign.com` (a catch-all address, so the client does nothing) and
-create a **full-access** key.
+Each client has its **own Resend account** (decision 0027): sign one up (free) as
+the plus address `<you>+<slug>@latzwebdesign.com` that `new-client` printed
+(from the `LATZ_EMAIL_USER` setting; the confirmation lands in your own inbox,
+the client does nothing, and there is no catch-all) and create a
+**full-access** key.
 
 - `RESEND_API_KEY`: that key
-- `CLIENT_EMAIL`: `<slug>@latzwebdesign.com` during development; the client's real inbox at launch (B3)
+- `CLIENT_EMAIL`: the same plus address during development (only the Resend login and the inbox for your test submissions); the client's real inbox at launch (B3). Live forms always go to the client's inbox.
 
 Until the sending domain is verified (A6), `contactConfig.email.fromDomain` is
 empty and the form is in test mode: it sends from `onboarding@resend.dev`, which

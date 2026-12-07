@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // scripts/email-domain.mjs  (npm run email-domain)
 // The contact form's sending domain, at final review (when Jordan has DNS
-// access). Each client has its own Resend account (signed up as
-// <slug>@latzwebdesign.com); RESEND_API_KEY is its full-access key.
+// access). Each client has its own Resend account (signed up as the plus
+// address <you>+<slug>@latzwebdesign.com, decision 0027); RESEND_API_KEY is
+// its full-access key.
 //
 //   npm run email-domain                 add mail.<domain> to Resend (only if it
 //                                        isn't there yet) and print the DNS records

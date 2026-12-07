@@ -157,6 +157,13 @@ const domain =
 	typeof args.domain === 'string'
 		? args.domain.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')
 		: null;
+// The client's Resend login and dev test inbox: a plus address on Jordan's own
+// latzwebdesign.com mailbox (decision 0027). LATZ_EMAIL_USER is the part before
+// the @ (a full address is cut back to that). Live forms never go here: at
+// launch CLIENT_EMAIL is the client's inbox (runbook B3).
+const emailUser = (process.env.LATZ_EMAIL_USER || '').trim().split('@')[0].split('+')[0];
+const emailUserOk = /^[a-z0-9._-]+$/i.test(emailUser);
+const plusAddress = `${emailUserOk ? emailUser : '<you>'}+${slug}@latzwebdesign.com`;
 const skipInstall = Boolean(args['skip-install']);
 const skipSanity = Boolean(args['skip-sanity']) || skipInstall;
 const existingOrg = typeof args.org === 'string' ? args.org : null;
@@ -171,6 +178,15 @@ console.log(c.dim(`  folder: ${targetDir} (${targetSource})`));
 if (domain) console.log(c.dim(`  domain: ${domain}`));
 else console.log(c.yellow('  ! No --domain: NEXT_PUBLIC_SITE_URL stays empty (the sitemap falls back to example.com). Set it by hand later.'));
 if (skipSanity) console.log(c.dim('  Sanity: skipped'));
+if (emailUserOk) console.log(c.dim(`  Resend login + dev test inbox: ${plusAddress}`));
+else {
+	console.log(
+		c.yellow(
+			`  ! LATZ_EMAIL_USER is ${emailUser ? 'not a plain mailbox name' : 'not set'}: the Resend login below shows as ${plusAddress}.\n` +
+				'    Set it once (Windows, then open a new terminal):  setx LATZ_EMAIL_USER <you>',
+		),
+	);
+}
 
 // ── 1. copy ────────────────────────────────────────────────────────────────
 
@@ -387,7 +403,7 @@ ok('Committed on main (not pushed)');
 
 const rel = path.relative(process.cwd(), targetDir) || '.';
 const nextSteps = [
-	`Sign up a separate Resend account as ${slug}@latzwebdesign.com, then in .env.local: RESEND_API_KEY = its full-access key,\n     CLIENT_EMAIL = the Resend account's login email during dev (the test sender only delivers there).\n     data/config/contact.js email.fromDomain stays empty until final review (npm run email-domain)`,
+	`Sign up a separate Resend account as ${plusAddress} (lands in your own inbox; no catch-all),\n     then in .env.local: RESEND_API_KEY = its full-access key, CLIENT_EMAIL = ${plusAddress} during the build\n     (the test sender only delivers to the account's own address). Live forms go to the client's inbox: CLIENT_EMAIL changes at launch (B3).\n     data/config/contact.js email.fromDomain stays empty until final review (npm run email-domain)`,
 	'Create the GitHub repo and push:   git remote add origin <url> && git push -u origin main',
 	`Import it in your Vercel Hobby account (the dev project) and copy every .env.local value into Vercel's env vars (FORM_TOKEN_SECRET and CRON_SECRET included).\n     Then set NEXT_PUBLIC_SITE_URL in Vercel to https://${previewHost} (overrides the www value; the www value comes back at launch)\n     and add ${previewHost} under Settings → Domains (wildcard DNS, no DNS step).\n     Optional Integrations: skip all three (Neon, Sanity, Resend). No DATABASE_URL during development: Neon is added at launch, in the client's Pro team`,
 	'Full setup and launch steps: START-HERE.html, or docs/specs/09-client-setup-runbook.md',

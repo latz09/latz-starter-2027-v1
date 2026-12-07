@@ -247,7 +247,7 @@ async function checkEmail(env, contact) {
 	}
 	const clientEmail = env?.CLIENT_EMAIL || '';
 	blocker(!!clientEmail && !/@latzwebdesign\.com$/i.test(clientEmail.trim()),
-		"CLIENT_EMAIL is the client's own inbox (not the <slug>@latzwebdesign.com Resend login)");
+		"CLIENT_EMAIL is the client's own inbox (live forms go there; not the plus-address Resend login or any @latzwebdesign.com address)");
 	if (!fromDomain || NOT_CLIENT_HOST.test(fromDomain)) {
 		blocker(false, fromDomain
 			? `email.fromDomain is ${fromDomain}: it must be the client's mail.<domain> (npm run email-domain)`

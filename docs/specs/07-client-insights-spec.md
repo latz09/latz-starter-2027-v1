@@ -23,7 +23,7 @@ Goal: recurring revenue and upsell fuel without breaking "no monthly fees, you o
 ## Decisions so far
 
 1. **Data sources: Vercel Web Analytics + Google Search Console + Sanity leads + our own journey data.** No Google Analytics (overlaps Vercel, sets cookies, needs a consent banner). Vercel has a public Web Analytics API (page views, visitors, custom events; same numbers as the Vercel dashboard). Vercel only gives totals, never one visitor's path, so journeys come from our own collector (decision 8).
-2. **Every client has their own Vercel team** (Pro at launch; development runs on Jordan's Hobby). Each site reads only its own data with its own env vars (same pattern as Resend: one Resend account per client, decision 0020).
+2. **Every client has their own Vercel team** (Pro at launch; development runs on Jordan's Hobby). Each site reads only its own data with its own env vars (same pattern as Resend: one Resend account per client, decision 0027).
 3. **Lives in the Studio** as an "Insights" tool tab at `/latz-studio`, not a separate `/analytics` page. Login already handled by Sanity; leads are in the same project.
 4. **All tokens server-side.** The Studio tool calls a same-site API route; the route checks the user's Sanity token is a member of the project, then fetches. Nothing secret reaches the browser.
 5. **Built as a private package** (`@latz/insights`: Studio tool, API handlers, tracking component), installed by the starter. Improving the dashboard = version bump, not hand-copying into every repo. (Phase 1 lives directly in the starter; moves into the package in Phase 4.)

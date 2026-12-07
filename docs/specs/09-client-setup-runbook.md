@@ -30,7 +30,7 @@ Optional: if you want to see journey data during dev, add a throwaway Neon in yo
 | Sanity project + `production` dataset | Created by `new-client` (client's Sanity org, or `--org <id>`) | Client | Free unless they need more |
 | Vercel project | Dev: Jordan's Hobby. Launch: the client's own Vercel team | Client | **Pro** at launch |
 | Neon Postgres (journeys) | Added at launch through the Vercel Marketplace in the client's team | Client | Free, 0.25 CU, scale-to-zero (spec 07, "Journey store cost") |
-| Resend | Its own Resend account, signed up as `<slug>@latzwebdesign.com` (catch-all, no client step); sends from `mail.<domain>` once verified at A6 (decision 0020) | Client (created by Jordan, who keeps the login unless the client wants their own, B6) | Free |
+| Resend | Its own Resend account, signed up as the plus address `<you>+<slug>@latzwebdesign.com` (no client step); sends from `mail.<domain>` once verified at A6 (decision 0027) | Client (created by Jordan, who keeps the login unless the client wants their own, B6) | Free |
 
 Test/throwaway clients: Sanity in the "Latz Test Client" org (`--org obe0ky18u`). Phase 2a design sandbox: `insights-test` (Hobby, with Neon).
 
@@ -72,13 +72,13 @@ npm run new-client -- --name "Client Name" --domain clientdomain.com
 
 `.env.local` is created by `new-client` in the client's root folder (hidden dot file; open the folder in VS Code). Gitignored. Never paste its values into chat. It already has the Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET` and `NEXT_PUBLIC_SITE_URL`.
 
-**Resend, one account per client** (decision 0020):
-1. Sign up a new Resend account (free plan) as `<slug>@latzwebdesign.com`. It's a catch-all address, so the confirmation lands in your inbox and the client does nothing.
+**Resend, one account per client** (decision 0027):
+1. Sign up a new Resend account (free plan) as the **plus address** `<you>+<slug>@latzwebdesign.com`. `new-client` printed the exact address from your `LATZ_EMAIL_USER` setting (unset: it warned and showed `setx LATZ_EMAIL_USER <you>`; open a new terminal after setting it). The confirmation lands in your own inbox and the client does nothing. There is no catch-all on latzwebdesign.com.
 2. Create an API key with **Full access** (`email-domain` at A6 adds a domain; a sending-only key can't).
 
 Fill in by hand:
 - `RESEND_API_KEY`: that full-access key.
-- `CLIENT_EMAIL`: **`<slug>@latzwebdesign.com`** (the Resend login) during dev. It switches to the client's real inbox at launch (B3).
+- `CLIENT_EMAIL`: **the same plus address** during dev. It's only the Resend login and the inbox for your test submissions during the build. **Live forms always go to the client's inbox:** `CLIENT_EMAIL` switches to it at launch (B3), and `check -- --launch` blocks any `@latzwebdesign.com` address.
 
 **Test mode until A6:** `data/config/contact.js` `email.fromDomain` stays empty. The form then sends from Resend's test sender `onboarding@resend.dev`, which Resend only delivers to the account's own address (that's why `CLIENT_EMAIL` is the login during dev). Notification only: the auto-response is skipped with a `[contact-email] test mode` log line. The lead saves either way.
 
@@ -118,7 +118,7 @@ START-HERE has the detail for each sub-step:
 - **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
 - **A5.6** Per-client settings: Studio branding (`sanity/branding.js`), the contact emails (colors already from the theme, `emailColors` in `data/config/theme.js`; the logo is SEO Settings → Email Logo; send one test submission and check the HTML and the plain-text part), the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings; `business-name.png` is also the JSON-LD `logo`), the **favicon set and Studio logo** from one square brand mark. **The only ask of the designer: "export the square mark (icon only, no wordmark) as a PNG"**, at least 512 px, transparent or on its own background. Save it as `public/images/logos/brand-mark.png`, then `npm run icons` (after `/theme`: it reads the theme colors). The **Studio logo rule**: the square brand mark on a contrasting rounded square, never the wordmark, since Studio shows its logo at 25 × 25. `npm run icons` writes `app/favicon.ico` and `app/icon.png` (the mark as exported), and `app/apple-icon.png` and the Studio logo `public/cms/client-logo.png` as the tile: a transparent mark is centred on the first theme color with 3:1 contrast against it (else white or the dark slot; it prints which), a mark on a solid background is used as is; the Studio logo gets rounded corners, `apple-icon.png` stays square (iOS rounds it). It points `branding.logoUrl` at the PNG; rerun after any change to the mark or the theme colors, the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in; **Default Title and the home page's SEO title are full titles, brand included**: the Title Template is added to every other page, never to home), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
 
-Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at `<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
+Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at the plus address `<you>+<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
 
 ## A6. Sending domain (final review, once you have DNS access) ⏳
 
@@ -128,7 +128,7 @@ The client's emails come from `forms@mail.<domain>`. Only the `mail.` subdomain 
 2. Add the printed records at the client's registrar / DNS host, on `mail.<domain>`.
 3. `npm run email-domain -- --verify`: asks Resend to check. Once Resend says verified, it writes `email.fromDomain: 'mail.<domain>'` into `data/config/contact.js`; until then it exits 1 and changes nothing. DNS can take a while: rerun until verified.
 4. Commit `data/config/contact.js` and push.
-5. Test a submit on the preview: the notification arrives from `forms@mail.<domain>` (still at `CLIENT_EMAIL` = `<slug>@latzwebdesign.com` until launch). The auto-response is a paid add-on, off by default: it's only sent when `contactConfig.features.autoResponseEmail` is `true` and the lead gave an email.
+5. Test a submit on the preview: the notification arrives from `forms@mail.<domain>` (still at `CLIENT_EMAIL` = the plus address until launch). The auto-response is a paid add-on, off by default: it's only sent when `contactConfig.features.autoResponseEmail` is `true` and the lead gave an email.
 
 ---
 
@@ -172,7 +172,7 @@ Client's team → project → Storage → Create Database → **Neon**:
 
 1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021).
 2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. It is the site's only address: `metadataBase`, every page's `og:url` and canonical, the JSON-LD `url`, the sitemap and the tracking's own-hostname list (SEO Settings has no Site URL field since 1.7.2). Read at build time, so redeploy after setting it. `.env.local` already has the www value from A1.
-3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
+3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. Live forms always go there; the plus address was only the Resend login and the build's test inbox. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
 4. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).
 5. **Sanity CORS:** apex and www are already there from A1. **Remove the preview origin:** `npx sanity cors delete https://<slug>.latzwebdesign.com` (client folder), or sanity.io/manage → project → API → CORS origins. Check the list is exactly localhost, apex and www.
 6. **Caches for launch** (dev uses `10` so Studio edits show at once), commit:
@@ -231,7 +231,7 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
 
 - Invite the client: sanity.io/manage → project → Members.
 - The CMS guide (`public/cms-guide.html`) uses the labels the Studio shows (the **Edit Content** tool, the **Leads** list) and must include the **Leads** section: Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads/emails/flyers. Walk the client through it.
-- Resend: the account (`<slug>@latzwebdesign.com`) belongs to the client. Note it in the hand-off. If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.
+- Resend: the account (login: the plus address `<you>+<slug>@latzwebdesign.com`) belongs to the client. Note it in the hand-off. Its login is not where forms go: they go to the client's inbox (`CLIENT_EMAIL`, B3). If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.
 - Remove the `app/(site)/design/checklist` folder if `check` hasn't made you already: the page and `ProjectChecklist.js` go together, and `/design`'s link to it disappears on the next build. `/design` itself stays: it 404s on the live domain and keeps working on localhost.
 
 ---
@@ -239,7 +239,7 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
 ## Gotchas we hit
 
 - **Leads come only from the contact API** (1.7.0). They're created with a private path ID (`leads.<uuid>`), which nobody can read without a token even in a public dataset. Studio can only create root IDs (public), so it has no Create or Duplicate for leads (`sanity/leads.js`): never re-enable them, never seed a lead. Edit, publish and delete still work.
-- **Test-mode email** (1.7.0): while `email.fromDomain` is empty, Resend's test sender only delivers to the account's own address. If no email arrives in dev, check `CLIENT_EMAIL` is `<slug>@latzwebdesign.com`. Every Resend failure logs one `[contact-email]` line (Vercel logs).
+- **Test-mode email** (1.7.0): while `email.fromDomain` is empty, Resend's test sender only delivers to the account's own address. If no email arrives in dev, check `CLIENT_EMAIL` is the account's plus-address login, exactly as `new-client` printed it. Every Resend failure logs one `[contact-email]` line (Vercel logs).
 - **The preview is noindexed** by host (`proxy.js`: `*.latzwebdesign.com`, `*.vercel.app`), so leaving it up during dev is safe. It's still removed at B1.
 - **Chrome autofill could fill the spam honeypot** and silently drop the lead (fake success). Fixed in 1.6.1: a random per-client field name (`f_` + 6 characters, written by `new-client`), the label "Leave this field empty", `inert` and password-manager opt-outs. Projects made before 1.6.1: set a random name by hand.
 - **One tab = one visit, until something new arrives.** A new campaign (different UTMs, click ID or external referrer) or 30 minutes without a page view starts a new session in the same tab. A referrer from the site itself, its `*.vercel.app` URLs, localhost or a domain in `data/config/insights.js` (`ignoredReferrers`: `calendly.com` and the client's preview host) never does. Still use a fresh incognito window per test for clean data.

@@ -29,7 +29,9 @@ export const contactConfig = {
 		// during development: the form then sends from Resend's test sender,
 		// notification only, and CLIENT_EMAIL = the Resend account's login email
 		// during dev (the test sender only delivers there). Each client has its
-		// own Resend account, signed up as <slug>@latzwebdesign.com. At final
+		// own Resend account, signed up as the plus address
+		// <you>+<slug>@latzwebdesign.com that new-client prints (decision 0027);
+		// live forms always go to the client's inbox (CLIENT_EMAIL at launch). At final
 		// review, `npm run email-domain` adds mail.<domain> to Resend and prints
 		// the DNS records; `npm run email-domain -- --verify` writes the domain
 		// here once Resend says it's verified. `npm run check -- --launch` blocks

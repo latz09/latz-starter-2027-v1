@@ -1,6 +1,6 @@
 # 0020. Each client has its own Resend account; test sender until final review
 
-**Status:** Accepted (starter 1.7.0)
+**Status:** Superseded by 0027 (starter 1.7.2). Was: Accepted (starter 1.7.0)
 
 **Decision:** Jordan signs up one Resend account (free plan) per client as
 `<slug>@latzwebdesign.com`, a catch-all address, so the client does nothing.
