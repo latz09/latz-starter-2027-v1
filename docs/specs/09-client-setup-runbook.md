@@ -3,6 +3,7 @@
 **Latz Web Design**
 **Written:** Dec 3, 2026, from the `insights-test` throwaway run (the first full setup with Client Insights Phase 1). **Updated:** Dec 3, 2026: split into **development (Jordan's Vercel Hobby)** and **launch (client's Vercel Pro team)**. **Updated:** Dec 4, 2026, for starter 1.7.0: a per-client Resend account (A2), the dev preview on `<slug>.latzwebdesign.com` instead of vercel.app (A4), the sending domain at final review (A6), www as the canonical URL, `npm run check -- --launch` at B4 (spec 10, decisions 0019-0021).
 **Updated:** Dec 4, 2026, for starter 1.7.1: new A0, plan the build (Standard vs Custom, saved as `docs/build-plan.md`), before A1.
+**Updated:** Dec 7, 2026, for starter 1.7.2: the rehearsal's corrections (spec 16 R1-R13): Neon's real screens (B2), Vercel's domain screen and Squarespace DNS (B3), the launch caches and their fail test moved into B4, the converted-session query (B5), the `/design` host checks (A4, B5), session rules.
 **Purpose:** every step from "new client" to "live site with leads and tracking working", in order, with the gotchas we hit. This copy lives in the starter at `docs/specs/09-client-setup-runbook.md`; the master copy is in the claude.ai "Claude Code" Project (`claude/09-client-setup-runbook.md`). START-HERE, HANDBOOK, README and CLAUDE.md are written from this file and use its step IDs (A0-A6, A5.1-A5.6, B1-B6). If they disagree, fix the starter, then send this file to the Project chat so it updates the Project copy.
 
 **Status:** ✅ verified on `insights-test` · ⏳ not yet verified end to end (first throwaway client on 1.7.0, then the first real client).
@@ -109,6 +110,7 @@ git push -u origin main
 7. Optionally enable Web Analytics (page views only on Hobby).
 8. **Deployment Protection:** your choice during dev. If the client reviews the preview, set Vercel Authentication = **Standard Protection** so production (the preview subdomain) is viewable.
 9. **Node:** nothing to set. `package.json` pins `"engines": { "node": "24.x" }` (LTS) and Vercel follows it (Settings → Build and Deployment → Node.js Version shows 24.x). Locally, Node 24 system-wide too: `.npmrc` has `engine-strict=true`, so `npm ci` refuses any other major.
+10. **Check `/design` on the preview host** ⏳ (first test on a real host): open `https://<slug>.latzwebdesign.com/design`. It must load (colors, type, buttons) and the floating ✦ badge must show, because the preview is a design host (`data/config/designHosts.mjs`). A 404 here means the host gate is wrong: fix it before the client reviews. B5 checks the opposite on the live domain.
 
 The preview is noindexed (`proxy.js`). `npm run check` during dev shows warnings for `DATABASE_URL` / journey store and for the empty `email.fromDomain`. That's expected until A6 and launch.
 
@@ -121,7 +123,14 @@ START-HERE has the detail for each sub-step:
 - **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
 - **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
 - **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
-- **A5.6** Per-client settings: Studio branding (`sanity/branding.js`; `new-client` already set `studioTitle` and the contact emails' `branding.name` / `autoResponseClosing` from `--name`: change them only if the business name differs, and keep them the same as SEO Settings → Site Name, which `check -- --launch` compares), the contact emails (colors already from the theme, `emailColors` in `data/config/theme.js`; the logo is SEO Settings → Email Logo; send one test submission and check the HTML and the plain-text part), the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings; `business-name.png` is also the JSON-LD `logo`), the **favicon set and Studio logo** from one square brand mark. **The only ask of the designer: "export the square mark (icon only, no wordmark) as a PNG"**, at least 512 px, transparent or on its own background. Save it as `public/images/logos/brand-mark.png`, then `npm run icons` (after `/theme`: it reads the theme colors). The **Studio logo rule**: the square brand mark on a contrasting rounded square, never the wordmark, since Studio shows its logo at 25 × 25. `npm run icons` writes `app/favicon.ico` and `app/icon.png` (the mark as exported), and `app/apple-icon.png` and the Studio logo `public/cms/client-logo.png` as the tile: a transparent mark is centred on the first theme color with 3:1 contrast against it (else white or the dark slot; it prints which), a mark on a solid background is used as is; the Studio logo gets rounded corners, `apple-icon.png` stays square (iOS rounds it). It points `branding.logoUrl` at the PNG; rerun after any change to the mark or the theme colors, the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in; **Default Title and the home page's SEO title are full titles, brand included**: the Title Template is added to every other page, never to home), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
+- **A5.6** Per-client settings:
+  - **Business name:** nothing to do in most cases. `new-client` already replaced `CLIENT_NAME` from `--name`: `studioTitle` in `sanity/branding.js` and the contact emails' `branding.name` / `autoResponseClosing` in `data/config/contact.js`. Change them only if the business name differs, and keep them the same as SEO Settings → Site Name, which `check -- --launch` compares.
+  - **Brand the email:** the contact emails' colors already come from the theme (`npm run theme` writes `emailColors` in `data/config/theme.js`; never a hex in `emails/`). Only the logo comes from SEO Settings → Email Logo. Send one test submission and check the HTML and the plain-text part.
+  - **Titles:** SEO Settings → Default Title and the home page's SEO title are **full titles, brand included**. The Title Template is added to every other page, never to home.
+  - **OG image:** the client's share image goes in SEO Settings → Default OG Image (at least 1200x630, served cropped to 1200x630 around the hotspot), a page's own SEO image overrides it. Upload it now if the design has one; B3 item 7 is the launch check and has the full rule.
+  - **Favicon set and Studio logo**, from one square brand mark. **The only ask of the designer: "export the square mark (icon only, no wordmark) as a PNG"**, at least 512 px, transparent or on its own background. Save it as `public/images/logos/brand-mark.png`, then `npm run icons` (after `/theme`: it reads the theme colors). The **Studio logo rule**: the square brand mark on a contrasting rounded square, never the wordmark, since Studio shows its logo at 25 × 25. `npm run icons` writes `app/favicon.ico` and `app/icon.png` (the mark as exported), and `app/apple-icon.png` and the Studio logo `public/cms/client-logo.png` as the tile: a transparent mark is centred on the first theme color with 3:1 contrast against it (else white or the dark slot; it prints which), a mark on a solid background is used as is; the Studio logo gets rounded corners, `apple-icon.png` stays square (iOS rounds it). It points `branding.logoUrl` at the PNG; rerun after any change to the mark or the theme colors.
+  - **Site logo files** in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings; `business-name.png` is also the JSON-LD `logo`).
+  - The CMS guide (with the **Leads** section), the privacy policy effective date, the SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
 
 Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at the plus address `<you>+<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
 
@@ -152,30 +161,43 @@ The client's emails come from `forms@mail.<domain>`. Only the `mail.` subdomain 
 
 ## B1. Move the project to the client's Pro team ⏳
 
+⏳ **Still unverified:** the rehearsal skipped the transfer, so the first real client is its first run. Write down anything that differs from these steps and fix this section afterwards.
+
 1. Client's Vercel team on **Pro** (created by or for the client; you're a member).
 2. **Remove the preview domain first:** Settings → Domains → remove `<slug>.latzwebdesign.com`. It's Jordan's domain and must not move to the client's team.
 3. Dev project → Settings → General → **Transfer** → pick the client's team. Env vars, deployments and domains come along; **integrations don't** (that's why Neon is added after this step).
 4. Check Settings → Environment Variables in the new team: all values present.
 5. Alternative if a transfer gives trouble: import the GitHub repo fresh in the client's team and re-enter the env vars from `.env.local`.
 
-## B2. Add Neon (journey database) ✅ (settings verified on `insights-test`)
+## B2. Add Neon (journey database) ✅ (settings verified on `insights-test` and in the 1.7.0 rehearsal)
 
-Client's team → project → Storage → Create Database → **Neon**:
+Client's team → project → Storage → Create Database → **Neon**. Vercel's screens and Neon's console may also call it **Lakebase** (Databricks' name for Neon Postgres since it bought Neon): same product, same steps.
+
+**Create the database:**
 
 | Setting | Value |
 |---|---|
-| Region | **Washington, D.C., USA (East)** (same area as Vercel functions, `iad1`) |
+| Region | **Washington, D.C., USA (East)** (same area as Vercel functions, `iad1`). Neon's console shows the same region as **AWS US East 1 (N. Virginia)**, `aws-us-east-1`: that's the match, not a mistake. |
 | Managed Better Auth | **Off** |
 | Realtime | **Off** |
 | Plan | **Free** |
-| Compute | **0.25 CU, scale-to-zero on** (the smallest size; keeps a small site inside the free compute hours, spec 07). ⏳ Confirm the label on the first client: it may sit in Neon's console rather than this screen. |
-| Environments | **Development, Production and Preview: check all three** |
-| Custom prefix | **Leave empty** (the code reads `DATABASE_URL`) |
-| Sensitive | Optional |
+| Compute | **No setting on this screen.** Check it in Neon's console afterwards (below). |
+| Resource Name | **`<slug>`** (the client's slug, so the Neon project is easy to find) |
 
+**Connect a Project** (the next screen):
+
+| Setting | Value |
+|---|---|
+| Environments | **All Environments** |
+| Create database branch for deployment | Production and Preview both **unticked** (one database for every deployment; branches would split the journeys) |
+| Custom prefix | **Leave empty** (the code reads `DATABASE_URL`; a prefix renames it) |
+| Sensitive | **Off** (so you can copy `DATABASE_URL` below) |
+
+**Compute, in Neon's console** (Vercel → Storage → the database → Open in Neon): check **Default compute = 0.25 CU**, scale-to-zero on (the smallest size; change it there if it isn't). The Free plan gives **100 CU-hours of compute per project a month** (spec 07, "Journey store cost"); 0.25 CU keeps a small site well inside it.
+
+- **About 30 variables** land in Vercel (`PGHOST`, `POSTGRES_*`, `NEON_PROJECT_ID`, ...). Only `DATABASE_URL` is used. At launch, once `DATABASE_URL` is on your machine, **mark the unused credentials Sensitive and leave them**; don't delete them. "Needs Attention" is Vercel suggesting exactly that.
 - **"Existing environment variable DATABASE_URL":** an empty one got into Vercel. Settings → Environment Variables → delete it, retry.
 - **Forgot an environment:** Settings → Environment Variables → `DATABASE_URL` → Edit → tick the missing ones.
-- Neon adds extra variables (`PGHOST`, `POSTGRES_*`, `NEON_PROJECT_ID`, ...). Only `DATABASE_URL` is used. "Needs Attention" = Vercel suggesting Sensitive; optional.
 
 **`DATABASE_URL` onto your machine** (pick one):
 - Vercel → Settings → Environment Variables → eye icon on `DATABASE_URL` → copy → paste into `.env.local` as `DATABASE_URL=postgres://...`.
@@ -188,38 +210,46 @@ Client's team → project → Storage → Create Database → **Neon**:
 
 ## B3. Domain, site URL, email, protection, CORS, SEO Settings ⏳ (verified with a vercel.app URL in 1.6.x)
 
-1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021). Then the **DNS rule** from A6 step 3: `nslookup -type=TXT <domain> 8.8.8.8` and `nslookup -type=TXT _dmarc.<domain> 8.8.8.8` still return the SPF and DMARC (never trust the registrar screen), and no leftover wildcard CNAME is left to answer `_dmarc` / `_domainkey`.
-2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. It is the site's only address: `metadataBase`, every page's `og:url` and canonical, the JSON-LD `url`, the sitemap and the tracking's own-hostname list (SEO Settings has no Site URL field since 1.7.2). Read at build time, so redeploy after setting it. `.env.local` already has the www value from A1.
-3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. Live forms always go there; the plus address was only the Resend login and the build's test inbox. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
+1. **Domain:** Settings → Domains → Add Domain: type **only `www.<domain>`** and tick **"Redirect apex to www"**. Vercel adds the apex itself as the redirect; **primary = www** (decision 0021).
+   - **Use the DNS values Vercel shows for this project.** They're project-specific: never copy them from another client or from memory.
+   - **Squarespace:** delete the **"Squarespace Defaults"** record group **before** adding Vercel's records (it holds the apex and www records Vercel's would clash with). Enter values with **no trailing dot**.
+   
+   Then the **DNS rule** from A6 step 3: `nslookup -type=TXT <domain> 8.8.8.8` and `nslookup -type=TXT _dmarc.<domain> 8.8.8.8` still return the SPF and DMARC (never trust the registrar screen), and no leftover wildcard CNAME is left to answer `_dmarc` / `_domainkey`.
+2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. It is the site's only address: `metadataBase`, every page's `og:url` and canonical, the JSON-LD `url`, the sitemap and the tracking's own-hostname list (SEO Settings has no Site URL field since 1.7.2, so there is no Studio site-URL step). Read at build time: the B4 cache commit's deploy applies it. `.env.local` already has the www value from A1.
+3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. Live forms always go there; the plus address was only the Resend login and the build's test inbox. Not the plus address and not **any** other `@latzwebdesign.com` address either (`check -- --launch` blocks every one).
 4. **Deployment Protection** → Vercel Authentication = Standard Protection (production domains public; server-side `lead_submitted` 401s on protected deployments).
 5. **Sanity CORS:** apex and www are already there from A1. **Remove the preview origin:** `npx sanity cors delete https://<slug>.latzwebdesign.com` (client folder), or sanity.io/manage → project → API → CORS origins. Check the list is exactly localhost, apex and www.
-6. **Caches for launch** (dev uses `10` so Studio edits show at once), commit:
-   - SEO Settings: in `utils/cms/fetchSeoSettings.js` set `revalidate` to `300` (5 minutes: phone, email and site name rarely change, and every page reads them).
-   - Pages: every `export const revalidate = 10` in `app/(site)/**/page.js` and `layout.js`, and the `10` in `utils/cms/fetchContent.js`, to `60` (the lowest value in a route wins, so all of them). A client's content edit then shows within a minute. `check -- --launch` lists any still at `10`. Only page and layout files count: Next ignores `revalidate` exported from a component, so components never carry one.
-7. **Analytics tab → Enable Web Analytics** (on Pro now, custom events show up).
-8. **Studio → SEO Settings:** phone, email (the client's public address: it shows in the footer, the privacy policy and the accessibility statement; `check -- --launch` blocks while it's empty or `@latzwebdesign.com`), site name, **Default OG Image** (at least 1200x630; it's served cropped to 1200x630 around the hotspot), publish. The OG image rule: a page's own SEO image, else (blog posts and other collection items) the item's main image, else this Default OG Image, else the starter's `public/images/og/default-og.jpg` (Latz artwork: `check -- --launch` blocks while it would show). `twitter:image` always follows `og:image`. The footer shows phone and email as tracked links. Of the contact emails' look, only the logo comes from here (Email Logo, with the name, phone and email they show); their colors come from the theme (`npm run theme` writes `emailColors` in `data/config/theme.js`).
-9. **Booking or payment provider?** Add its domain to `data/config/insights.js` (`ignoredReferrers`; starts with `calendly.com` and the client's preview host), commit.
-10. **Redeploy** (Deployments → latest → ⋯ → Redeploy) so production has `DATABASE_URL`, the www site URL and the real `CLIENT_EMAIL`.
+6. **Analytics tab → Enable Web Analytics** (on Pro now, custom events show up).
+7. **Studio → SEO Settings:** phone, email (the client's public address: it shows in the footer, the privacy policy and the accessibility statement; `check -- --launch` blocks while it's empty or `@latzwebdesign.com`), site name, **Default OG Image** (at least 1200x630; it's served cropped to 1200x630 around the hotspot), publish. The OG image rule: a page's own SEO image, else (blog posts and other collection items) the item's main image, else this Default OG Image, else the starter's `public/images/og/default-og.jpg` (Latz artwork: `check -- --launch` blocks while it would show). `twitter:image` always follows `og:image`. The footer shows phone and email as tracked links. Of the contact emails' look, only the logo comes from here (Email Logo, with the name, phone and email they show); their colors come from the theme (`npm run theme` writes `emailColors` in `data/config/theme.js`).
+8. **Booking or payment provider?** Add its domain to `data/config/insights.js` (`ignoredReferrers`; starts with `calendly.com` and the client's preview host), commit.
+9. **No separate redeploy.** Production picks up `DATABASE_URL`, the www site URL and the real `CLIENT_EMAIL` when the B4 cache commit is pushed, as long as it's pushed after these env changes. Only if you push nothing at B4: Deployments → latest → ⋯ → Redeploy.
 
 ## B4. Check before launch
+
+1. **Fail test first**, before raising the caches, to prove the check reads the files: with `utils/cms/fetchSeoSettings.js` still at `revalidate: 10`, run `npm run check -- --launch`: the SEO cache line must block. Set it to another value that isn't 300 (say `60`) and run it again: it must still block. Only then go on.
+2. **Caches for launch** (dev uses `10` so Studio edits show at once):
+   - SEO Settings: `revalidate` in `utils/cms/fetchSeoSettings.js` to `300` (5 minutes: phone, email and site name rarely change, and every page reads them).
+   - Pages (F29): every `export const revalidate = 10` in `app/(site)/**/page.js` and `layout.js`, and the `10` in `utils/cms/fetchContent.js`, to `60` (the lowest value in a route wins, so all of them). A client's content edit then shows within a minute. `check -- --launch` lists any still below 60. Only page and layout files count: Next ignores `revalidate` exported from a component, so components never carry one.
+3. Commit and push the cache change: this deploy is the one that applies B3's env changes.
+4. **The full launch check:**
 
 ```
 npm run check -- --launch
 ```
-Every launch item blocks (exit 1) instead of warning. It reads only and never prints values. Must pass:
+Every launch item blocks (exit 1) instead of warning; the SEO cache and page cache lines now pass. It reads only and never prints values. Must pass:
 - Insights: `InsightsCapture` mounted, attribution saved, `cta_click`, cleanup cron in `vercel.json`, `DATABASE_URL` and `CRON_SECRET` set, **journey store reachable** (tables + count).
 - Form: honeypot autofill-safe, unique, inert and not the `f_starter` placeholder.
 - `NEXT_PUBLIC_SITE_URL` is `https://www.<domain>` (not the preview subdomain, vercel.app, example.com or localhost), and the site metadata reads it (not an old SEO Settings `siteUrl`).
-- `CLIENT_EMAIL` is not `@latzwebdesign.com`.
+- `CLIENT_EMAIL` is not any `@latzwebdesign.com` address.
 - `email.fromDomain` is set and **verified** in the client's Resend account (A6).
 - **Leads are private:** with the editor token it counts all leads and reports "N leads, 0 public" (an unauthenticated `contactForm` query finds none), and finds no lead outside `leads.*` (decision 0019). No lead at all blocks ("no leads yet: send one test submission", A2): "0 public" of nothing proves nothing.
 - **Real business name set:** `studioTitle` (`sanity/branding.js`) and `branding.name` (`data/config/contact.js`) are not the `CLIENT_NAME` placeholder and match SEO Settings → Site Name (case and spacing ignored; A5.6).
 - Privacy policy effective date is not the starter's.
-- SEO Settings email is set and not `@latzwebdesign.com` (B3, item 8). The first `--launch` run on a real client is this check's first live test (it reads Sanity; the starter has no `.env.local`, so it never ran there).
-- Dev pages: `/design` and the floating ✦ show only on localhost and the preview host `<slug>.latzwebdesign.com` (`data/config/designHosts.mjs`), a 404 / hidden on the live domain; `/handbook` and `/start-here` are dev-only. The check reads the gates in code and confirms the site URL's host isn't a design host. After launch, open `https://www.<domain>/design` once: it should be the 404.
-- `fetchSeoSettings` revalidate is 300, and no page or `fetchContent` still caches below 60 s (B3, item 6).
+- SEO Settings email is set and not `@latzwebdesign.com` (B3, item 7). The first `--launch` run on a real client is this check's first live test (it reads Sanity; the starter has no `.env.local`, so it never ran there).
+- Dev pages: `/design` and the floating ✦ show only on localhost and the preview host `<slug>.latzwebdesign.com` (`data/config/designHosts.mjs`), a 404 / hidden on the live domain; `/handbook` and `/start-here` are dev-only. The check reads the gates in code and confirms the site URL's host isn't a design host; B5 opens the live `/design` to confirm it's the 404.
+- `fetchSeoSettings` revalidate is 300, and no page or `fetchContent` still caches below 60 s (steps 1-2 above).
 - Favicon set made from the brand mark (`favicon.ico` not the starter's, `icon.png` and `apple-icon.png` present, no `icons` key in a layout; A5.6), and no `app/opengraph-image.*` file.
-- OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 8).
+- OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 7).
 - Build plan: `docs/build-plan.md` filled in (no template marker, no `<...>` slot left; A0).
 - The plain `check` blockers: CMS guide, ButtonLink styled, accessibility statement written (not the old one-word stub), design checklist page removed, real business name set (no `CLIENT_NAME` placeholder), required env vars.
 
@@ -240,12 +270,13 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
    ```
    ```sql
    SELECT seq, type, path, label FROM events
-   WHERE session_id = (SELECT id FROM sessions ORDER BY started_at DESC LIMIT 1)
+   WHERE session_id = (SELECT id FROM sessions WHERE converted ORDER BY started_at DESC LIMIT 1)
    ORDER BY seq;
    ```
-   Top session: test / email / converted = true / correct page count.
-4. **Vercel → Analytics → Events** (a few minutes): `lead_submitted`, `cta_click`, `form_start`. ⏳ First time on Pro: confirm on the first real client.
-5. **Clean up:** delete the test lead in Studio. Optionally clear test sessions: `DELETE FROM events; DELETE FROM sessions;` (only right after launch, before real traffic).
+   Top session: test / email / converted = true / correct page count. The second query reads the newest **converted** session (the test lead's), so a later visit can't hide it. Expected event types: `page` (one per page), `click` (a navbar CTA shows as `cta: <text> (navbar)`), `form_start`, `lead`.
+4. **Vercel → Analytics → Events** (a few minutes; Pro only, skip on Hobby, which shows no custom events): `lead_submitted`, `cta_click`, `form_start`. ⏳ First time on Pro: confirm on the first real client.
+5. **Dev pages hidden** ⏳ (first test on a real host): open `https://www.<domain>/design`. It must be the 404, and no ✦ badge shows on any page of the live domain. If `/design` loads, the host gate is wrong: fix it before you hand the site over. (A4 step 10 checked the opposite on the preview.)
+6. **Clean up:** delete the test lead in Studio. Optionally clear test sessions: `DELETE FROM events; DELETE FROM sessions;` (only right after launch, before real traffic).
 
 ## B6. Hand-off ⏳
 
@@ -268,7 +299,7 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
 - **Firefox/Brave private windows send Global Privacy Control:** no journey is recorded, and the lead has first/last touch but no journey line (by design). Use Chrome incognito for normal tests.
 - **Blocking site storage breaks Studio** (it needs localStorage); the public site and form still work. Studio shows "Studio needs site data allowed for this domain" instead of the Next.js error.
 - **Referrer can't be tested on localhost** (https → http drops it); test on the live site.
-- **Vercel Hobby can't show custom events** in the dashboard; they appear once the project is on Pro.
+- **Vercel Hobby can't show custom events** in the dashboard; they appear once the project is on Pro. Skip B5 step 4 on Hobby.
 - **Integrations don't move with a project transfer:** add Neon after moving to the client's team (B1 → B2).
 - **Vercel Cron Jobs are legacy** (Schedules is in beta). The monthly journey cleanup still runs on Cron Jobs (`vercel.json`); moving to Schedules is planned once it's out of beta.
 - **`git restore` on an untracked file** fails and cancels the whole command: restore tracked files and `rm` new ones separately.

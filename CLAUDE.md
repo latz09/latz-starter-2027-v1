@@ -166,6 +166,14 @@ How a session goes, for Jordan and for Claude.
   or hard problems.
 - **After each section:** `/section`, check it on localhost, `/review`, fix what
   matters. At the end of the session, `/retro`.
+- **Remote Control (approving from the phone):** plain **Allow** only, never
+  "Always allow" (it saves a standing permission that outlives the session).
+  Approving a Jordan-only command from the phone (`npm run seed`,
+  `npm run insights-db`, `npm run email-domain`) counts as Jordan running it,
+  provided he reads the exact command first and uses plain Allow. Claude still
+  never runs one without that prompt.
+- **Windows, for Remote Control:** sleep set to "Never" while plugged in, and the
+  lid action "Do nothing" if the lid gets closed, so the session stays reachable.
 
 ## Where things live
 
@@ -249,7 +257,7 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   as the email accent (`scripts/lib/color.mjs`). One mark feeds the favicons
   and Studio.
 - **Cache:** pages `export const revalidate = 10` and `fetchContent` uses 10
-  while building; all raised to 60 at launch (runbook B3 item 6: a client's
+  while building; all raised to 60 at launch (runbook B4, after its fail test: a client's
   edit shows within a minute), SEO Settings to 300 (it rarely changes).
   `check -- --launch` blocks on any left. `revalidate` goes only in page and
   layout files: Next ignores it in a component, so never export one there.

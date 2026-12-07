@@ -143,9 +143,10 @@ team (B2): never add an empty `DATABASE_URL`, and never pull into `.env.local`.
 ### A3–A4. GitHub and the Vercel dev project
 
 1. Create the client's GitHub repo, then `git remote add origin <url> && git push -u origin main`
-2. Import the repo in **your Hobby account**. Copy **every** value from `.env.local` into Vercel → Settings → Environment Variables (Production, Preview and Development), then set `NEXT_PUBLIC_SITE_URL` to `https://<slug>.latzwebdesign.com` (it's baked in at build time; the www value comes back at launch). Never add `DATABASE_URL` by hand, not even empty.
+2. Import the repo in **your Hobby account**. Copy **every** value from `.env.local` into Vercel → Settings → Environment Variables (they land in Production and Preview; local dev reads `.env.local`), then set `NEXT_PUBLIC_SITE_URL` to `https://<slug>.latzwebdesign.com` (it's baked in at build time; the www value comes back at launch). Never add `DATABASE_URL` by hand, not even empty.
 3. On the Optional Integrations screen skip all three (Neon is added at launch; Sanity and Resend are already set up).
 4. Settings → Domains → add `<slug>.latzwebdesign.com` (no DNS step: `*.latzwebdesign.com` has a wildcard record). CORS is already set. Clients never see a vercel.app URL, and the preview is noindexed.
+5. Open `https://<slug>.latzwebdesign.com/design`: it must load, with the ✦ badge (the preview is a design host; a 404 means the host gate needs fixing).
 
 The embedded Studio only works on origins in the project's CORS list, with
 **Allow credentials** on. new-client sets them all. Never add a wildcard like
@@ -160,14 +161,15 @@ the project.
 - A5.4: `npm run seed -- --dry-run` and `npm run seed`: the copy into Sanity as published content.
 - A5.5: each section: `/section <page> <section>` → check it on localhost → `/review` → fix what matters. At the end of the session, `/retro`. `npm run report` shows what is built at any point.
 - A5.6: per-client settings:
-  - `sanity/branding.js`: Studio logo (`logoUrl`) and CMS guide URL
+  - the business name: `new-client` already replaced `CLIENT_NAME`; change it only if the name differs, and keep it the same as SEO Settings → Site Name
+  - `sanity/branding.js`: Studio logo (`logoUrl`, from `npm run icons`) and CMS guide URL
   - `public/images/logos/`: the site logo files over the placeholders (`business-name.png`, `business-name-white.png`); a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`. The alt is "<site name> home" from SEO Settings
   - `public/cms-guide.html`: the client's editing guide, including the **Leads** section (keep its `noindex` meta tag)
-  - `data/config/contact.js`: form fields, colors, email copy, `email.timeZone` (leave `email.fromDomain` empty)
+  - `data/config/contact.js`: form fields, email copy, `email.timeZone` (leave `email.fromDomain` empty). The emails' colors already come from the theme (`emailColors` in `data/config/theme.js`); only their logo comes from SEO Settings → Email Logo
   - `data/config/insights.js`: booking/payment provider domains in `ignoredReferrers`
   - `data/config/redirects.mjs`: old URLs, for rebuilds
   - the privacy policy's effective date
-  - Studio → SEO Settings: fill it in, including Email Logo (the site's address is `NEXT_PUBLIC_SITE_URL`, not a Studio field; Default Title and the home SEO title are full titles, brand included)
+  - Studio → SEO Settings: fill it in, including Email Logo (the site's address is `NEXT_PUBLIC_SITE_URL`, not a Studio field; Default Title and the home SEO title are full titles, brand included; Default OG Image, at least 1200x630)
 
 `/design/checklist` lists the few items START-HERE doesn't cover (remove the `app/(site)/design/checklist` folder at launch; `/design`'s link to it goes with it). `/design` stays, noindexed: it and the floating ✦ show on localhost and the preview host `<slug>.latzwebdesign.com`, and 404 on the client's live domain (`data/config/designHosts.mjs`). `npm run check` shows what's still open during the build.
 
@@ -187,12 +189,20 @@ A6 has the full DNS rule). `npm run email-domain -- --verify` writes
 ### Part B. Launch
 
 B1 remove the preview domain from the Vercel project, then transfer it to the
-client's Pro team. B2 add Neon there (Free, 0.25 CU, scale-to-zero), copy
-`DATABASE_URL` into `.env.local` by hand, `npm run insights-db`. B3 the domain
-with www as primary (then the A6 DNS rule again), `NEXT_PUBLIC_SITE_URL=https://www.<domain>`, `CLIENT_EMAIL`
-to the client's inbox, Deployment Protection → Standard Protection, remove
-the preview origin from Sanity CORS, SEO cache 300, Web Analytics, SEO Settings,
-redeploy. **B4 `npm run check -- --launch`**, build and lint. B5 the live check.
+client's Pro team (not yet run for real: the first real client verifies it). B2
+add Neon there (Free, Resource Name `<slug>`, Connect a Project with All
+Environments and no deployment branches; Default compute 0.25 CU checked in
+Neon's console), copy `DATABASE_URL` into `.env.local` by hand,
+`npm run insights-db`. B3 Add Domain `www.<domain>` with "Redirect apex to www"
+(Vercel's project-specific DNS values; at Squarespace delete "Squarespace
+Defaults" first; then the A6 DNS rule again), `NEXT_PUBLIC_SITE_URL=https://www.<domain>`,
+`CLIENT_EMAIL` to the client's inbox (never `@latzwebdesign.com`), Deployment
+Protection → Standard Protection, remove the preview origin from Sanity CORS,
+Web Analytics, SEO Settings with the Default OG Image. **B4** the fail test
+(SEO cache at 10, then another non-300 value: both block), SEO cache 300 and
+page cache 60, commit and push (that deploy applies B3), then
+**`npm run check -- --launch`**, build and lint. B5 the live check (the Neon
+queries read the newest converted session; `/design` is a 404 on the live domain).
 B6 invite the client: sanity.io/manage → the client's organization → project →
 **Members** → Invite as **Editor**; they log in at
 `www.<domain>/latz-studio`. When the project is handed over, transfer the Sanity
@@ -298,7 +308,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | Lint hook | After Claude edits a `.js`/`.mjs`/`.jsx` file, `scripts/hooks/lint-edited.mjs` runs `eslint --fix` on that file and hands any remaining errors back to Claude to fix. Warnings are ignored; it never blocks. Set in `.claude/settings.json`, visible under Customize > Hooks. |
 | `/promote` | Takes a fix from this client and applies a generic version to the starter. Add the starter as a second folder with a personal `.claude/settings.local.json` (`permissions.additionalDirectories: ["C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter"]`; the full path, because clients no longer sit next to the starter), Reload Window, then run it. It never commits or pushes: review the starter's `git diff`, then commit and push yourself. Remove the settings file afterwards. |
 
-Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy. Per section: `/section` → localhost → `/review` → fix → and `/retro` at the end of the session. Working habits (plan mode, one session per task, rewind, effort) are in `CLAUDE.md`.
+Daily loop: keep `npm run dev` running in your own terminal and review on localhost. Claude edits files and runs `npm run build` and `npm run lint`. It does not run the dev server, push or deploy. Per section: `/section` → localhost → `/review` → fix → and `/retro` at the end of the session. Working habits (plan mode, one session per task, rewind, effort, Remote Control: plain Allow only, Windows sleep and lid settings) are in `CLAUDE.md` and the Handbook.
 
 `.claude/settings.json` allows `npm run build`, `lint`, `theme`, `docs`, `new-page`, `new-section`, `check`, `check -- --launch`, `report`, `bump`, `node scripts/check-icon.mjs`, read-only git (`status`, `diff`, `log`, `show`), `npm run seed -- --dry-run` / `--init` (never a real seed) and `npm run insights-db -- --dry-run` (never the real one). It asks before `npm install`, `npm ci`, `npm run remove-page` and `git commit`, and denies `git push`, `vercel`, `npx vercel` and reading `.env`, `.env.local`, `.env.*.local`, `.env.production`, `.env.development` and `.env.neon`. Anything not listed asks, including `npm run email-domain`, which is yours to run (it writes to Resend and `contact.js`). The rules are written for the Bash tool (Claude is told to use it), with PowerShell copies as a fallback, and apply only once the folder is trusted. These are guardrails, not a vault. Check them with `/permissions`.
 
