@@ -29,7 +29,7 @@ const touchFields = [
 export default {
   name: 'contactForm',
   type: 'document',
-  title: 'Contact Form Submission',
+  title: 'Lead', // title only: the _type stays contactForm, so existing data is untouched
   groups: [
     { name: 'lead', title: 'Lead', default: true },
     { name: 'status', title: 'Status' },

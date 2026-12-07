@@ -102,7 +102,7 @@ export const contactConfig = {
 		autoResponseSubject: (name) => `${name}, We Received Your Message`,
 
 		clientNotificationEyebrow: 'New Website Inquiry',
-		clientNotificationHeading: 'New Contact Form Submission',
+		clientNotificationHeading: 'New lead from your website',
 		clientNotificationIntro:
 			"You have received a new message from your website's contact form.",
 

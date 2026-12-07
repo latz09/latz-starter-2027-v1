@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readText, writeText, replaceRegion, hasRegion } from './lib/text.mjs';
 import { c, step, ok, warn, info, fail } from './lib/args.mjs';
+import { normHex, contrast, mix, firstContrasting } from './lib/color.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const p = (rel) => path.join(ROOT, rel);
@@ -365,8 +366,8 @@ function genEmailColors(t) {
 	const hex = (slot) => normHex(t.colors[slot].hex);
 	const background = hex('light');
 	const text = hex(t.headingColor);
-	const candidates = [t.accentColor, 'primary', t.headingColor];
-	const accentSlot = candidates.find((s) => contrast(hex(s), '#ffffff') >= 4.5) || t.headingColor;
+	const candidates = [t.accentColor, 'primary', t.headingColor].map((name) => ({ name, hex: hex(name) }));
+	const accentSlot = firstContrasting(candidates, '#ffffff', 4.5)?.name || t.headingColor;
 	const accent = hex(accentSlot);
 	const surface = mix(background, accent, 0.06);
 	const textMuted = mix(text, background, 0.35);
@@ -381,28 +382,6 @@ function genEmailColors(t) {
 		`\ttext: '${text}', // body text (${t.headingColor})`,
 		`\ttextMuted: '${textMuted}', // "Not provided"`,
 	].join('\n');
-}
-
-function normHex(h) {
-	const s = h.replace('#', '').toLowerCase();
-	return `#${s.length === 3 ? [...s].map((x) => x + x).join('') : s}`.toUpperCase();
-}
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(normHex(h).slice(i, i + 2), 16));
-function luminance(h) {
-	const [r, g, b] = rgb(h).map((v) => {
-		const x = v / 255;
-		return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-	});
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-function contrast(a, b) {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-	return (hi + 0.05) / (lo + 0.05);
-}
-// `amount` of b mixed into a.
-function mix(a, b, amount) {
-	const [x, y] = [rgb(a), rgb(b)];
-	return `#${x.map((v, i) => Math.round(v + (y[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

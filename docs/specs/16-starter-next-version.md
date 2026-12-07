@@ -108,7 +108,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | # | Item | Source | Docs | ✓ |
 |---|---|---|---|---|
 | F12 | Studio list "Form Submissions" → **"Leads"**; docs use the tool title the starter ships ("Edit Content", not "Manage Content"). | N§2 54, D14 | RB B6, HB, SH, CM, cms-guide placeholder, D00 cms-guide entry | [x] (D00 is outside the repo: Project master) |
-| F13 | **Studio logo convention:** square brand mark on a contrasting rounded square, never the wordmark (25 × 25). | N§2 41 | RB A5.6, HB, `branding.js` comment | [x] (`npm run icons` writes the Studio logo) |
+| F13 | **Studio logo convention:** square brand mark on a contrasting rounded square, never the wordmark (25 × 25). | N§2 41 | RB A5.6, HB, `branding.js` comment | [x] (`npm run icons` writes the Studio logo; session 3: the tile, a transparent mark on a 3:1 theme color, also for `apple-icon.png`) |
 
 ### 2e. Scripts
 

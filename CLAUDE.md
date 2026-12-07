@@ -61,7 +61,7 @@ judgment (reading designs, choosing fields, building sections).
 | Command | What it does | Driven by |
 |---|---|---|
 | `npm run theme` | Style guide → `tailwind.config.js`, `globals.css`, `layout.js`, `/design`, the contact emails' colors. Reads `docs/style-guide/tokens.json`. `-- --init` writes a blank one. | `/theme` |
-| `npm run icons` | Square brand mark (`public/images/logos/brand-mark.png` or `.svg`, `-- --src` overrides) → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180), and the Studio logo `public/cms/client-logo.png` (rounded square; points `branding.logoUrl` at it while it is the placeholder). Idempotent; sharp from Next. | by hand (A5.6) |
+| `npm run icons` | Square brand mark (`public/images/logos/brand-mark.png` or `.svg`, `-- --src` overrides) → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180, the tile), and the Studio logo `public/cms/client-logo.png` (the tile, rounded; points `branding.logoUrl` at it while it is the placeholder). Tile: a transparent mark on the first theme color with 3:1 against it, a solid mark as is. Idempotent; sharp from Next. | by hand (A5.6) |
 | `npm run docs` | Shows what `/schema` and `/section` will read in `docs/`: the Figma design (pages, sections), the optional background docs found (overview, wireframe, content draft, brief), the build plan (`docs/build-plan.md`: filled, still the template, or missing), and any mis-named screenshot. `-- --json` for the skills. | `/schema`, `/section` |
 | `npm run new-page -- <slug>` | Stub schema + query + page file, registered in `index.js`, `structure.js`, `presentation.js`. | `/schema` |
 | `npm run remove-page -- <slug>` | Reverses new-page (files, the page's section components, registration). Leaves navigation content alone. | `/schema` |
@@ -230,14 +230,19 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   around the hotspot). `twitter:image` is never set: Next copies `og:image`.
   `ogImage` is projected `ogImage{ asset->{url}, hotspot }`. Never add an
   `app/opengraph-image.*` file (a page's `openGraph` replaces it).
-- **Favicons are files only**, from `npm run icons` (square brand mark on its
-  contrasting background → `app/favicon.ico`, `icon.png`, `apple-icon.png`).
+- **Favicons are files only**, from `npm run icons` (square brand mark →
+  `app/favicon.ico`, `icon.png`, `apple-icon.png`).
   Never an `icons` key in a layout: it duplicates the favicon tag and makes Next
   ignore `icon.png`/`apple-icon.png`.
 - **Studio logo rule:** the square brand mark on a contrasting rounded square,
-  never the wordmark (Studio shows it at 25 × 25). `npm run icons` makes it from
-  the same `brand-mark.png` (`public/cms/client-logo.png`, `branding.logoUrl`):
-  one mark feeds the favicons and Studio.
+  never the wordmark (Studio shows it at 25 × 25). The designer exports only the
+  square mark (icon only) as a PNG, transparent or on its own background.
+  `npm run icons` makes the tile from the same `brand-mark.png`
+  (`public/cms/client-logo.png`, `branding.logoUrl`; also `app/apple-icon.png`,
+  square): a transparent mark goes on the first theme color with 3:1 against it
+  (else white or the dark slot), a solid one is used as is. Same contrast helpers
+  as the email accent (`scripts/lib/color.mjs`). One mark feeds the favicons
+  and Studio.
 - **Cache:** pages `export const revalidate = 10` and `fetchContent` uses 10
   while building; all raised to 60 at launch (runbook B3 item 6: a client's
   edit shows within a minute), SEO Settings to 300 (it rarely changes).

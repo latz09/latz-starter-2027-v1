@@ -8,14 +8,18 @@
 //                                                    app/apple-icon.png (180)
 //                                                    public/cms/client-logo.png (128, rounded)
 //
-// The source is the square brand mark on a contrasting background, never the
-// wordmark (Studio shows its logo at 25 × 25), at least 512 px. Next serves the
-// three app/ files itself (file-based metadata); no `icons` key in any layout.
-// apple-icon.png is flattened onto the source's dominant colour (iOS shows
-// transparency as black and rounds the corners itself). client-logo.png is the
-// mark with rounded corners (a contrasting rounded square); while
-// sanity/branding.js still points logoUrl at the placeholder client-logo.svg,
-// it is pointed at the PNG.
+// The source is the square brand mark (icon only, never the wordmark: Studio
+// shows its logo at 25 × 25), at least 512 px, on a transparent or a solid
+// background. Next serves the three app/ files itself (file-based metadata);
+// no `icons` key in any layout.
+//
+// The tile (scripts/lib/brandTile.mjs) goes into client-logo.png (rounded
+// corners) and apple-icon.png (square: iOS rounds it and shows transparency as
+// black). A transparent mark is centred on the first theme colour
+// (docs/style-guide/tokens.json) with 3:1 against it, else white or the dark
+// slot; a mark on a solid background is used as is. favicon.ico and icon.png
+// are the mark unchanged. While sanity/branding.js still points logoUrl at the
+// placeholder client-logo.svg, it is pointed at the PNG.
 //
 // Idempotent: a file whose bytes would not change is left alone.
 //
@@ -28,6 +32,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, c, ok, info, warn, fail } from './lib/args.mjs';
+import { analyseMark, pickTileColour, brandTile } from './lib/brandTile.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
@@ -36,6 +41,8 @@ const ICO_SIZES = [16, 32, 48];
 const STUDIO_LOGO = 'public/cms/client-logo.png';
 const STUDIO_SIZE = 128; // shown at 25 × 25: sharp on any screen density
 const STUDIO_RADIUS = 24; // same corner as the placeholder (12 of 64)
+const APPLE_SIZE = 180;
+const TOKENS = 'docs/style-guide/tokens.json';
 const BRANDING = 'sanity/branding.js';
 const PLACEHOLDER_URL = "logoUrl: '/cms/client-logo.svg'";
 
@@ -50,7 +57,7 @@ try {
 
 const src = typeof args.src === 'string' ? args.src : DEFAULT_SOURCES.find((f) => existsSync(P(f)));
 if (!src || !existsSync(P(src))) {
-	fail(`No brand mark found. Save the square mark (on its contrasting background) as ${DEFAULT_SOURCES[0]}, or pass --src <path>.`);
+	fail(`No brand mark found. Save the square mark (icon only, no wordmark) as ${DEFAULT_SOURCES[0]}, or pass --src <path>.`);
 }
 
 let sharp;
@@ -64,7 +71,7 @@ const input = readFileSync(P(src));
 const meta = await sharp(input).metadata();
 if (!meta.width || !meta.height) fail(`${src} is not an image sharp can read.`);
 if (Math.abs(meta.width - meta.height) / Math.max(meta.width, meta.height) > 0.02) {
-	fail(`${src} is ${meta.width}x${meta.height}: it must be square (the mark on its background, not the wordmark). Crop it square and run again.`);
+	fail(`${src} is ${meta.width}x${meta.height}: it must be square (the mark, not the wordmark). Crop it square and run again.`);
 }
 if (meta.format !== 'svg' && meta.width < 512) warn(`${src} is ${meta.width}px: 512px or more keeps icon.png sharp.`);
 
@@ -74,25 +81,37 @@ const png = (size, flatten) => {
 	return img.png({ compressionLevel: 9 }).toBuffer();
 };
 
+// The tile behind the mark: only for a transparent mark.
+const { transparent, markHex, lums } = await analyseMark(sharp, input);
+let background = null;
+let tileNote;
+if (transparent) {
+	const tokens = existsSync(P(TOKENS)) ? JSON.parse(readFileSync(P(TOKENS), 'utf8')) : null;
+	const col = (slot) => (tokens?.colors?.[slot]?.hex ? { name: slot, hex: tokens.colors[slot].hex } : null);
+	const order = [...new Set(['primary', tokens?.accentColor, 'secondary', 'tertiary', 'dark', 'light'])].filter(Boolean);
+	const pick = pickTileColour(lums, order.map(col).filter(Boolean), col('dark')?.hex);
+	background = pick.hex;
+	tileNote = `transparent mark (about ${markHex}): tile = ${pick.name} ${pick.hex}, ${pick.ratio.toFixed(1)}:1`;
+	if (!tokens) warn(`No ${TOKENS} (run /theme first): the tile fell back to ${pick.name}.`);
+	else if (pick.fallback) warn(`No theme colour reaches 3:1 against the mark: the tile fell back to ${pick.name}.`);
+	if (!pick.passed) warn(`The tile is only ${pick.ratio.toFixed(1)}:1 against the mark. Ask for the mark on its own background.`);
+} else {
+	tileNote = 'solid background: used as is';
+}
 const { dominant } = await sharp(input).stats();
-
-// The Studio logo: the mark cut to a rounded square.
-const roundedMask = Buffer.from(
-	`<svg xmlns="http://www.w3.org/2000/svg" width="${STUDIO_SIZE}" height="${STUDIO_SIZE}"><rect width="${STUDIO_SIZE}" height="${STUDIO_SIZE}" rx="${STUDIO_RADIUS}" ry="${STUDIO_RADIUS}"/></svg>`,
-);
-const studioLogo = await sharp(await png(STUDIO_SIZE))
-	.composite([{ input: roundedMask, blend: 'dest-in' }])
-	.png({ compressionLevel: 9 })
-	.toBuffer();
 
 const outputs = [
 	['app/icon.png', await png(512)],
-	['app/apple-icon.png', await png(180, dominant)],
+	[
+		'app/apple-icon.png',
+		background ? await brandTile(sharp, input, { size: APPLE_SIZE, background }) : await png(APPLE_SIZE, dominant),
+	],
 	['app/favicon.ico', ico(await Promise.all(ICO_SIZES.map((s) => png(s))))],
-	[STUDIO_LOGO, studioLogo],
+	[STUDIO_LOGO, await brandTile(sharp, input, { size: STUDIO_SIZE, radius: STUDIO_RADIUS, background })],
 ];
 
 console.log(c.bold(`\nFavicon set and Studio logo from ${src}\n`));
+info(`Tile: ${tileNote}`);
 for (const [rel, buf] of outputs) {
 	if (existsSync(P(rel)) && readFileSync(P(rel)).equals(buf)) {
 		info(`${rel} unchanged`);
