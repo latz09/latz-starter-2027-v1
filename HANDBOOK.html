@@ -722,7 +722,7 @@
 	<h3>A5.4. Seed the copy <span class="tag you">You</span> <span class="tag script">Script</span></h3>
 	<div class="kv">
 		<div>You do</div><div><code>npm run seed -- --dry-run</code>, read it, then <code>npm run seed</code>.</div>
-		<div>Behind it</div><div><code>scripts/seed.mjs</code> reads <code>docs/seed/*.json</code> and the token from <code>.env.local</code>, fills only empty fields, and publishes. It lists every Studio draft it touched and every image it skipped (images go in by hand in Studio for now). It never writes leads: they come only from the contact API (decision 0019).</div>
+		<div>Behind it</div><div><code>scripts/seed.mjs</code> reads <code>docs/seed/*.json</code> and the token from <code>.env.local</code>, fills only empty fields, and publishes. It lists every Studio draft it touched and every image it skipped (images go in by hand in Studio for now). It never writes leads: they come only from the contact API (decision 0019). One bad file stops the whole run, by design: every problem is listed and nothing is written for any file (fix it, or seed the good ones by name, <code>npm run seed -- home about</code>). It refuses an empty Portable Text block (<code>{ "_type": "block" }</code> with no text), naming the file, document and field. A collection file never takes a page slug (<code>services.json</code> is the services page; the items go in <code>service-items.json</code>). Field names are read from the literal <code>name: '...'</code> in the schema files: a name a helper builds is reported as not in the schema and skipped. Details: <code>.claude/skills/schema/seed.md</code>.</div>
 		<div>Check</div><div>Open <code>/latz-studio</code>: the copy is there. A second dry run says "nothing to do".</div>
 	</div>
 </div>

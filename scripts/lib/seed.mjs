@@ -151,6 +151,14 @@ export function normalizeDoc(raw, { type, id, knownNames }) {
 		}
 		if (!isPlainObject(value)) return value;
 
+		// Portable Text (spec 16 F22): an empty { _type: 'block' } would be written
+		// as a blank paragraph Studio can't remove cleanly. Refuse it, naming the
+		// document and field; full Portable Text support comes later (B18).
+		if (value._type === 'block' && !blockHasText(value)) {
+			errors.push(`${p || '(document)'}: empty Portable Text block ({ "_type": "block" } with no text) in document "${id}" (${type}). Remove it or give it text; the seed never writes an empty block`);
+			return undefined;
+		}
+
 		// Image marker: skipped in this version. Sibling keys (alt) still seed.
 		if ('$image' in value) {
 			images.push({ path: p, source: String(value.$image) });
@@ -191,6 +199,12 @@ export function normalizeDoc(raw, { type, id, knownNames }) {
 	const body = walk(raw, '');
 	const doc = { ...(isPlainObject(body) ? body : {}), _id: id, _type: type };
 	return { doc, notes, images, unknown, errors };
+}
+
+// A block has text when any child span carries a non-blank string.
+function blockHasText(block) {
+	const children = Array.isArray(block.children) ? block.children : [];
+	return children.some((ch) => isPlainObject(ch) && typeof ch.text === 'string' && ch.text.trim() !== '');
 }
 
 function keyFor(arrayPath, i) {

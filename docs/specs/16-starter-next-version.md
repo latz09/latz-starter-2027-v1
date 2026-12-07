@@ -1,4 +1,4 @@
-| [x] || [x] || [x] || [x] |# 16: Starter next version (1.7.2, 1.8.0, 1.9.0): master spec
+# 16: Starter next version (1.7.2, 1.8.0, 1.9.0): master spec
 
 **Latz Web Design, Claude Code project**
 **Written:** Dec 5, 2026, ~21:45 (post-rehearsal step 2, doc 15). **Updated ~21:50:** reframed for any future client, not Hobs (Hobs was only the rehearsal design). **Updated ~22:25:** S9 reversed (`/legal` skill); Jordan's rehearsal notes J1-J14 merged (section 9); new Pass C (1.9.0, client-facing); `/design` gating corrected (F8). **Updated ~22:40:** §0 locked (S5 clarified). **Updated ~23:10:** §1-§3 locked; B3/B19 rewritten (MCP, cached as received, never condensed); B7 split; orchestrator B21; API store pinned (N16); O10, O17 settled. **Updated ~23:20:** §4 and §5 locked; O15 settled (all three passes ship before the first real client); build page (was N1) → C7, HANDBOOK phases (was N5) → C8. **Updated ~23:25:** §6-§8 locked; every open decision settled as recommended. **Review complete.** **Dec 6 ~00:15:** Pass A session 1 done (P1-P8 + O2, see §11). **Updated Dec 6 ~20:50:** output-format rule (Jordan): S15 + B22 (JSON as the one source for plans, narrow-command exception, JSON shape checks); B6, B9, C3, C7, C9, N15 extended to follow it; X1 gains the session-1 runbook line.
@@ -115,15 +115,15 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | # | Item | Source | Docs | ✓ |
 |---|---|---|---|---|
 | F14 | ★ **Plus addressing (S5):** `new-client` prints the exact `jordan+<slug>@latzwebdesign.com` from a setting (e.g. `LATZ_EMAIL_USER`); every doc and message changes (full grep list in N§2 15). Docs state that live forms go to the client's inbox and the plus address is only the Resend login + dev test inbox. CHANGELOG and doc 10 stay as history. | N§2 15 | RB A2, B6, DEC 0020 (supersede), HB, SH, RM, CM, CL | [x] |
-| F15 | `new-client` deletes `http://localhost:3333` from Sanity CORS right after creating the project. | D14 | RB A1 | [ ] |
-| F16 | `new-client`: warn when not on main or not clean; forward slashes in printed paths; next steps end with "fill `docs/build-plan.md`" (A0). | N§2 5, 7, 8 | RB A1 | [ ] |
-| F17 | `check` warns on an unfilled build plan, `--launch` blocks; `npm run docs` looks for leftover `<...>` placeholders, not just the marker line. | N§2 6, 11 | RB A0, B4, HB | [ ] |
+| F15 | `new-client` deletes `http://localhost:3333` from Sanity CORS right after creating the project. | D14 | RB A1 | [x] |
+| F16 | `new-client`: warn when not on main or not clean; forward slashes in printed paths; next steps end with "fill `docs/build-plan.md`" (A0). | N§2 5, 7, 8 | RB A1 | [x] |
+| F17 | `check` warns on an unfilled build plan, `--launch` blocks; `npm run docs` looks for leftover `<...>` placeholders, not just the marker line. | N§2 6, 11 | RB A0, B4, HB | [x] |
 | F18 | `check` counts all leads with the token: "N leads, 0 public" or "no leads yet: send one test submission" (no vacuous ✓). | N§2 12 | RB A2, B4 | [x] |
 | F19 | `check` counts only `_todo` as open seed items; lists `_note`s without warning. | N§2 57 | HB | [x] |
 | F20 | `check`: "`CLIENT_NAME` gone" becomes "real business name set" (compare `studioTitle` / `branding.name` with `seoSettings.siteName`). | N§2 40, D14 | RB A5.6, B4 | [x] |
 | F21 | Define the expected `check` result in the starter (the starter's known blockers), so `check` can later be wired into `bump`. | N§2 4 | HB, CM | [x] |
-| F22 | ★ **Seed + Portable Text:** never write an empty `{ _type: 'block' }`. Pass A: refuse loudly (file, document, field). Full support comes with B18. | N§2 25, D13 | SD, HB, CL | [ ] |
-| F23 | Seed docs: one bad file stops the whole run (by design); collection files can't share a page slug (e.g. `service-items.json`); literal `name:` scan limit for schema helpers. | N§2 26, 27, 39 | SD, HB | [ ] |
+| F22 | ★ **Seed + Portable Text:** never write an empty `{ _type: 'block' }`. Pass A: refuse loudly (file, document, field). Full support comes with B18. | N§2 25, D13 | SD, HB, CL | [x] |
+| F23 | Seed docs: one bad file stops the whole run (by design); collection files can't share a page slug (e.g. `service-items.json`); literal `name:` scan limit for schema helpers. | N§2 26, 27, 39 | SD, HB | [x] |
 | F24 | `email-domain` prints registrar-ready blocks (Type, Name relative to the client domain, Priority, Data); drop "the part before the client domain". | N§2 61, D14 | RB A6 | [ ] |
 | F25 | Passing `[form-guard]` line: log `blocked:false`, or doc 10 / RB word it as "reason score-passed". | N§2 16 | S10 | [ ] |
 | F26 | **Node (O11):** pin `"engines": { "node": "24.x" }` (LTS; Vercel follows `engines`), document it at A4; `.npmrc` engine-strict stays. | N§2 18, D13 | RB A4, gotchas, HB | [ ] |
@@ -133,7 +133,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 
 | # | Step | Correction | Source | ✓ |
 |---|---|---|---|---|
-| R1 | A1 | CORS list: Sanity adds `localhost:3333` (F15 deletes it). A1 ends with "fill `docs/build-plan.md`". | D14, N§2 5 | [ ] |
+| R1 | A1 | CORS list: Sanity adds `localhost:3333` (F15 deletes it). A1 ends with "fill `docs/build-plan.md`". | D14, N§2 5 | [x] |
 | R2 | A2 | Plus address for Resend signup and `CLIENT_EMAIL` during dev (F14, S5). | N§2 15 | [x] |
 | R3 | A4 | Env vars land as "Production and Preview" (match reality). Protection label "Standard Protection". `CRON_SECRET` set here (B2 points to A4). Node 24.x (F26). | D14, D13 | [ ] |
 | R4 | A5.6 | `CLIENT_NAME` already set by `new-client` (change only if the name differs); Studio logo convention (F13); brand the email (F10); full home SEO title (F2); OG image + favicon (F28). | D14 | [ ] |

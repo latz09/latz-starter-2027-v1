@@ -17,11 +17,24 @@ docs/seed/<anything>.json      a TOP-LEVEL ARRAY = list of documents (collection
 Files starting with `_` are ignored. `npm run seed -- --init <slug>` writes a page
 skeleton (title, one empty group per screenshot, empty seo) and never overwrites.
 
+**A collection file never takes a page slug.** `services.json` is the services
+*page* (`servicesPage`); the service documents go in a file named for what it
+holds, `service-items.json` (a top-level array). Same for `team-members.json`,
+`projects-list.json` and the like.
+
 ## Shape: keys are the schema's field names, nothing else
 
 Walk the schema file you just wrote field by field. A key that is not in the
 schema is reported and not written. Types must match the schema (the seed cannot
 check that): a paragraph array is an array, a single `text` field is a string.
+
+**How the seed knows the field names:** it reads the schema files as text and
+collects every literal `name: '...'` (the file's first one is the document type),
+plus those in `schemaTypes/partials/`. A field whose name is built by a helper
+(`ctaField('primaryCta')`, a template string, a spread from another file outside
+`partials/`) is invisible to it: the key is reported as not in the schema and
+skipped. Write field names literally in the schema, or seed that field by hand in
+Studio.
 
 ```json
 {
@@ -49,7 +62,7 @@ check that): a paragraph array is an array, a single `text` field is a string.
 | Opening hours | `seoSettings.json` only: `{ "days": ["Monday", ...], "opens": "08:00", "closes": "17:00" }`, 24-hour HH:MM; a closed day is `{ "days": ["Sunday"], "closed": true }`. |
 | Slug | `{ "current": "our-story" }` (the seed adds `_type: "slug"`). |
 | Reference | `{ "_ref": "<document _id>" }` (the seed adds `_type: "reference"`). |
-| Rich text | Not used. Our conventions use paragraph arrays. |
+| Rich text | Not used. Our conventions use paragraph arrays. The seed refuses any empty `{ "_type": "block" }` (no child with text), naming the file, document and field, and writes nothing. Full Portable Text seeding comes later (spec 16 B18). |
 | Missing copy | **Omit the key.** Never `""`, never lorem ipsum. Add a `_todo` note so the gap shows up. |
 | Notes | Any other key starting with `_` (`_todo`, `_note`) is a note: ignored by the seed, listed in its output. Only `_todo` is open work (`check` and `report` count it); a `_note` is information, listed but never warned about. |
 
@@ -99,6 +112,12 @@ arrays that already have anything in them are never touched, and edits made in
 Studio are never overwritten. It also fills empty fields in an existing Studio
 draft and says which drafts it touched. `--force` overwrites the fields in the
 file (Jordan's decision, never yours). Images are counted and skipped.
+
+**One bad file stops the whole run, by design.** Invalid JSON, a missing
+`_type`/`_id`, a lead, an unknown document type, a bad field name or an empty
+Portable Text block in any file is listed under "Problems in docs/seed/ (nothing
+was written)" and nothing is written for any file, so a half-seeded dataset never
+happens. Fix the file, or seed the good ones by name (`npm run seed -- home about`).
 
 Always `npm run seed -- --dry-run ...` first (the allow rule matches
 `--dry-run` first). Claude runs only dry-runs: `npm run seed -- --dry-run --offline`
