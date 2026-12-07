@@ -60,7 +60,7 @@ judgment (reading designs, choosing fields, building sections).
 
 | Command | What it does | Driven by |
 |---|---|---|
-| `npm run theme` | Style guide → `tailwind.config.js`, `globals.css`, `layout.js`, `/design`. Reads `docs/style-guide/tokens.json`. `-- --init` writes a blank one. | `/theme` |
+| `npm run theme` | Style guide → `tailwind.config.js`, `globals.css`, `layout.js`, `/design`, the contact emails' colors. Reads `docs/style-guide/tokens.json`. `-- --init` writes a blank one. | `/theme` |
 | `npm run icons` | Square brand mark (`public/images/logos/brand-mark.png` or `.svg`, `-- --src` overrides) → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180). Idempotent; sharp from Next. | by hand (A5.6) |
 | `npm run docs` | Shows what `/schema` and `/section` will read in `docs/`: the Figma design (pages, sections), the optional background docs found (overview, wireframe, content draft, brief), the build plan (`docs/build-plan.md`: filled, still the template, or missing), and any mis-named screenshot. `-- --json` for the skills. | `/schema`, `/section` |
 | `npm run new-page -- <slug>` | Stub schema + query + page file, registered in `index.js`, `structure.js`, `presentation.js`. | `/schema` |
@@ -363,6 +363,13 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
 - Field names are `phone` and `submittedAt` everywhere (config, API route, schema,
   emails). Form lives in `components/forms/`. `emailLogo` is on `seoSettings` and
   overrides the config logo in `pages/api/submitContactForm.js`.
+- **Email look:** only the logo (and the name, phone and email the emails show)
+  comes from SEO Settings. The colors come from the theme: `npm run theme` writes
+  `emailColors` in `data/config/theme.js` and `contactConfig.branding.colors`
+  reads it. Never put a brand hex in `emails/` (the neutral grays of the shell
+  stay). Every email sends its own
+  plain-text part (`emails/plainText.js`, Resend's `text`); when the HTML email
+  changes, change the text builder with it.
 - If the design's fields differ from the defaults, edit `contactConfig.formFields`
   and `sanity/schemaTypes/contactForm.js` together.
 - Any button that changes behavior after a successful submit must stop being

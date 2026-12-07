@@ -3,7 +3,7 @@
 // Turns a client's style guide, captured as docs/style-guide/tokens.json, into
 // the project's themed foundation: it regenerates the /* @gen:* */ regions of
 // tailwind.config.js, app/globals.css, app/layout.js and data/config/theme.js
-// and nothing else. Pure Node, no dependencies. Deterministic: same tokens in,
+// (the /design preview and the email colors) and nothing else. Pure Node, no dependencies. Deterministic: same tokens in,
 // same files out, so it is safe to re-run.
 //
 //   npm run theme            apply docs/style-guide/tokens.json
@@ -357,6 +357,54 @@ function genThemePreview(t) {
 	return `\tcolors: [\n${colors.join(',\n')},\n\t],\n\ttypography: [\n${typ.join(',\n')},\n\t],`;
 }
 
+// Notification + auto-response email colors (data/config/contact.js reads
+// them). Email clients can't load the site's CSS, so the hexes are written out.
+// The accent sits under white button text, so it is the first of the guide's
+// accent color, primary, heading color with at least 4.5:1 against white.
+function genEmailColors(t) {
+	const hex = (slot) => normHex(t.colors[slot].hex);
+	const background = hex('light');
+	const text = hex(t.headingColor);
+	const candidates = [t.accentColor, 'primary', t.headingColor];
+	const accentSlot = candidates.find((s) => contrast(hex(s), '#ffffff') >= 4.5) || t.headingColor;
+	const accent = hex(accentSlot);
+	const surface = mix(background, accent, 0.06);
+	const textMuted = mix(text, background, 0.35);
+	flags.push(`Email colors: accent = ${accentSlot} (${accent}), background = light, text = ${t.headingColor}.`);
+	if (contrast(text, background) < 4.5) {
+		flags.push(`${c.red('Email text')} ${text} on ${background} is below 4.5:1. Edit emailColors in data/config/theme.js by hand.`);
+	}
+	return [
+		`\tbackground: '${background}', // page and section background (light)`,
+		`\tsurface: '${surface}', // "Submission Details" box`,
+		`\taccent: '${accent}', // top bar, eyebrow, buttons, textarea border (${accentSlot})`,
+		`\ttext: '${text}', // body text (${t.headingColor})`,
+		`\ttextMuted: '${textMuted}', // "Not provided"`,
+	].join('\n');
+}
+
+function normHex(h) {
+	const s = h.replace('#', '').toLowerCase();
+	return `#${s.length === 3 ? [...s].map((x) => x + x).join('') : s}`.toUpperCase();
+}
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(normHex(h).slice(i, i + 2), 16));
+function luminance(h) {
+	const [r, g, b] = rgb(h).map((v) => {
+		const x = v / 255;
+		return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+}
+// `amount` of b mixed into a.
+function mix(a, b, amount) {
+	const [x, y] = [rgb(a), rgb(b)];
+	return `#${x.map((v, i) => Math.round(v + (y[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
+
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const js = (s) => JSON.stringify(s);
 function previewLabel(k) {
@@ -411,14 +459,20 @@ function apply() {
 		['app/globals.css', 'textClasses', genTextClasses(tokens)],
 		['app/layout.js', 'fontImport', genFontImport(tokens)],
 		['data/config/theme.js', 'themePreview', genThemePreview(tokens)],
+		// Optional: projects made before 1.7.2 have no emailColors region.
+		['data/config/theme.js', 'emailColors', genEmailColors(tokens), { optional: true }],
 	];
 
 	step('theme', DRY ? 'Dry run: nothing is written.' : 'Applying docs/style-guide/tokens.json');
 
 	const byFile = new Map();
-	for (const [file, region, body] of edits) {
+	for (const [file, region, body, opts = {}] of edits) {
 		if (!byFile.has(file)) byFile.set(file, readText(p(file)));
 		const current = byFile.get(file);
+		if (!hasRegion(current.text, region) && opts.optional) {
+			warn(`${file}: no /* @gen:${region} */ region, skipped. Copy the emailColors block from the starter's data/config/theme.js to get it.`);
+			continue;
+		}
 		if (!hasRegion(current.text, region)) {
 			fail(`${file}: missing /* @gen:${region} */ markers. Was it hand-edited? Restore them or re-clone the file from the starter.`);
 		}

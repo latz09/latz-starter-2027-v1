@@ -4,19 +4,20 @@
 // sanity/schemaTypes/contactForm.js (default set: name, email, phone, message).
 // If a client's fields differ, edit that schema to match.
 
+import { emailColors } from './theme';
+
 export const contactConfig = {
 	branding: {
+		// Fallback only, like phone and email below: the live name, phone and
+		// email come from Studio → SEO Settings.
 		name: 'CLIENT_NAME',
 		// Fallback only. The live logo comes from Studio → SEO Settings → Email
 		// Logo (emailLogoUrl), so it's a stable Sanity CDN URL nobody hardcodes.
 		logoUrl: '',
-		colors: {
-			background: '#FFFDF9', // page/section background behind the logo + body
-			surface: '#F5F0E6', // "Submission Details" box background
-			accent: '#3C084D', // top bar, eyebrow text, buttons, textarea border — customize per client
-			text: '#111827',
-			textMuted: '#6B7280',
-		},
+		// From the client's theme (`npm run theme` writes emailColors in
+		// data/config/theme.js). Override one key here only if the email needs to
+		// differ from the site, e.g. { ...emailColors, accent: '#123456' }.
+		colors: emailColors,
 		contactInfo: {
 			phone: '', // Replace with client's actual phone
 			email: process.env.CLIENT_EMAIL, // Or hardcode if needed

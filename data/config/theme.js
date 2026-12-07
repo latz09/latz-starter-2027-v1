@@ -52,3 +52,19 @@ export const themePreview = {
 	],
 	/* @gen:themePreview end */
 };
+
+// Colors of the notification and auto-response emails (data/config/contact.js
+// reads them). Email clients can't use the site's CSS, so these are hexes,
+// written by `npm run theme` from the same tokens: background = light, text =
+// the heading color, accent = the first of the accent color, primary, heading
+// color readable under white button text, surface and textMuted mixed from
+// those. The starter's values come from the starter palette.
+export const emailColors = {
+	/* @gen:emailColors start */
+	background: '#F1F1F1', // page and section background (light)
+	surface: '#E3E7EB', // "Submission Details" box
+	accent: '#025088', // top bar, eyebrow, buttons, textarea border (primary)
+	text: '#001A2C', // body text (dark)
+	textMuted: '#546571', // "Not provided"
+	/* @gen:emailColors end */
+};

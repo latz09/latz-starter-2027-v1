@@ -100,8 +100,8 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 
 | # | Item | Source | Docs | ✓ |
 |---|---|---|---|---|
-| F10 | **Notification email branded** from the client theme (`tokens.json`) instead of `#3C084D` / `#FFFDF9`; RB line "email branding comes from SEO Settings" corrected (only the logo does). | N§2 59 | RB A5.6, B3, CL | [ ] |
-| F11 | Plain-text email missing spaces ("...comCall Jordan Latz"). | N§2 60 | CL | [ ] |
+| F10 | **Notification email branded** from the client theme (`tokens.json`) instead of `#3C084D` / `#FFFDF9`; RB line "email branding comes from SEO Settings" corrected (only the logo does). | N§2 59 | RB A5.6, B3, CL | [x] (`emailColors` in `data/config/theme.js`, written by `npm run theme`) |
+| F11 | Plain-text email missing spaces ("...comCall Jordan Latz"). | N§2 60 | CL | [x] (`emails/plainText.js`, sent as Resend's `text`) |
 
 ### 2d. Studio
 

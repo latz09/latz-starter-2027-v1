@@ -33,6 +33,7 @@ import { cleanAttribution } from '@/utils/insights/cleanAttribution';
 import { markConverted } from '@/utils/insights/db';
 import ClientNotificationEmail from '@/emails/ClientNotificationEmail';
 import AutoResponseEmail from '@/emails/AutoResponseEmail';
+import { clientNotificationText, autoResponseText } from '@/emails/plainText';
 
 // Resend's shared test sender (test mode, when fromDomain is empty).
 const TEST_SENDER = 'onboarding@resend.dev';
@@ -187,6 +188,8 @@ export default async function handler(req, res) {
 			...(leadEmail ? { replyTo: leadEmail } : {}),
 			subject: messaging.clientEmailSubject(formData.name),
 			react: <ClientNotificationEmail {...emailProps} />,
+			// Our own plain text: Resend's, made from the HTML, runs words together.
+			text: clientNotificationText(emailProps),
 		});
 
 		// Auto-response to the lead is a paid add-on: only when the flag is on,
@@ -202,6 +205,7 @@ export default async function handler(req, res) {
 					replyTo: branding.contactInfo.email,
 					subject: messaging.autoResponseSubject(formData.name),
 					react: <AutoResponseEmail {...emailProps} />,
+					text: autoResponseText(emailProps),
 				});
 			}
 		}

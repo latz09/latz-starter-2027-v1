@@ -77,8 +77,10 @@ check the hexes and values.
 
 After approval, run `npm run theme`. It validates `tokens.json`, regenerates the
 `/* @gen:* */` regions of `tailwind.config.js`, `app/globals.css`,
-`app/layout.js` and `data/config/theme.js`, and prints flags (slot mapping,
-single/split, derived fluid mins, aliases, self-hosted font reminders). Read the
+`app/layout.js` and `data/config/theme.js` (the `/design` preview and the
+contact emails' `emailColors`), and prints flags (slot mapping, single/split,
+derived fluid mins, aliases, which slot the email accent took, self-hosted font
+reminders). Read the
 flags back to Jordan. If it fails validation, fix `tokens.json` and re-run; it is
 deterministic and safe to re-run.
 

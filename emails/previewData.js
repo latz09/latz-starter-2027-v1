@@ -1,15 +1,11 @@
 // /emails/previewData.js
+import { emailColors } from '../data/config/theme';
+
 export const previewBranding = {
 	name: 'CLIENT_NAME',
 	logoUrl:
 		'https://cdn.sanity.io/images/YOUR_PROJECT_ID/production/replace-with-real-logo.png',
-	colors: {
-		background: '#FFFDF9',
-		surface: '#F5F0E6',
-		accent: '#3C084D',
-		text: '#111827',
-		textMuted: '#6B7280',
-	},
+	colors: emailColors,
 	contactInfo: { phone: '(715) 555-0100', email: 'client@example.com' },
 };
 
