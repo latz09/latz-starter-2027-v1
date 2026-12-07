@@ -98,6 +98,11 @@ the page, the section name becomes the schema group (`landingHero`) and componen
 - After every Edit/Write of a `.js`/`.mjs`/`.jsx` file, a hook
   (`scripts/hooks/lint-edited.mjs`) runs `eslint --fix` on it and hands back any
   remaining ESLint errors. Fix them before moving on.
+- Before every Bash/PowerShell command, a hook (`scripts/hooks/git-guard.mjs`)
+  blocks `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .` and
+  `restore .` in any shape (`git -C`, chained, `bash -c`, `$( )`). When it
+  blocks, don't retry another form: tell Jordan the command and why. The deny
+  rules stay as a second layer.
 - Never push, never deploy, never run `vercel`. Vercel deploys on push and Jordan
   pushes. Commit only when asked.
 - Never read `.env*` files (`.env.example` is fine). Never put tokens in code.

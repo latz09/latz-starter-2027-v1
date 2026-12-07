@@ -127,7 +127,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | F24 | `email-domain` prints registrar-ready blocks (Type, Name relative to the client domain, Priority, Data); drop "the part before the client domain". | N§2 61, D14 | RB A6 | [x] |
 | F25 | Passing `[form-guard]` line: log `blocked:false`, or doc 10 / RB word it as "reason score-passed". | N§2 16 | S10 | [x] |
 | F26 | **Node (O11):** pin `"engines": { "node": "24.x" }` (LTS; Vercel follows `engines`), document it at A4; `.npmrc` engine-strict stays. | N§2 18, D13 | RB A4, gotchas, HB | [x] (decision 0028; new-client refuses any Node but 24) |
-| F27 | **Git guardrail hook (O13, Pass A):** a Node `PreToolUse` hook that blocks push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`, `restore .` in Bash and PowerShell, whatever the command shape (incl. `git -C <dir> push`); deny rules stay as a second layer. | D12 #3 | HB, CM, CL | [ ] |
+| F27 | **Git guardrail hook (O13, Pass A):** a Node `PreToolUse` hook that blocks push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`, `restore .` in Bash and PowerShell, whatever the command shape (incl. `git -C <dir> push`); deny rules stay as a second layer. | D12 #3 | HB, CM, CL | [x] (scripts/hooks/git-guard.mjs, next to the lint hook; 68 piped cases; deny rules extended to the plain forms) |
 
 ### 2f. Runbook 09 corrections (docs only, every doc that copies the step)
 
