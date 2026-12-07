@@ -558,9 +558,9 @@
 	<div>
 		<h3>A5.6. Per-client settings <span class="tag you">You</span></h3>
 		<ul>
-			<li><code>sanity/branding.js</code>: Studio title, logo, CMS guide URL.</li>
+			<li><code>sanity/branding.js</code>: Studio title, CMS guide URL. The Studio logo follows one rule: the client's square brand mark on a contrasting rounded square, never the wordmark (Studio shows it at 25 × 25). Save the mark on its contrasting background, at least 512 px, as <code>public/images/logos/brand-mark.png</code> and run <code>npm run icons</code>: the same mark makes the favicon set and <code>public/cms/client-logo.png</code>, and <code>branding.logoUrl</code> is pointed at it.</li>
 			<li><code>public/images/logos/</code>: the client's site logo over the placeholders (<code>business-name.png</code>, <code>business-name-white.png</code>). The footer uses its own <code>footer</code> slot in <code>components/lib/Logo.js</code>, pointing at the main logo; if the design's footer logo differs, add <code>business-name-footer.png</code> and import it there. The alt reads "&lt;site name&gt; home" from SEO Settings.</li>
-			<li><code>public/cms-guide.html</code>: replace the placeholder with the client's editing guide, <strong>including the Leads section</strong> (Status New → Contacted → Won/Lost, job value, notes, the Source tab, UTM links). Keep its <code>noindex</code> meta tag.</li>
+			<li><code>public/cms-guide.html</code>: replace the placeholder with the client's editing guide, using the labels the Studio shows (the <strong>Edit Content</strong> tool, the <strong>Leads</strong> list), <strong>including the Leads section</strong> (Status New → Contacted → Won/Lost, job value, notes, the Source tab, UTM links). Keep its <code>noindex</code> meta tag.</li>
 			<li><code>data/config/contact.js</code>: form fields, colors, email copy, <code>email.timeZone</code>. Leave <code>spam.honeypotField</code> as <code>new-client</code> set it (random, never a word autofill recognizes), and leave <code>email.fromDomain</code> empty (A6 writes it).</li>
 			<li><code>data/config/insights.js</code>: if the client uses a booking or payment provider that sends visitors back to the site, add its domain to <code>ignoredReferrers</code> (calendly.com and the client's preview host are already there), so the return trip doesn't count as a new visit or a new source.</li>
 			<li><code>data/config/redirects.mjs</code>: old URLs, for rebuilds.</li>
@@ -698,7 +698,7 @@
 		<h3>B6. Hand-off <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<ul>
 			<li><strong>Invite the client:</strong> sanity.io/manage → their organization → project → Members → Invite as Editor.</li>
-			<li>Walk them through the CMS guide's <strong>Leads</strong> section: Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads, emails and flyers. Leads appear only from the form; Studio can't create them.</li>
+			<li>Walk them through the CMS guide's <strong>Leads</strong> section (Studio → Edit Content → Leads): Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads, emails and flyers. Leads appear only from the form; Studio can't create them.</li>
 			<li><strong>At handover:</strong> transfer the Sanity organization's billing and ownership to the client.</li>
 			<li><strong>Resend:</strong> the account (<code>&lt;slug&gt;@latzwebdesign.com</code>) belongs to the client. Note it in the hand-off. If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.</li>
 		</ul>

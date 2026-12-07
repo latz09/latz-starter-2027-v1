@@ -107,7 +107,7 @@ Write or update, then stop for approval:
   it in `sanity/structure.js` and `schemaTypes/index.js` yourself.
 - `sanity/structure.js`: `new-page` placed each page's sidebar item and
   `singletonTypes` entry. Adjust the icon or order if needed, and add collections,
-  Form Submissions and settings in the existing style with `S.divider()`s. Keep
+  Leads (title "Leads", never "Form Submissions") and settings in the existing style with `S.divider()`s. Keep
   the three exports `sanity.config.js` imports.
 - **Icons:** run `node scripts/check-icon.mjs <names>` for every icon used (page
   icons and section-field icons). Subpath imports only. Reuse a safe icon over guessing.

@@ -7,8 +7,12 @@ export const branding = {
 	studioTitle: 'CLIENT_NAME',
 	studioSubtitle: 'Powered by Latz Web Design',
 
-	// Small logo in the Studio navbar. Drop the file in public/ and point at it.
-	// Leave as-is to show the placeholder monogram.
+	// Small logo in the Studio navbar, shown at 25 × 25. The rule: the client's
+	// square brand mark on a contrasting rounded square, never the wordmark
+	// (unreadable that small). npm run icons makes it from the same
+	// public/images/logos/brand-mark.png as the favicons
+	// (public/cms/client-logo.png) and points this at it. Until then the
+	// placeholder monogram shows.
 	logoUrl: '/cms/client-logo.svg',
 
 	// The per-client "How to edit your website" HTML page, linked from the

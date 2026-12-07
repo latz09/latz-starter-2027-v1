@@ -11,7 +11,7 @@
 const LEAD_TYPE = 'contactForm';
 
 // schema.templates: no "Create" for leads anywhere (global + button and the
-// Form Submissions list).
+// Leads list).
 export const leadTemplates = (prev) => prev.filter((template) => template.schemaType !== LEAD_TYPE);
 
 // document.actions: no "Duplicate" on a lead.

@@ -61,7 +61,7 @@ judgment (reading designs, choosing fields, building sections).
 | Command | What it does | Driven by |
 |---|---|---|
 | `npm run theme` | Style guide → `tailwind.config.js`, `globals.css`, `layout.js`, `/design`, the contact emails' colors. Reads `docs/style-guide/tokens.json`. `-- --init` writes a blank one. | `/theme` |
-| `npm run icons` | Square brand mark (`public/images/logos/brand-mark.png` or `.svg`, `-- --src` overrides) → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180). Idempotent; sharp from Next. | by hand (A5.6) |
+| `npm run icons` | Square brand mark (`public/images/logos/brand-mark.png` or `.svg`, `-- --src` overrides) → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180), and the Studio logo `public/cms/client-logo.png` (rounded square; points `branding.logoUrl` at it while it is the placeholder). Idempotent; sharp from Next. | by hand (A5.6) |
 | `npm run docs` | Shows what `/schema` and `/section` will read in `docs/`: the Figma design (pages, sections), the optional background docs found (overview, wireframe, content draft, brief), the build plan (`docs/build-plan.md`: filled, still the template, or missing), and any mis-named screenshot. `-- --json` for the skills. | `/schema`, `/section` |
 | `npm run new-page -- <slug>` | Stub schema + query + page file, registered in `index.js`, `structure.js`, `presentation.js`. | `/schema` |
 | `npm run remove-page -- <slug>` | Reverses new-page (files, the page's section components, registration). Leaves navigation content alone. | `/schema` |
@@ -234,6 +234,10 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   contrasting background → `app/favicon.ico`, `icon.png`, `apple-icon.png`).
   Never an `icons` key in a layout: it duplicates the favicon tag and makes Next
   ignore `icon.png`/`apple-icon.png`.
+- **Studio logo rule:** the square brand mark on a contrasting rounded square,
+  never the wordmark (Studio shows it at 25 × 25). `npm run icons` makes it from
+  the same `brand-mark.png` (`public/cms/client-logo.png`, `branding.logoUrl`):
+  one mark feeds the favicons and Studio.
 - **Cache:** pages `export const revalidate = 10` and `fetchContent` uses 10
   while building; all raised to 60 at launch (runbook B3 item 6: a client's
   edit shows within a minute), SEO Settings to 300 (it rarely changes).
@@ -380,7 +384,9 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   stay tokenless. Never re-enable Create or Duplicate for `contactForm` in Studio
   (`sanity/leads.js`, wired in `sanity.config.js`): Studio can only make public
   root IDs. Never seed, script or migrate a lead with a root ID. Editing,
-  publishing and deleting leads in Studio is fine.
+  publishing and deleting leads in Studio is fine. Studio lists them as
+  **Leads** in the **Edit Content** tool (`structure.js`, `sanity.config.js`);
+  every doc and the CMS guide use those two labels.
 - **Sender** (decision 0020): `contactConfig.email.fromDomain` empty = test mode
   (`onboarding@resend.dev`, notification only, delivered only to the Resend
   account's own `<slug>@latzwebdesign.com`, which is `CLIENT_EMAIL` during dev).

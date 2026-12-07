@@ -61,11 +61,11 @@ export const structure = (S) =>
         ),
       S.divider(),
       S.documentTypeListItem('contactForm')
-        .title('Form Submissions')
+        .title('Leads')
         .icon(UsersIcon)
         .child(
           S.documentTypeList('contactForm')
-            .title('Form Submissions')
+            .title('Leads')
             .defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
         ),
       S.divider(),

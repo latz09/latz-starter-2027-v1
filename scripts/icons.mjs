@@ -1,16 +1,21 @@
 #!/usr/bin/env node
 // scripts/icons.mjs  (npm run icons)
-// The favicon set from the client's square brand mark (spec 16 F28):
+// The favicon set and the Studio logo from the client's square brand mark
+// (spec 16 F28, F13): one mark feeds both.
 //
 //   public/images/logos/brand-mark.png (or .svg)  →  app/favicon.ico  (16, 32, 48)
 //                                                    app/icon.png     (512)
 //                                                    app/apple-icon.png (180)
+//                                                    public/cms/client-logo.png (128, rounded)
 //
-// The source follows the Studio logo rule: the square brand mark on a
-// contrasting background, never the wordmark, at least 512 px. Next serves the
-// three files itself (file-based metadata); no `icons` key in any layout.
+// The source is the square brand mark on a contrasting background, never the
+// wordmark (Studio shows its logo at 25 × 25), at least 512 px. Next serves the
+// three app/ files itself (file-based metadata); no `icons` key in any layout.
 // apple-icon.png is flattened onto the source's dominant colour (iOS shows
-// transparency as black and rounds the corners itself).
+// transparency as black and rounds the corners itself). client-logo.png is the
+// mark with rounded corners (a contrasting rounded square); while
+// sanity/branding.js still points logoUrl at the placeholder client-logo.svg,
+// it is pointed at the PNG.
 //
 // Idempotent: a file whose bytes would not change is left alone.
 //
@@ -28,6 +33,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
 const DEFAULT_SOURCES = ['public/images/logos/brand-mark.png', 'public/images/logos/brand-mark.svg'];
 const ICO_SIZES = [16, 32, 48];
+const STUDIO_LOGO = 'public/cms/client-logo.png';
+const STUDIO_SIZE = 128; // shown at 25 × 25: sharp on any screen density
+const STUDIO_RADIUS = 24; // same corner as the placeholder (12 of 64)
+const BRANDING = 'sanity/branding.js';
+const PLACEHOLDER_URL = "logoUrl: '/cms/client-logo.svg'";
 
 const args = parseArgs(process.argv.slice(2));
 
@@ -66,13 +76,23 @@ const png = (size, flatten) => {
 
 const { dominant } = await sharp(input).stats();
 
+// The Studio logo: the mark cut to a rounded square.
+const roundedMask = Buffer.from(
+	`<svg xmlns="http://www.w3.org/2000/svg" width="${STUDIO_SIZE}" height="${STUDIO_SIZE}"><rect width="${STUDIO_SIZE}" height="${STUDIO_SIZE}" rx="${STUDIO_RADIUS}" ry="${STUDIO_RADIUS}"/></svg>`,
+);
+const studioLogo = await sharp(await png(STUDIO_SIZE))
+	.composite([{ input: roundedMask, blend: 'dest-in' }])
+	.png({ compressionLevel: 9 })
+	.toBuffer();
+
 const outputs = [
 	['app/icon.png', await png(512)],
 	['app/apple-icon.png', await png(180, dominant)],
 	['app/favicon.ico', ico(await Promise.all(ICO_SIZES.map((s) => png(s))))],
+	[STUDIO_LOGO, studioLogo],
 ];
 
-console.log(c.bold(`\nFavicon set from ${src}\n`));
+console.log(c.bold(`\nFavicon set and Studio logo from ${src}\n`));
 for (const [rel, buf] of outputs) {
 	if (existsSync(P(rel)) && readFileSync(P(rel)).equals(buf)) {
 		info(`${rel} unchanged`);
@@ -81,7 +101,16 @@ for (const [rel, buf] of outputs) {
 	writeFileSync(P(rel), buf);
 	ok(`${rel} written`);
 }
-console.log(`\n${c.dim('Rebuild and check the browser tab. npm run check -- --launch confirms the set.')}\n`);
+
+// Point the Studio at the PNG, only while branding.js still has the placeholder.
+const branding = existsSync(P(BRANDING)) ? readFileSync(P(BRANDING), 'utf8') : '';
+if (branding.includes(PLACEHOLDER_URL)) {
+	writeFileSync(P(BRANDING), branding.replace(PLACEHOLDER_URL, "logoUrl: '/cms/client-logo.png'"));
+	ok(`${BRANDING} logoUrl → /cms/client-logo.png`);
+} else if (!branding.includes("'/cms/client-logo.png'")) {
+	info(`${BRANDING} logoUrl points elsewhere: left alone`);
+}
+console.log(`\n${c.dim('Rebuild and check the browser tab and the Studio navbar. npm run check -- --launch confirms the set.')}\n`);
 
 // An .ico holding PNG images (supported by every current browser): a 6-byte
 // header, one 16-byte entry per image, then the PNG data.

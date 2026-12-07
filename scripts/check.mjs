@@ -87,8 +87,12 @@ blocker(!/'CLIENT_NAME'/.test(branding + contact), 'CLIENT_NAME replaced in bran
 const cmsGuide = read('public/cms-guide.html') || '';
 blocker(!/PLACEHOLDER/.test(cmsGuide), 'public/cms-guide.html replaced (placeholder gone)');
 
+// The Studio logo comes from the brand mark (npm run icons writes
+// public/cms/client-logo.png and points branding.logoUrl at it; spec 16 F13).
 const logo = read('public/cms/client-logo.svg') || '';
-warn(!(/\/cms\/client-logo\.svg/.test(branding) && />LW</.test(logo)), 'Studio logo set (branding.logoUrl / client-logo.svg not the placeholder)');
+const logoPlaceholder = /\/cms\/client-logo\.svg/.test(branding) && />LW</.test(logo);
+const logoPngMissing = /\/cms\/client-logo\.png/.test(branding) && !existsSync(P('public/cms/client-logo.png'));
+warn(!logoPlaceholder && !logoPngMissing, 'Studio logo set from the brand mark (npm run icons; branding.logoUrl not the placeholder)');
 
 const contactPhone = contact.match(/phone:\s*'([^']*)'/);
 warn(!(contactPhone && contactPhone[1] === ''), "contact.js branding phone filled in (or intentionally blank)");
@@ -582,7 +586,7 @@ function print() {
 		'Vercel → Deployment Protection = Only Preview Deployments (production public); Web Analytics enabled',
 		'Studio → SEO Settings: phone, email and site name filled in and published',
 		'Invite the client in sanity.io/manage → Members',
-		'Send a real contact form submission and confirm the email + Studio submission',
+		'Send a real contact form submission and confirm the email + the lead in Studio (Edit Content → Leads)',
 		'Client Insights: live check with the two Neon queries (docs/specs/09-client-setup-runbook.md B5) and Vercel → Analytics → Events',
 	]) console.log(`  ${c.dim('·')} ${m}`);
 
