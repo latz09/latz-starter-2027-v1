@@ -371,7 +371,7 @@
 		<li><strong>Style guide done</strong> (colors, fonts, buttons, spacing), ready to drop in <code>docs/style-guide/</code>.</li>
 		<li><strong>Client name</strong> and <strong>live domain</strong> (without www), if you have them.</li>
 		<li><strong>Optional background:</strong> overview, wireframe, content draft, design brief. If any of these disagree with Figma, Figma wins.</li>
-		<li><strong>Machine check:</strong> Node 22.12 or newer installed system-wide, not only through nvm (<code>node -v</code> in PowerShell: Claude Code's hooks use that Node), latest starter pulled (<code>git checkout main</code> then <code>git pull</code>), logged in to Sanity.</li>
+		<li><strong>Machine check:</strong> Node 24 (LTS) installed system-wide, not only through nvm (<code>node -v</code> in PowerShell: Claude Code's hooks use that Node), latest starter pulled (<code>git checkout main</code> then <code>git pull</code>), logged in to Sanity.</li>
 	</ul>
 </div>
 
@@ -458,7 +458,7 @@
 		<h3>A4. Vercel dev project (Hobby) on the preview subdomain <span class="tag web">Browser</span> <span class="tag you">You</span></h3>
 		<ol>
 			<li>In <strong>your Hobby account</strong>: Add New → Project → import the repo.</li>
-			<li><strong>Environment variables:</strong> copy every value from <code>.env.local</code> (Sanity values, <code>FORM_TOKEN_SECRET</code>, <code>CRON_SECRET</code>, <code>RESEND_API_KEY</code>, <code>CLIENT_EMAIL</code>, <code>NEXT_PUBLIC_SITE_URL</code>) into Production, Preview and Development. <strong>Then set <code>NEXT_PUBLIC_SITE_URL</code> to <code>https://&lt;slug&gt;.latzwebdesign.com</code></strong>, overriding the www value from <code>.env.local</code> (it's read at build time; www comes back at B3). <strong>Never add <code>DATABASE_URL</code></strong>, not even empty: Neon creates it at launch, and an empty one blocks the integration.</li>
+			<li><strong>Environment variables:</strong> copy every value from <code>.env.local</code> (Sanity values, <code>FORM_TOKEN_SECRET</code>, <code>CRON_SECRET</code>, <code>RESEND_API_KEY</code>, <code>CLIENT_EMAIL</code>, <code>NEXT_PUBLIC_SITE_URL</code>). They land in <strong>Production and Preview</strong> (what the import screen sets; Development isn't needed, local dev reads <code>.env.local</code>). <code>CRON_SECRET</code> is set here, once: the monthly journey cleanup reads it. <strong>Then set <code>NEXT_PUBLIC_SITE_URL</code> to <code>https://&lt;slug&gt;.latzwebdesign.com</code></strong>, overriding the www value from <code>.env.local</code> (it's read at build time; www comes back at B3). <strong>Never add <code>DATABASE_URL</code></strong>, not even empty: Neon creates it at launch, and an empty one blocks the integration.</li>
 			<li><strong>"Optional Integrations" screen</strong> (shows on every client, Vercel detects the packages): <strong>skip all three.</strong>
 				<ul>
 					<li><strong>Neon: Skip.</strong> It's added at launch, in the client's team (B2).</li>
@@ -470,8 +470,8 @@
 			<li><strong>Preview domain:</strong> Settings → Domains → add <code>&lt;slug&gt;.latzwebdesign.com</code>. No DNS step: <code>*.latzwebdesign.com</code> has a wildcard record. Redeploy if the first build ran before the site URL was set.</li>
 			<li><strong>Sanity CORS:</strong> nothing to do; <code>new-client</code> added the preview origin at A1. Studio works at <code>https://&lt;slug&gt;.latzwebdesign.com/latz-studio</code>. The preview is noindexed (<code>proxy.js</code>).</li>
 			<li>Optionally <strong>Analytics tab → Enable Web Analytics</strong> (page views only on Hobby).</li>
-			<li><strong>Deployment Protection:</strong> your choice during dev. If the client reviews the preview, set Vercel Authentication = Only Preview Deployments so production (the preview subdomain) is viewable.</li>
-			<li><strong>Node version:</strong> an open <code>engines</code> range builds on the newest Node. To match local Node 22, set <code>"22.x"</code> in that client's <code>package.json</code>.</li>
+			<li><strong>Deployment Protection:</strong> your choice during dev. If the client reviews the preview, set Vercel Authentication = <strong>Standard Protection</strong> so production (the preview subdomain) is viewable.</li>
+			<li><strong>Node:</strong> nothing to set. <code>package.json</code> pins <code>"engines": { "node": "24.x" }</code> (LTS) and Vercel follows it (Settings → Build and Deployment → Node.js Version shows 24.x).</li>
 		</ol>
 	</div>
 </div>
@@ -637,6 +637,7 @@
 		<p>Create the tables (client folder):</p>
 		<div class="cmd"><span>npm run insights-db</span><button type="button">Copy</button></div>
 		<p>Expect 2 tables (<code>sessions</code>, <code>events</code>), 2 indexes, "0 sessions recorded so far". Production gets <code>DATABASE_URL</code> on the redeploy at the end of B3.</p>
+		<p><strong><code>CRON_SECRET</code>:</strong> nothing to add. It went into Vercel at A4 and moves with the project; the monthly cleanup reads it.</p>
 	</div>
 </div>
 
@@ -648,7 +649,7 @@
 			<li><strong>Custom domain:</strong> Settings → Domains → add <code>www.&lt;domain&gt;</code> and <code>&lt;domain&gt;</code>, follow the DNS instructions. <strong>Primary = www</strong>; the apex redirects to it. Then the <strong>DNS rule</strong> (A6): <code>nslookup -type=TXT &lt;domain&gt; 8.8.8.8</code> and <code>nslookup -type=TXT _dmarc.&lt;domain&gt; 8.8.8.8</code> still return the SPF and DMARC, and no leftover wildcard CNAME answers <code>_dmarc</code> / <code>_domainkey</code>.</li>
 			<li><strong><code>NEXT_PUBLIC_SITE_URL</code></strong> (all environments) = <code>https://www.&lt;domain&gt;</code>, overwriting the preview URL. <code>NEXT_PUBLIC_*</code> values are baked in at build time (the tracking's own-hostname list too), so the redeploy below is what applies it.</li>
 			<li><strong><code>CLIENT_EMAIL</code></strong> = the client's real inbox, in Vercel and in <code>.env.local</code>.</li>
-			<li><strong>Deployment Protection:</strong> Settings → Deployment Protection → Vercel Authentication = <strong>Only Preview Deployments</strong>, so production is public (the server-side <code>lead_submitted</code> event 401s on a protected deployment).</li>
+			<li><strong>Deployment Protection:</strong> Settings → Deployment Protection → Vercel Authentication = <strong>Standard Protection</strong>, so the production domains are public (the server-side <code>lead_submitted</code> event 401s on a protected deployment).</li>
 			<li><strong>Sanity CORS:</strong> apex and www are already there from A1. Remove the preview origin (sanity.io/manage → project → API → CORS origins, or):
 				<div class="cmd"><span>npx sanity cors delete https://&lt;slug&gt;.latzwebdesign.com</span><button type="button">Copy</button></div>
 				The list should be exactly localhost, apex and www, all with credentials. <strong>No wildcards.</strong>
@@ -764,7 +765,7 @@
 		<li><strong>Vercel Hobby shows no custom events:</strong> expected during development. They show up once the project is on the client's Pro team (B1); until then, use the browser console locally.</li>
 		<li><strong>Neon missing after the transfer:</strong> integrations don't move with a project. Add Neon after B1, in the client's team (B2).</li>
 		<li><strong>Dev mode double-clicks:</strong> first page loads compile for about a second; wait before clicking. The same page is never recorded twice in a row.</li>
-		<li><strong>The lint hook never reports anything, or says "lint hook skipped":</strong> the Node on the Windows PATH is too old or missing. Run <code>node -v</code> in PowerShell (not Git Bash); install Node 22.12+ system-wide.</li>
+		<li><strong>The lint hook never reports anything, or says "lint hook skipped":</strong> the Node on the Windows PATH is too old or missing. Run <code>node -v</code> in PowerShell (not Git Bash); install Node 24 system-wide.</li>
 		<li><strong>Claude asks about every command and the lint hook never runs:</strong> the folder isn't trusted, so <code>.claude/settings.json</code> is ignored. Trust it and reload.</li>
 		<li><strong>About to change something structural:</strong> read <code>docs/decisions/</code> first. To change a decision, write a new record that supersedes it.</li>
 		<li><strong>A <code>.text-*</code> class does nothing:</strong> it isn't defined in <code>app/globals.css</code>. Font sizes only come from there.</li>

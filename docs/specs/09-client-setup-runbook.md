@@ -101,13 +101,14 @@ git push -u origin main
 ## A4. Vercel dev project (Hobby) and the preview subdomain
 
 1. Your Hobby account: Add New → Project → import the repo.
-2. **Environment variables:** every value from `.env.local` (Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `CLIENT_EMAIL`, `NEXT_PUBLIC_SITE_URL`), all three environments. **Then set `NEXT_PUBLIC_SITE_URL` to `https://<slug>.latzwebdesign.com`** in Vercel, overriding the www value copied from `.env.local` (it's read at build time; the www value comes back at B3).
+2. **Environment variables:** every value from `.env.local` (Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `CLIENT_EMAIL`, `NEXT_PUBLIC_SITE_URL`). They land in **Production and Preview** (that's what the import screen sets; Development isn't needed, local dev reads `.env.local`). `CRON_SECRET` is set here, once: the monthly journey cleanup (B2) reads it. **Never add `DATABASE_URL`**, not even empty: Neon creates it at B2. **Then set `NEXT_PUBLIC_SITE_URL` to `https://<slug>.latzwebdesign.com`** in Vercel, overriding the www value copied from `.env.local` (it's read at build time; the www value comes back at B3).
 3. **"Optional Integrations" screen:** **skip all three** (Neon is added at launch; Sanity and Resend are always skipped: `new-client` already set up Sanity, and the client's own Resend key is in the env vars).
 4. Deploy.
 5. **Preview domain:** Settings → Domains → add `<slug>.latzwebdesign.com`. No DNS step: `*.latzwebdesign.com` has a wildcard record. Redeploy if the first build ran before the site URL was set.
 6. **Sanity CORS:** nothing to do, `new-client` added the preview origin at A1. Studio works at `https://<slug>.latzwebdesign.com/latz-studio`.
 7. Optionally enable Web Analytics (page views only on Hobby).
-8. **Deployment Protection:** your choice during dev. If the client reviews the preview, set Vercel Authentication = Only Preview Deployments so production (the preview subdomain) is viewable.
+8. **Deployment Protection:** your choice during dev. If the client reviews the preview, set Vercel Authentication = **Standard Protection** so production (the preview subdomain) is viewable.
+9. **Node:** nothing to set. `package.json` pins `"engines": { "node": "24.x" }` (LTS) and Vercel follows it (Settings → Build and Deployment → Node.js Version shows 24.x). Locally, Node 24 system-wide too: `.npmrc` has `engine-strict=true`, so `npm ci` refuses any other major.
 
 The preview is noindexed (`proxy.js`). `npm run check` during dev shows warnings for `DATABASE_URL` / journey store and for the empty `email.fromDomain`. That's expected until A6 and launch.
 
@@ -183,12 +184,14 @@ Client's team → project → Storage → Create Database → **Neon**:
 
 **Create the tables** (client folder): `npm run insights-db` → 2 tables, 2 indexes, "0 sessions recorded so far".
 
+**`CRON_SECRET`:** nothing to add. It went into Vercel at A4 and moves with the project; the monthly cleanup (`vercel.json` → `/api/insights/cleanup`) reads it.
+
 ## B3. Domain, site URL, email, protection, CORS, SEO Settings ⏳ (verified with a vercel.app URL in 1.6.x)
 
 1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021). Then the **DNS rule** from A6 step 3: `nslookup -type=TXT <domain> 8.8.8.8` and `nslookup -type=TXT _dmarc.<domain> 8.8.8.8` still return the SPF and DMARC (never trust the registrar screen), and no leftover wildcard CNAME is left to answer `_dmarc` / `_domainkey`.
 2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. It is the site's only address: `metadataBase`, every page's `og:url` and canonical, the JSON-LD `url`, the sitemap and the tracking's own-hostname list (SEO Settings has no Site URL field since 1.7.2). Read at build time, so redeploy after setting it. `.env.local` already has the www value from A1.
 3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. Live forms always go there; the plus address was only the Resend login and the build's test inbox. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
-4. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).
+4. **Deployment Protection** → Vercel Authentication = Standard Protection (production domains public; server-side `lead_submitted` 401s on protected deployments).
 5. **Sanity CORS:** apex and www are already there from A1. **Remove the preview origin:** `npx sanity cors delete https://<slug>.latzwebdesign.com` (client folder), or sanity.io/manage → project → API → CORS origins. Check the list is exactly localhost, apex and www.
 6. **Caches for launch** (dev uses `10` so Studio edits show at once), commit:
    - SEO Settings: in `utils/cms/fetchSeoSettings.js` set `revalidate` to `300` (5 minutes: phone, email and site name rarely change, and every page reads them).

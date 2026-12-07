@@ -27,10 +27,10 @@ This README is the reference; [`START-HERE.html`](START-HERE.html) (`/start-here
 
 ## Requirements
 
-- **Node.js 22.12 or newer**, locally and on Vercel. Sanity 6 won't install on anything older. `package.json` declares `"engines": { "node": ">=22.12" }`, and `.npmrc` has `engine-strict=true`, so `npm ci` refuses to run on an older Node instead of half-installing.
+- **Node.js 24 (LTS)**, locally and on Vercel. `package.json` pins `"engines": { "node": "24.x" }`, and `.npmrc` has `engine-strict=true`, so `npm ci` refuses to run on any other major instead of half-installing (decision 0028).
   - Check yours: `node -v`
   - **Install it system-wide, not only through nvm.** Claude Code runs its hooks (the lint hook) with the Node on the Windows PATH, not the one nvm selects in Git Bash. On a system Node below 18.18 the hook only says "lint hook skipped"; with no usable Node on the PATH it can't run at all and you see nothing. Check in PowerShell or cmd: `node -v`.
-  - **Vercel note:** Vercel reads `engines.node` and, for an open range like `>=22.12`, builds on the **newest** Node it offers (Node 26 as of Nov 2026), not the version you have locally. To make Vercel match a local Node 22 exactly, change it to `"22.x"` in that client's `package.json`.
+  - **Vercel note:** Vercel reads `engines.node`, so with `24.x` it builds on Node 24, the same major as your machine. Nothing to set in the Vercel project (runbook A4).
 - **git**
 - **Windows:** works from Git Bash or PowerShell. If `npm ci` / `npm install` prints lots of "tarball data ... seems to be corrupted" or `TAR_ENTRY_ERROR` warnings, your npm cache is corrupted, not the project: run `npm cache clean --force`, delete `node_modules`, and run `npm ci` again.
 - **A Sanity account** (the new-client script logs you in if needed)
@@ -190,7 +190,7 @@ B1 remove the preview domain from the Vercel project, then transfer it to the
 client's Pro team. B2 add Neon there (Free, 0.25 CU, scale-to-zero), copy
 `DATABASE_URL` into `.env.local` by hand, `npm run insights-db`. B3 the domain
 with www as primary (then the A6 DNS rule again), `NEXT_PUBLIC_SITE_URL=https://www.<domain>`, `CLIENT_EMAIL`
-to the client's inbox, Deployment Protection → Only Preview Deployments, remove
+to the client's inbox, Deployment Protection → Standard Protection, remove
 the preview origin from Sanity CORS, SEO cache 300, Web Analytics, SEO Settings,
 redeploy. **B4 `npm run check -- --launch`**, build and lint. B5 the live check.
 B6 invite the client: sanity.io/manage → the client's organization → project →

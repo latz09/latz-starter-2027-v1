@@ -666,9 +666,9 @@ function print() {
 	for (const m of [
 		`Preview domain ${PREVIEW_HOST} removed from the Vercel project before the transfer (B1)`,
 		`Sanity CORS is exactly localhost, apex and www (with credentials): preview origin https://${PREVIEW_HOST} removed (B3)`,
-		'Copy every .env.local value into Vercel (all three environments), FORM_TOKEN_SECRET and CRON_SECRET included; never an empty DATABASE_URL (Neon creates it)',
+		'Every .env.local value in Vercel (Production and Preview), FORM_TOKEN_SECRET and CRON_SECRET included; never an empty DATABASE_URL (Neon creates it)',
 		'Journey store: project moved to the client\'s Pro team first (integrations don\'t move with a transfer), then Neon added there (D.C. region, all three environments, no prefix), npm run insights-db, then redeploy',
-		'Vercel → Deployment Protection = Only Preview Deployments (production public); Web Analytics enabled',
+		'Vercel → Deployment Protection → Vercel Authentication = Standard Protection (production domains public); Web Analytics enabled',
 		'Studio → SEO Settings: phone, email and site name filled in and published',
 		'Invite the client in sanity.io/manage → Members',
 		'Send a real contact form submission and confirm the email + the lead in Studio (Edit Content → Leads)',

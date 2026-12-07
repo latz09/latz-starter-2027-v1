@@ -173,9 +173,9 @@ const skipInstall = Boolean(args['skip-install']);
 const skipSanity = Boolean(args['skip-sanity']) || skipInstall;
 const existingOrg = typeof args.org === 'string' ? args.org : null;
 
-const [major, minor] = process.versions.node.split('.').map(Number);
-if (major < 22 || (major === 22 && minor < 12)) {
-	fail(`Node ${process.versions.node} is too old. The starter needs Node >= 22.12.`);
+const [major] = process.versions.node.split('.').map(Number);
+if (major !== 24) {
+	fail(`Node ${process.versions.node} is not Node 24. The starter pins "engines": { "node": "24.x" } (npm ci refuses any other major): install Node 24 LTS system-wide, then rerun.`);
 }
 
 console.log(c.bold(`\nNew Latz client: ${clientName}`));

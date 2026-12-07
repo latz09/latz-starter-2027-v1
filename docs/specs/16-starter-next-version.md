@@ -126,7 +126,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | F23 | Seed docs: one bad file stops the whole run (by design); collection files can't share a page slug (e.g. `service-items.json`); literal `name:` scan limit for schema helpers. | N§2 26, 27, 39 | SD, HB | [x] |
 | F24 | `email-domain` prints registrar-ready blocks (Type, Name relative to the client domain, Priority, Data); drop "the part before the client domain". | N§2 61, D14 | RB A6 | [x] |
 | F25 | Passing `[form-guard]` line: log `blocked:false`, or doc 10 / RB word it as "reason score-passed". | N§2 16 | S10 | [x] |
-| F26 | **Node (O11):** pin `"engines": { "node": "24.x" }` (LTS; Vercel follows `engines`), document it at A4; `.npmrc` engine-strict stays. | N§2 18, D13 | RB A4, gotchas, HB | [ ] |
+| F26 | **Node (O11):** pin `"engines": { "node": "24.x" }` (LTS; Vercel follows `engines`), document it at A4; `.npmrc` engine-strict stays. | N§2 18, D13 | RB A4, gotchas, HB | [x] (decision 0028; new-client refuses any Node but 24) |
 | F27 | **Git guardrail hook (O13, Pass A):** a Node `PreToolUse` hook that blocks push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`, `restore .` in Bash and PowerShell, whatever the command shape (incl. `git -C <dir> push`); deny rules stay as a second layer. | D12 #3 | HB, CM, CL | [ ] |
 
 ### 2f. Runbook 09 corrections (docs only, every doc that copies the step)
@@ -135,7 +135,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 |---|---|---|---|---|
 | R1 | A1 | CORS list: Sanity adds `localhost:3333` (F15 deletes it). A1 ends with "fill `docs/build-plan.md`". | D14, N§2 5 | [x] |
 | R2 | A2 | Plus address for Resend signup and `CLIENT_EMAIL` during dev (F14, S5). | N§2 15 | [x] |
-| R3 | A4 | Env vars land as "Production and Preview" (match reality). Protection label "Standard Protection". `CRON_SECRET` set here (B2 points to A4). Node 24.x (F26). | D14, D13 | [ ] |
+| R3 | A4 | Env vars land as "Production and Preview" (match reality). Protection label "Standard Protection". `CRON_SECRET` set here (B2 points to A4). Node 24.x (F26). | D14, D13 | [x] (also B2 → A4 for CRON_SECRET, B3 label, check by-hand list) |
 | R4 | A5.6 | `CLIENT_NAME` already set by `new-client` (change only if the name differs); Studio logo convention (F13); brand the email (F10); full home SEO title (F2); OG image + favicon (F28). | D14 | [ ] |
 | R5 | A6 | Resend asks for **4 records** (DKIM TXT `resend._domainkey.mail`, MX + SPF TXT `send.mail`, CNAME `rsend.mail` → `send.forge.rmta.net`); names relative to the domain, entered as printed; shortest TTL; keep the client's existing DMARC, never a second `_dmarc`; no inbox on the client domain needed; verification can take under a minute or up to an hour (keep "rerun until verified"). | D14, N§2 62 | [x] |
 | R6 | A6 + B3 | **DNS rule:** after any DNS change, `nslookup -type=TXT <domain>` and `nslookup -type=TXT _dmarc.<domain>` against 8.8.8.8 must return the SPF and DMARC. Never trust the registrar screen. Don't rely on registrar presets (Squarespace "Email Security"): add root SPF, `_dmarc` and null `_domainkey` as custom TXT records. Delete leftover wildcard CNAMEs before launch (they answer `_dmarc` / `_domainkey`). | D14, N§2 63, N B5 | [x] |
