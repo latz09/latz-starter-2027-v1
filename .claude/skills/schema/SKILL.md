@@ -164,8 +164,10 @@ page files to match the real queries:
 - **`sanity/presentation.js`:** `new-page` added each page to `PAGES`. You still
   add dynamic routes to `mainDocuments` with a `$slug` filter, and `siteSettings`
   to `GLOBAL_TYPES` if it exists.
-- The project setup checklist already ships at `/design/checklist` (starter code).
-  Do not recreate it on Home.
+- The project setup checklist already ships at `/design/checklist` (starter code:
+  the page and `ProjectChecklist.js` together in `app/(site)/design/checklist/`).
+  Do not recreate it on Home or link to it from anywhere else: `/design`'s own
+  link disappears when the folder is removed at launch.
 - Update `DARK_NAV_ROUTES` in `data/config/navigation.js` only if the design
   shows a dark-hero route. Ask if unsure.
 

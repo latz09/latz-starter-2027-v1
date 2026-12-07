@@ -1,4 +1,5 @@
-// components/design/ProjectChecklist.js
+// app/(site)/design/checklist/ProjectChecklist.js
+// Lives beside its page so removing the checklist folder at launch removes both.
 // Only the per-project items START-HERE.html doesn't cover. The full flow
 // (theme, schema, seed, sections, settings, launch) is START-HERE, served in
 // dev at /start-here. Update this list if the template's config surface changes.

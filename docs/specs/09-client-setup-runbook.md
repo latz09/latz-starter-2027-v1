@@ -196,7 +196,8 @@ Every launch item blocks (exit 1) instead of warning. It reads only and never pr
 - `email.fromDomain` is set and **verified** in the client's Resend account (A6).
 - **Leads are private:** an unauthenticated `contactForm` query finds none, and the editor token finds no lead outside `leads.*` (decision 0019).
 - Privacy policy effective date is not the starter's.
-- SEO Settings email is set and not `@latzwebdesign.com` (B3, item 8).
+- SEO Settings email is set and not `@latzwebdesign.com` (B3, item 8). The first `--launch` run on a real client is this check's first live test (it reads Sanity; the starter has no `.env.local`, so it never ran there).
+- Dev pages: `/design` and the floating ✦ show only on localhost and the preview host `<slug>.latzwebdesign.com` (`data/config/designHosts.mjs`), a 404 / hidden on the live domain; `/handbook` and `/start-here` are dev-only. The check reads the gates in code and confirms the site URL's host isn't a design host. After launch, open `https://www.<domain>/design` once: it should be the 404.
 - `fetchSeoSettings` revalidate is 300, and no page or `fetchContent` still caches below 60 s (B3, item 6).
 - Favicon set made from the brand mark (`favicon.ico` not the starter's, `icon.png` and `apple-icon.png` present, no `icons` key in a layout; A5.6), and no `app/opengraph-image.*` file.
 - OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 8).
@@ -231,7 +232,7 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
 - Invite the client: sanity.io/manage → project → Members.
 - The CMS guide (`public/cms-guide.html`) must include the **Leads** section: Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads/emails/flyers. Walk the client through it.
 - Resend: the account (`<slug>@latzwebdesign.com`) belongs to the client. Note it in the hand-off. If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.
-- Remove `app/(site)/design/checklist` if `check` hasn't made you already.
+- Remove the `app/(site)/design/checklist` folder if `check` hasn't made you already: the page and `ProjectChecklist.js` go together, and `/design`'s link to it disappears on the next build. `/design` itself stays: it 404s on the live domain and keeps working on localhost.
 
 ---
 

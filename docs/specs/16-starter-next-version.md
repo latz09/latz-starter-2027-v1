@@ -93,8 +93,8 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 | F5 | **Legal pages code:** `h1` + correct heading levels; only classes the theme defines (`mb-sm`, `py-sm`, `text-blue-light` apply nothing). | N§2 47 | CL | [x] |
 | F6 | ★ **Default accessibility statement** written (page is the word "accessibility"); `check` blocks while the stub is there. `/legal` (C2) tailors it; C1 sets the standard it claims. | N§2 50, D14 | RB B4, HB, CL | [x] |
 | F7 | `check --launch` blocks when SEO Settings email is `@latzwebdesign.com`; RB B3 item 8 says so. | N§2 49 | RB B3, B4 | [x] |
-| F8 | ★ **Dev pages by host (S4):** `/design` and ✦ visible on localhost and the preview host, 404 / hidden on the client's live domain; `check --launch` verifies. | D14, N B5, J8 | RB B4, HB, CL | [ ] |
-| F9 | **Checklist removal without dead links (O6):** `ProjectChecklist.js` moves into `app/(site)/design/checklist/` so one folder removal covers both; `/design` shows the link only while the page exists; fix `/schema` SKILL line 165. | N§2 56, INV | SK:schema, RB B6, HB, CM, RM, SH, CL | [ ] |
+| F8 | ★ **Dev pages by host (S4):** `/design` and ✦ visible on localhost and the preview host, 404 / hidden on the client's live domain; `check --launch` verifies. | D14, N B5, J8 | RB B4, HB, CL | [x] |
+| F9 | **Checklist removal without dead links (O6):** `ProjectChecklist.js` moves into `app/(site)/design/checklist/` so one folder removal covers both; `/design` shows the link only while the page exists; fix `/schema` SKILL line 165. | N§2 56, INV | SK:schema, RB B6, HB, CM, RM, SH, CL | [x] |
 
 ### 2c. Email
 

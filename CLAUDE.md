@@ -172,6 +172,7 @@ sanity/presentation.js    PAGES list for live preview. sanity/branding.js = per-
 sanity/leads.js           no Create/Duplicate for leads (contactForm). Starter code: never edit it away.
 pages/api/                submitContactForm, formToken, insights/collect, insights/cleanup (decision 0023).
 data/config/theme.js      drives the /design preview; /theme regenerates it.
+data/config/designHosts.mjs  where /design and ✦ show (localhost, the preview host).
 data/queries/<area>/      one GROQ file per query. data/config/ = contact, insights, navigation, redirects.
 utils/cms/                fetchContent (fc), sanityConnection, getSanityImageUrl, fetchSeoSettings.
 utils/seo/                buildPageMetadata (BPM).
@@ -484,12 +485,25 @@ is not `@latzwebdesign.com`, `email.fromDomain` is verified in Resend, no lead i
 publicly readable or has a root ID, SEO Settings has an email that is not
 `@latzwebdesign.com`, `fetchSeoSettings` revalidate is 300, no
 page `revalidate` or `fetchContent` below 60, and SEO Settings has a Default OG
-Image while the default file is the starter's. It
+Image while the default file is the starter's, and the dev pages are hidden on
+the live domain (the `/design` and ✦ host gates in code, the site URL's host
+not a design host). It
 can't see off-machine things (Sanity CORS, Vercel env vars and domains,
 Deployment Protection, the rest of SEO Settings, inviting the client, a real contact-form
 send, the live data check) and lists those for you to do by hand. Neon, the
-transfer and the domain come before it, not after. Remove
-`app/(site)/design/checklist` at launch.
+transfer and the domain come before it, not after. Remove the
+`app/(site)/design/checklist` folder at launch (the page and
+`ProjectChecklist.js` together; `/design` links to it only while it exists,
+via `next.config.mjs`).
+
+**Dev pages by host, not `NODE_ENV`** (spec 16 S4): the preview host is a
+production build too. `/design` and the floating ✦ badge show on localhost and
+`<slug>.latzwebdesign.com` (the client's review), 404 / hidden on the live
+domain and `*.vercel.app`: one rule, `isDesignHost` in
+`data/config/designHosts.mjs`, used by `app/(site)/design/layout.js` (reads
+the host, so `/design` renders per request), `DesignSystemBadge` (decides in
+the browser, so `SiteShell` never reads the host and pages stay static) and
+`check`. `/handbook` and `/start-here` stay dev-only (`NODE_ENV`).
 
 ## Known gotchas
 

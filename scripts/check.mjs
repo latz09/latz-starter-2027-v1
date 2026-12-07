@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { c } from './lib/args.mjs';
 import { countSeedNotes } from './lib/seed.mjs';
+import { isDesignHost } from '../data/config/designHosts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
@@ -142,8 +143,11 @@ blocker(!/STARTER TEMPLATE BUTTON/.test(buttonStyles), 'ButtonLink styled for th
 const tw = read('tailwind.config.js') || '';
 warn(!/#025088/.test(tw), 'Theme applied (starter default palette replaced — run /theme)');
 
+// ── Dev pages hidden on the live domain (spec 16 F8) ────────────────────────
+checkDevPages(env);
+
 // ── /design/checklist still present ─────────────────────────────────────────
-blocker(!existsSync(P('app/(site)/design/checklist/page.js')), 'Remove app/(site)/design/checklist at launch');
+blocker(!existsSync(P('app/(site)/design/checklist/page.js')), 'Remove app/(site)/design/checklist at launch (the whole folder)');
 
 // ── Pages still on the title-only placeholder ───────────────────────────────
 const placeholderPages = pageFiles().filter((f) => {
@@ -172,6 +176,36 @@ function parseEnv(text) {
 		if (m) out[m[1]] = m[2].replace(/^['"]|['"]$/g, '').trim(); // value length only matters as truthy; never printed
 	}
 	return out;
+}
+
+// /design and the ✦ badge show on localhost and the preview host only
+// (data/config/designHosts.mjs); /handbook and /start-here are dev-only.
+// Reads the code for the gates, and under --launch confirms the live site
+// URL's host (www and apex) is not a design host.
+function checkDevPages(env) {
+	const strip = (t) => (t || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+	const gated = /isDesignHost\(/.test(strip(read('app/(site)/design/layout.js'))) && /notFound\(\)/.test(strip(read('app/(site)/design/layout.js')));
+	const badge = /isDesignHost\(/.test(strip(read('components/design/DesignSystemBadge.js')));
+	const devOnly = ['app/handbook/route.js', 'app/start-here/route.js']
+		.filter((f) => existsSync(P(f)))
+		.every((f) => /NODE_ENV\s*===\s*'production'/.test(strip(read(f))));
+	const problems = [
+		!gated && 'app/(site)/design/layout.js does not 404 off the design hosts',
+		!badge && 'DesignSystemBadge does not check the host',
+		!devOnly && '/handbook or /start-here is not dev-only',
+	].filter(Boolean);
+	if (LAUNCH && env?.NEXT_PUBLIC_SITE_URL) {
+		let host = '';
+		try {
+			host = new URL(env.NEXT_PUBLIC_SITE_URL).hostname.toLowerCase();
+		} catch {
+			// reported by checkSiteUrl
+		}
+		if (host && [host, host.replace(/^www\./, '')].some(isDesignHost)) problems.push(`${host} counts as a design host in data/config/designHosts.mjs`);
+	}
+	launch(problems.length === 0, problems.length
+		? `dev pages would show on the live site: ${problems.join('; ')} (starter 1.7.2)`
+		: '/design and ✦ hidden on the live domain, /handbook and /start-here dev-only');
 }
 
 // Production URL: required (sitemap, metadataBase, og:url, canonical URLs and

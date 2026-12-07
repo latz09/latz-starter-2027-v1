@@ -160,7 +160,7 @@ the project.
   - the privacy policy's effective date
   - Studio → SEO Settings: fill it in, including Email Logo (the site's address is `NEXT_PUBLIC_SITE_URL`, not a Studio field; Default Title and the home SEO title are full titles, brand included)
 
-`/design/checklist` lists the few items START-HERE doesn't cover (remove that page at launch; `/design` stays, noindexed). `npm run check` shows what's still open during the build.
+`/design/checklist` lists the few items START-HERE doesn't cover (remove the `app/(site)/design/checklist` folder at launch; `/design`'s link to it goes with it). `/design` stays, noindexed: it and the floating ✦ show on localhost and the preview host `<slug>.latzwebdesign.com`, and 404 on the client's live domain (`data/config/designHosts.mjs`). `npm run check` shows what's still open during the build.
 
 ### A6. Sending domain
 
