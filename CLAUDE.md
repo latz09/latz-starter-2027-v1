@@ -214,7 +214,15 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
 ## Data conventions
 
 - Pages call `fc(Q)` (`fetchContent`) and `BPM({ slug, query })`
-  (`buildPageMetadata`). Singleton queries filter `_type == "x" && _id == "x"`.
+  (`buildPageMetadata`); a page with no Sanity document (the legal pages) calls
+  `BPM({ slug, title })`. BPM sets the whole `openGraph`/`twitter` block (Next
+  replaces those per segment): `og:url`, and the same full title in `<title>`,
+  `og:title`, `twitter:title`. Home's title is the home SEO title or SEO
+  Settings' Default Title, used whole (no template). Singleton queries filter
+  `_type == "x" && _id == "x"`.
+- **The site's address is `NEXT_PUBLIC_SITE_URL`** (`SITE_URL` from
+  `utils/seo/siteUrl.js`): `metadataBase` in both layouts, `og:url`, canonical,
+  JSON-LD. SEO Settings has no Site URL field; never read one.
 - Query exports are named exactly like the file: `FETCH_HOME_PAGE_QUERY` in
   `FETCH_HOME_PAGE_QUERY.js`. No exceptions.
 - **Spread props.** The page destructures each schema group and spreads it:
@@ -434,7 +442,8 @@ The order is the runbook's: build (A5), sending domain (A6), transfer (B1), Neon
 --launch` (B4)**. Plain `npm run check` is for during the build.
 
 `npm run check` flags what's easy to forget: unset env vars (by name, never
-value; `SANITY_API_TOKEN` included), `NEXT_PUBLIC_SITE_URL` unset or not https, `CLIENT_NAME`
+value; `SANITY_API_TOKEN` included), `NEXT_PUBLIC_SITE_URL` unset or not https
+(and the layout or JSON-LD still reading an old SEO Settings `siteUrl`), `CLIENT_NAME`
 left in the code, placeholder CMS guide / Studio logo, ButtonLink not styled for
 this client, theme not run, the form's spam honeypot missing, not `inert`,
 clashing with a real field, named or labeled with an autofill word, or still the

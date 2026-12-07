@@ -100,7 +100,8 @@ export async function generateMetadata({ params }) {
 	// back to the item's own `title` (stegaCleaned, OG title too), never the
 	// site default. Dynamic routes only: static pages (no params) keep the
 	// site default on purpose, since a singleton's `title` is its Studio name.
-	// The detail query must project `title` at the top level.
+	// The detail query must project `title` at the top level. BPM also sets
+	// og:url to this slug and twitter:title to the same full title.
 	return BPM({ slug: `/our-projects/${slug}`, query: Q, params: { slug } });
 }
 
@@ -123,4 +124,4 @@ export default CaseStudy;
 export const revalidate = 10;
 ```
 
-The three rules: `generateStaticParams` guarded (`sanityClient?.fetch`, never `fc`), `notFound()` when the document is missing (never render an empty page with a 200), and the SEO title fallback done by BPM (own SEO title, then the item's `title`; dynamic routes only, never static pages; don't re-implement it in the page). Detail query: `*[_type == "caseStudy" && slug.current == $slug][0]{ title, ..., seo{ ... } }`. Slugs query: `*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }`. Presentation: add `{ route: '/our-projects/:slug', filter: '_type == "caseStudy" && slug.current == $slug' }` to `mainDocuments`. If the empty-params case breaks the build (Next requires at least one param for some output modes), tell Jordan rather than inventing a placeholder slug.
+The three rules: `generateStaticParams` guarded (`sanityClient?.fetch`, never `fc`), `notFound()` when the document is missing (never render an empty page with a 200), and the SEO title fallback done by BPM (own SEO title, then the item's `title`; dynamic routes only, never static pages; don't re-implement it in the page, and don't add your own `openGraph`/`twitter`: Next replaces them whole, which would drop BPM's `og:url` and titles). Detail query: `*[_type == "caseStudy" && slug.current == $slug][0]{ title, ..., seo{ ... } }`. Slugs query: `*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }`. Presentation: add `{ route: '/our-projects/:slug', filter: '_type == "caseStudy" && slug.current == $slug' }` to `mainDocuments`. If the empty-params case breaks the build (Next requires at least one param for some output modes), tell Jordan rather than inventing a placeholder slug.

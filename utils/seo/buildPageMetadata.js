@@ -3,42 +3,77 @@
 //
 //   Static page:   BPM({ slug: '/about', query: Q })
 //   Dynamic route: BPM({ slug: `/projects/${slug}`, query: Q, params: { slug } })
+//   Fixed page:    BPM({ slug: '/legal/privacy-policy', title: 'Privacy Policy' })
+//                  (no Sanity document: `title` is the page title)
 //
 // Handles both query shapes: a plain page document ({ seo, ... }) and a
 // compound query ({ page: { seo, ... }, <collection>: [...] }).
 //
-// Title: the document's own SEO title, else (dynamic routes only, i.e. when
-// params is passed: a collection item) the item's own `title`, else the site
-// default. A collection item never falls back to the site default: every
-// item would share one title that repeats the brand (the layout's title
-// template already adds the site name). openGraph.title always follows.
-// Dynamic routes only, on purpose: a static singleton's `title` is its
-// internal Studio name ("Home Page"), so static pages keep the site default.
-// Don't extend the fallback to calls without params.
+// Title (spec 16 F2):
+// - Home ('/'): the home SEO title, else SEO Settings' Default Title, used as
+//   the WHOLE title (`absolute`: the layout's title template is not added).
+//   So the home SEO title must be a full title, brand included.
+// - Other pages: the document's SEO title, else (dynamic routes only, i.e.
+//   when params is passed: a collection item) the item's own `title`, else
+//   the `title` argument (fixed pages), run through the title template
+//   ("About | Acme"). With none of those, the Default Title as the whole title.
+//   A collection item never falls back to the site default: every item would
+//   share one title. Dynamic routes only, on purpose: a static singleton's
+//   `title` is its internal Studio name ("Home Page"). Don't extend the
+//   fallback to calls without params.
+//
+// openGraph and twitter (spec 16 F3): Next replaces these objects whole per
+// segment, so every page sets all of them here: og:url (the slug, made
+// absolute by the layout's metadataBase), og:site_name, og:type, and the same
+// full title on og:title and twitter:title as in <title>.
 
 import { stegaClean } from 'next-sanity';
 import { fetchContent } from '@/utils/cms/fetchContent';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
 
-export async function buildPageMetadata({ slug, query, params }) {
+// The layout's default title and title template, from SEO Settings, with
+// fallbacks so a site with SEO Settings still empty gets sane titles.
+export function siteTitles(site) {
+	const siteName = site?.siteName || '';
+	const defaultTitle = site?.defaultTitle || siteName || undefined;
+	const raw = site?.titleTemplate || '';
+	// The Studio's initial value '%s | Site Name' counts as unset.
+	const template = raw.includes('%s') && !/Site Name/.test(raw)
+		? raw
+		: siteName ? `%s | ${siteName}` : '%s';
+	return { defaultTitle, template };
+}
+
+export async function buildPageMetadata({ slug, query, params, title: fixedTitle }) {
 	const [pageData, site] = await Promise.all([
-		fetchContent(query, params),
+		query ? fetchContent(query, params) : null,
 		fetchSeoSettings(),
 	]);
-
-	// No Sanity yet, or seoSettings not created in the Studio yet.
-	if (!site) return {};
+	const { defaultTitle, template } = siteTitles(site);
 
 	// stegaClean: in draft mode fetchContent returns stega-encoded strings,
 	// which must never end up in <title> or meta tags.
 	const seo = stegaClean(pageData?.seo ?? pageData?.page?.seo);
 	const itemTitle = params ? stegaClean(pageData?.title) : undefined;
-	const title = seo?.title || itemTitle || site.defaultTitle;
+	const pageTitle = seo?.title || itemTitle || fixedTitle;
+
+	let fullTitle;
+	let title;
+	if (slug === '/' || !pageTitle) {
+		fullTitle = (slug === '/' && seo?.title) || defaultTitle;
+		title = fullTitle ? { absolute: fullTitle } : undefined;
+	} else {
+		fullTitle = template.replace('%s', pageTitle);
+		title = pageTitle;
+	}
+
+	const description = seo?.description ?? site?.defaultDescription;
+	const ogImage = seo?.ogImage ?? site?.ogImage;
 
 	return {
-		title,
-		description: seo?.description ?? site.defaultDescription,
-		keywords: seo?.keywords ?? site.keywords,
+		...(title && { title }),
+		description,
+		keywords: seo?.keywords ?? site?.keywords,
 		alternates: {
 			canonical: slug,
 		},
@@ -47,15 +82,19 @@ export async function buildPageMetadata({ slug, query, params }) {
 			follow: true,
 		},
 		openGraph: {
-			title,
-			description: seo?.description ?? site.defaultDescription,
-			images: [
-				{
-					url: seo?.ogImage ?? site.ogImage,
-					width: 1200,
-					height: 630,
-				},
-			],
+			title: fullTitle,
+			description,
+			url: slug,
+			siteName: site?.siteName,
+			type: 'website',
+			...(ogImage && { images: [{ url: ogImage, width: 1200, height: 630 }] }),
+		},
+		twitter: {
+			card: 'summary_large_image',
+			title: fullTitle,
+			description,
+			...(site?.twitterHandle && { creator: site.twitterHandle }),
+			...(ogImage && { images: [ogImage] }),
 		},
 	};
 }

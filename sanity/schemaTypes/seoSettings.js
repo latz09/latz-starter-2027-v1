@@ -12,17 +12,14 @@ export default {
       title: 'Site Name',
       description: 'Business name as it appears in the title tag. e.g. "Acme Cleaning Co."',
     },
-    {
-      name: 'siteUrl',
-      type: 'url',
-      title: 'Site URL',
-      description: 'Production URL with https. e.g. "https://www.acmecleaning.com"',
-    },
+    // No Site URL field (spec 16 F1): the site's address is NEXT_PUBLIC_SITE_URL,
+    // set per environment in Vercel (utils/seo/siteUrl.js). A project from before
+    // 1.7.2 may show "Unknown field siteUrl" here: remove it, nothing reads it.
     {
       name: 'titleTemplate',
       type: 'string',
       title: 'Title Template',
-      description: 'Use %s as the page title placeholder. e.g. "%s | Acme Cleaning Co."',
+      description: 'Use %s as the page title placeholder. e.g. "%s | Acme Cleaning Co." Added to every page title except the home page.',
       initialValue: '%s | Site Name',
     },
 
@@ -31,7 +28,7 @@ export default {
       name: 'defaultTitle',
       type: 'string',
       title: 'Default Title',
-      description: 'Homepage title and fallback for pages with no custom title. 50-60 chars.',
+      description: 'The full home page title, brand included (the Title Template is not added to it), and the title of any page with no title of its own. 50-60 chars. e.g. "Acme Cleaning Co. | House Cleaning in Eau Claire"',
     },
     {
       name: 'defaultDescription',
@@ -191,6 +188,6 @@ export default {
     },
   ],
   preview: {
-    select: { title: 'siteName', subtitle: 'siteUrl' },
+    select: { title: 'siteName', subtitle: 'defaultTitle' },
   },
 }

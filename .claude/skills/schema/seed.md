@@ -81,8 +81,9 @@ design shows. Hours go here (they feed the JSON-LD), never into a page or
   `"_todo": "email: no public email in the design, ask the client (A5.6)"`.
   Never a `@latzwebdesign.com` address, not even as a stand-in.
 - Not here: the SEO copy (`titleTemplate`, `defaultTitle`, `defaultDescription`,
-  `keywords`) is A5.6, `siteUrl` and `ogImage` are B3, `schemaType` and
-  `priceRange` are Jordan's call in Studio.
+  `keywords`) is A5.6, `ogImage` is B3, `schemaType` and `priceRange` are
+  Jordan's call in Studio. There is no `siteUrl` field: the site's address is
+  `NEXT_PUBLIC_SITE_URL` (1.7.2).
 
 ## Copy priority
 

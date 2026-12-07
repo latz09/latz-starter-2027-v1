@@ -92,6 +92,17 @@ checkSpamGuard(contact);
 await checkEmail(env, contact);
 if (LAUNCH) await checkLeadsPrivate(env);
 
+// ── Site metadata (spec 16 F1) ──────────────────────────────────────────────
+// metadataBase, og:url, canonical and JSON-LD come from NEXT_PUBLIC_SITE_URL
+// (utils/seo/siteUrl.js); a project from before 1.7.2 read SEO Settings
+// siteUrl, and returned no metadata at all while it was empty.
+const siteLayout = read('app/(site)/layout.js') || '';
+const orgSchema = read('lib/seo/buildOrganizationSchema.js') || '';
+const usesEnvUrl = /metadataBase:\s*new URL\(SITE_URL\)/.test(siteLayout) && !/seo\??\.siteUrl/.test(siteLayout + orgSchema);
+launch(usesEnvUrl, usesEnvUrl
+	? 'site metadata (metadataBase, og:url, JSON-LD) uses NEXT_PUBLIC_SITE_URL'
+	: 'app/(site)/layout.js or buildOrganizationSchema.js still reads SEO Settings siteUrl: use SITE_URL from utils/seo/siteUrl.js (starter 1.7.2)');
+
 // ── Privacy policy and SEO cache ────────────────────────────────────────────
 checkPrivacyDate();
 if (LAUNCH) {
@@ -149,11 +160,11 @@ function parseEnv(text) {
 	return out;
 }
 
-// Production URL: required (sitemap, canonical URLs and metadata use it) and
-// must be the real https address, not a placeholder.
+// Production URL: required (sitemap, metadataBase, og:url, canonical URLs and
+// JSON-LD use it) and must be the real https address, not a placeholder.
 function checkSiteUrl(url) {
 	if (!url) {
-		blocker(false, 'NEXT_PUBLIC_SITE_URL is set (the sitemap falls back to example.com without it; new-client sets it from --domain)');
+		blocker(false, 'NEXT_PUBLIC_SITE_URL is set (without it the sitemap falls back to example.com and page metadata to the Vercel or localhost URL; new-client sets it from --domain)');
 		return;
 	}
 	blocker(true, 'NEXT_PUBLIC_SITE_URL is set');

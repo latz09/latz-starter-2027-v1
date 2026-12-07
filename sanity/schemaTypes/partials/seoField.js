@@ -24,7 +24,8 @@ export const seoField = [
         name: 'title',
         type: 'string',
         title: 'Page Title',
-        description: '50-60 characters. Leave blank to use site default.',
+        description:
+          '50-60 characters. The site name is added from SEO Settings (Title Template), except on the home page: there, write the full title, brand included. Leave blank to use the site default.',
       },
       {
         name: 'description',

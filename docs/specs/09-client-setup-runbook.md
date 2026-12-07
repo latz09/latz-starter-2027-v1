@@ -116,7 +116,7 @@ START-HERE has the detail for each sub-step:
 - **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
 - **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
 - **A5.5** `/section <page> <section>` for each section, check on localhost, `/review`, `/retro` at the end of a session.
-- **A5.6** Per-client settings: Studio branding and logo, the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings), the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
+- **A5.6** Per-client settings: Studio branding and logo, the site logo files in `public/images/logos/` (a different footer logo goes in `business-name-footer.png`, imported into the `footer` slot of `components/lib/Logo.js`; the alt is "<site name> home" from SEO Settings; `business-name.png` is also the JSON-LD `logo`), the CMS guide (with the **Leads** section), privacy policy effective date, SEO Settings draft (ask the client for every business fact `docs/seed/seoSettings.json` left as a `_todo`, such as a public email: never a `@latzwebdesign.com` stand-in; **Default Title and the home page's SEO title are full titles, brand included**: the Title Template is added to every other page, never to home), booking/payment domains in `data/config/insights.js` (every Custom item in `docs/build-plan.md` that sends the visitor off the site).
 
 Lead attribution and Status work in dev (check a lead's Source tab in Studio after a test submit; the email arrives at `<slug>@latzwebdesign.com` from `onboarding@resend.dev`).
 
@@ -171,7 +171,7 @@ Client's team → project → Storage → Create Database → **Neon**:
 ## B3. Domain, site URL, email, protection, CORS, SEO Settings ⏳ (verified with a vercel.app URL in 1.6.x)
 
 1. Settings → Domains → add `www.<domain>` and `<domain>`, follow the DNS instructions. **Primary = www**; the apex redirects to it (decision 0021).
-2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. Read at build time (the tracking's own-hostname list), so redeploy after setting it. `.env.local` already has the www value from A1.
+2. `NEXT_PUBLIC_SITE_URL` (all environments) = `https://www.<domain>`, overwriting the preview URL. It is the site's only address: `metadataBase`, every page's `og:url` and canonical, the JSON-LD `url`, the sitemap and the tracking's own-hostname list (SEO Settings has no Site URL field since 1.7.2). Read at build time, so redeploy after setting it. `.env.local` already has the www value from A1.
 3. **`CLIENT_EMAIL`** = the client's real inbox, in Vercel and in `.env.local`. (`check -- --launch` blocks while it's still `@latzwebdesign.com`.)
 4. **Deployment Protection** = Only Preview Deployments (production public; server-side `lead_submitted` 401s on protected deployments).
 5. **Sanity CORS:** apex and www are already there from A1. **Remove the preview origin:** `npx sanity cors delete https://<slug>.latzwebdesign.com` (client folder), or sanity.io/manage → project → API → CORS origins. Check the list is exactly localhost, apex and www.
@@ -189,7 +189,7 @@ npm run check -- --launch
 Every launch item blocks (exit 1) instead of warning. It reads only and never prints values. Must pass:
 - Insights: `InsightsCapture` mounted, attribution saved, `cta_click`, cleanup cron in `vercel.json`, `DATABASE_URL` and `CRON_SECRET` set, **journey store reachable** (tables + count).
 - Form: honeypot autofill-safe, unique, inert and not the `f_starter` placeholder.
-- `NEXT_PUBLIC_SITE_URL` is `https://www.<domain>` (not the preview subdomain, vercel.app, example.com or localhost).
+- `NEXT_PUBLIC_SITE_URL` is `https://www.<domain>` (not the preview subdomain, vercel.app, example.com or localhost), and the site metadata reads it (not an old SEO Settings `siteUrl`).
 - `CLIENT_EMAIL` is not `@latzwebdesign.com`.
 - `email.fromDomain` is set and **verified** in the client's Resend account (A6).
 - **Leads are private:** an unauthenticated `contactForm` query finds none, and the editor token finds no lead outside `leads.*` (decision 0019).

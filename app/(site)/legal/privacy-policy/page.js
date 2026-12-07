@@ -1,6 +1,11 @@
 
 import Section from '@/components/layout/Section';
 import { fetchSeoSettings } from '@/utils/cms/fetchSeoSettings';
+import { buildPageMetadata as BPM } from '@/utils/seo/buildPageMetadata';
+
+export async function generateMetadata() {
+	return BPM({ slug: '/legal/privacy-policy', title: 'Privacy Policy' });
+}
 
 
 const effectiveDate = 'December 3, 2026';

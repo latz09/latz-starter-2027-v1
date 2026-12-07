@@ -158,7 +158,7 @@ the project.
   - `data/config/insights.js`: booking/payment provider domains in `ignoredReferrers`
   - `data/config/redirects.mjs`: old URLs, for rebuilds
   - the privacy policy's effective date
-  - Studio → SEO Settings: fill it in, including Site URL (must match `NEXT_PUBLIC_SITE_URL`) and Email Logo
+  - Studio → SEO Settings: fill it in, including Email Logo (the site's address is `NEXT_PUBLIC_SITE_URL`, not a Studio field; Default Title and the home SEO title are full titles, brand included)
 
 `/design/checklist` lists the few items START-HERE doesn't cover (remove that page at launch; `/design` stays, noindexed). `npm run check` shows what's still open during the build.
 
