@@ -154,7 +154,7 @@ Not ported (rehearsal content, 87 files): page schemas, collections, page files,
 |---|---|---|
 | X1 | **Doc-consistency pass:** grep for `<slug>@latzwebdesign.com`, "catch-all", "Only Preview Deployments", "Form Submissions", "Manage Content", `CLIENT_NAME` wording, screenshots-only wording that 1.7.2 touches, `image{ asset->{url}, hotspot }` without alt. Runbook B4 "ButtonLink styled": name the check after `buttonStyles.js` (added in session 1). The remaining "Form Submission" hits (email heading `clientNotificationHeading`, document type title "Contact Form Submission") get Jordan's call before X1 (session 2e). **Decided and done in session 3 (`ad6fe1c`): both become "Lead" wording.** | [x] |
 | X2 | `npm run build`, `lint`, `check` in the starter; expected `check` result matches F21. | [x] |
-| X3 | Bump to **1.7.2** on `release/1.7.0` (O12), CHANGELOG, merge to main; Jordan pushes. Project copies of 09 and 10 updated from the starter. | [ ] |
+| X3 | Bump to **1.7.2** on `release/1.7.0` (O12), CHANGELOG, merge to main; Jordan pushes. Project copies of 09 and 10 updated from the starter. | [x] |
 
 ---
 
