@@ -8,4 +8,3 @@ const NavigationContainer = async ({ siteName }) => {
 };
 
 export default NavigationContainer;
-export const revalidate = 10;

@@ -53,4 +53,3 @@ const Footer = async ({ businessName }) => {
 };
 
 export default Footer;
-export const revalidate = 10;

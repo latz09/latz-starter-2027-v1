@@ -326,7 +326,8 @@ async function checkOgImage(env) {
 
 // Page cache (spec 16 F29): every page and layout `revalidate` and fetchContent's
 // published-content cache are 10 s while building; raised to PAGE_CACHE_MIN at
-// launch. The lowest value in a route wins, so all of them count.
+// launch. The lowest value in a route wins, so all of them count. Only page and
+// layout files are read: Next ignores `revalidate` exported anywhere else.
 function checkPageCache() {
 	const low = [];
 	const walk = (rel) => {

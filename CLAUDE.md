@@ -234,8 +234,10 @@ docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B
   Never an `icons` key in a layout: it duplicates the favicon tag and makes Next
   ignore `icon.png`/`apple-icon.png`.
 - **Cache:** pages `export const revalidate = 10` and `fetchContent` uses 10
-  while building; all raised to 60 at launch (runbook B3 item 6), SEO Settings
-  to 300. `check -- --launch` blocks on any left.
+  while building; all raised to 60 at launch (runbook B3 item 6: a client's
+  edit shows within a minute), SEO Settings to 300 (it rarely changes).
+  `check -- --launch` blocks on any left. `revalidate` goes only in page and
+  layout files: Next ignores it in a component, so never export one there.
 - **The site's address is `NEXT_PUBLIC_SITE_URL`** (`SITE_URL` from
   `utils/seo/siteUrl.js`): `metadataBase` in both layouts, `og:url`, canonical,
   JSON-LD. SEO Settings has no Site URL field; never read one.
