@@ -309,7 +309,7 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 | `npm run seed` | Write `docs/seed/*.json` into Sanity as published content (fill-empty only). `-- --dry-run` previews, `-- --dry-run --offline` checks the files, `-- <slug>` seeds one file, `-- --force` overwrites, `-- --init <slug>` writes a skeleton |
 | `npm run report` | What is actually built, read from the files: per page and section, schema / query / component (stub or real) / page wiring, copy state, traps. `-- home` for one page, `-- --json` |
 | `npm run check` | Pre-launch check: blockers exit 1, launch items are warnings during the build. Reads only, never prints values |
-| `npm run check -- --launch` | The launch check (runbook B4): every launch item blocks (journey store, www site URL, `CLIENT_EMAIL`, verified sending domain, private leads, privacy date, SEO cache 300) |
+| `npm run check -- --launch` | The launch check (runbook B4): every launch item blocks (journey store, www site URL, `CLIENT_EMAIL`, verified sending domain, private leads, privacy date, SEO Settings email, SEO cache 300) |
 | `npm run email-domain` | Sending domain (runbook A6): adds `mail.<domain>` to the client's Resend account and prints the DNS records; `-- --verify` writes `email.fromDomain` once verified. Needs a full-access `RESEND_API_KEY`; you only |
 | `npm run insights-db` | Create the Client Insights journey tables in the client's Neon database (reads `DATABASE_URL` from `.env.local`; safe to rerun). `-- --dry-run` prints the SQL |
 | `npm run email:dev` | React Email preview on :3001 |

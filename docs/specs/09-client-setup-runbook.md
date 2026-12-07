@@ -179,7 +179,7 @@ Client's team → project → Storage → Create Database → **Neon**:
    - SEO Settings: in `utils/cms/fetchSeoSettings.js` set `revalidate` to `300` (5 minutes: phone, email and site name rarely change, and every page reads them).
    - Pages: every `export const revalidate = 10` in `app/(site)/**/page.js` and `layout.js`, and the `10` in `utils/cms/fetchContent.js`, to `60` (the lowest value in a route wins, so all of them). A client's content edit then shows within a minute. `check -- --launch` lists any still at `10`. Only page and layout files count: Next ignores `revalidate` exported from a component, so components never carry one.
 7. **Analytics tab → Enable Web Analytics** (on Pro now, custom events show up).
-8. **Studio → SEO Settings:** phone, email, site name, **Default OG Image** (at least 1200x630; it's served cropped to 1200x630 around the hotspot), publish. The OG image rule: a page's own SEO image, else (blog posts and other collection items) the item's main image, else this Default OG Image, else the starter's `public/images/og/default-og.jpg` (Latz artwork: `check -- --launch` blocks while it would show). `twitter:image` always follows `og:image`. The footer shows phone and email as tracked links; email branding comes from here.
+8. **Studio → SEO Settings:** phone, email (the client's public address: it shows in the footer, the privacy policy and the accessibility statement; `check -- --launch` blocks while it's empty or `@latzwebdesign.com`), site name, **Default OG Image** (at least 1200x630; it's served cropped to 1200x630 around the hotspot), publish. The OG image rule: a page's own SEO image, else (blog posts and other collection items) the item's main image, else this Default OG Image, else the starter's `public/images/og/default-og.jpg` (Latz artwork: `check -- --launch` blocks while it would show). `twitter:image` always follows `og:image`. The footer shows phone and email as tracked links; email branding comes from here.
 9. **Booking or payment provider?** Add its domain to `data/config/insights.js` (`ignoredReferrers`; starts with `calendly.com` and the client's preview host), commit.
 10. **Redeploy** (Deployments → latest → ⋯ → Redeploy) so production has `DATABASE_URL`, the www site URL and the real `CLIENT_EMAIL`.
 
@@ -196,10 +196,11 @@ Every launch item blocks (exit 1) instead of warning. It reads only and never pr
 - `email.fromDomain` is set and **verified** in the client's Resend account (A6).
 - **Leads are private:** an unauthenticated `contactForm` query finds none, and the editor token finds no lead outside `leads.*` (decision 0019).
 - Privacy policy effective date is not the starter's.
+- SEO Settings email is set and not `@latzwebdesign.com` (B3, item 8).
 - `fetchSeoSettings` revalidate is 300, and no page or `fetchContent` still caches below 60 s (B3, item 6).
 - Favicon set made from the brand mark (`favicon.ico` not the starter's, `icon.png` and `apple-icon.png` present, no `icons` key in a layout; A5.6), and no `app/opengraph-image.*` file.
 - OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 8).
-- The plain `check` blockers: CMS guide, ButtonLink styled, design checklist page removed, `CLIENT_NAME` gone, required env vars.
+- The plain `check` blockers: CMS guide, ButtonLink styled, accessibility statement written (not the old one-word stub), design checklist page removed, `CLIENT_NAME` gone, required env vars.
 
 Then the off-machine list it prints (Vercel env vars, Deployment Protection, a real form send, ...).
 

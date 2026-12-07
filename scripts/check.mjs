@@ -114,8 +114,10 @@ launch(usesEnvUrl, usesEnvUrl
 checkIcons();
 await checkOgImage(env);
 
-// ── Privacy policy, SEO cache and page cache (spec 16 F29) ──────────────────
+// ── Legal pages, SEO Settings email, SEO cache and page cache (spec 16 F6, F7, F29)
 checkPrivacyDate();
+checkAccessibility();
+if (LAUNCH) await checkSeoEmail(env);
 if (LAUNCH) {
 	const seoFetch = read('utils/cms/fetchSeoSettings.js') || '';
 	const seoCache = seoFetch.match(/revalidate:\s*(\d+)/)?.[1];
@@ -356,6 +358,36 @@ function checkPrivacyDate() {
 	launch(date !== STARTER_PRIVACY_DATE, date === STARTER_PRIVACY_DATE
 		? `privacy policy effective date is still the starter's (${STARTER_PRIVACY_DATE}): review the policy and set the client's date`
 		: `privacy policy effective date set (${date})`);
+}
+
+// The accessibility statement (spec 16 F6): the starter once shipped a page that
+// said only "accessibility". A real statement names the standard it aims for.
+function checkAccessibility() {
+	const page = read('app/(site)/legal/accessibility/page.js') || '';
+	const stub = !page || /<Section>\s*accessibility\s*<\/Section>/i.test(page) || !/WCAG/.test(page);
+	blocker(!stub, stub
+		? 'app/(site)/legal/accessibility/page.js is a stub: copy the starter 1.7.2 statement (or /legal)'
+		: 'accessibility statement written');
+}
+
+// SEO Settings email (spec 16 F7): the public address on the footer, legal pages
+// and JSON-LD. A @latzwebdesign.com stand-in or an empty one must not go live.
+// Read without a token (SEO Settings is public); the value is never printed.
+async function checkSeoEmail(env) {
+	if (!env?.NEXT_PUBLIC_SANITY_PROJECT_ID) return; // already a blocker
+	try {
+		const { status, result } = await sanityQuery(env, '*[_type == "seoSettings" && _id == "seoSettings"][0].email');
+		if (status !== 200) throw { code: `HTTP ${status}` };
+		const email = typeof result === 'string' ? result.trim().toLowerCase() : '';
+		const ours = /@latzwebdesign\.com$/.test(email);
+		blocker(email !== '' && !ours, !email
+			? 'SEO Settings has no email: add the client\'s public email in Studio (footer, legal pages, JSON-LD)'
+			: ours
+				? 'SEO Settings email is a @latzwebdesign.com address: set the client\'s public email in Studio'
+				: 'SEO Settings email is the client\'s own');
+	} catch (error) {
+		blocker(false, `couldn't check SEO Settings' email (${error?.code || error?.name || 'error'})`);
+	}
 }
 
 // Words browser autofill recognizes. A honeypot named or labeled like a real
