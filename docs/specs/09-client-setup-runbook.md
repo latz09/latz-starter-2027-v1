@@ -171,7 +171,7 @@ The client's emails come from `forms@mail.<domain>`. Only the `mail.` subdomain 
 
 ## B2. Add Neon (journey database) ✅ (settings verified on `insights-test` and in the 1.7.0 rehearsal)
 
-Client's team → project → Storage → Create Database → **Neon**. Vercel's screens and Neon's console may also call it **Lakebase** (Databricks' name for Neon Postgres since it bought Neon): same product, same steps.
+Client's team → project → Storage → Create Database → **Neon**. Neon's screens now say it is **built on Lakebase Postgres**: wording only, same product, same steps.
 
 **Create the database:**
 
@@ -251,7 +251,7 @@ Every launch item blocks (exit 1) instead of warning; the SEO cache and page cac
 - Favicon set made from the brand mark (`favicon.ico` not the starter's, `icon.png` and `apple-icon.png` present, no `icons` key in a layout; A5.6), and no `app/opengraph-image.*` file.
 - OG image: SEO Settings has a Default OG Image, unless `public/images/og/default-og.jpg` was replaced with the client's own (B3, item 7).
 - Build plan: `docs/build-plan.md` filled in (no template marker, no `<...>` slot left; A0).
-- The plain `check` blockers: CMS guide, ButtonLink styled, accessibility statement written (not the old one-word stub), design checklist page removed, real business name set (no `CLIENT_NAME` placeholder), required env vars.
+- The plain `check` blockers: CMS guide, buttons styled for this client (`components/ui/buttonStyles.js` no longer the starter template, `/theme`), accessibility statement written (not the old one-word stub), design checklist page removed, real business name set (no `CLIENT_NAME` placeholder), required env vars.
 
 Then the off-machine list it prints (Vercel env vars, Deployment Protection, a real form send, ...).
 

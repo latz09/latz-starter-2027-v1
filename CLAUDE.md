@@ -109,7 +109,8 @@ the page, the section name becomes the schema group (`landingHero`) and componen
 - **Seeding is Jordan's step.** Claude may run `npm run seed -- --dry-run ...` (always
   `--dry-run` first, so the one allow rule covers `--dry-run --offline` too) but
   never a real `npm run seed` or `--force`: those write to Sanity and prompt.
-  `npm run seed` reads `SANITY_API_TOKEN` from `.env.local` itself; Claude still
+  (A phone approval of the exact command with plain Allow counts as Jordan
+  running it: see Working habits, Remote Control.) `npm run seed` reads `SANITY_API_TOKEN` from `.env.local` itself; Claude still
   never reads it. `npm run seed -- --init <slug>` is also allowed: it only writes
   a local skeleton in `docs/seed/` and never touches Sanity.
 - **The journey store is Jordan's too.** Claude may run
@@ -499,8 +500,8 @@ The order is the runbook's: build (A5), sending domain (A6), transfer (B1), Neon
 template or with `<...>` placeholders left (warns), unset env vars (by name, never
 value; `SANITY_API_TOKEN` included), `NEXT_PUBLIC_SITE_URL` unset or not https
 (and the layout or JSON-LD still reading an old SEO Settings `siteUrl`), no real
-business name (`CLIENT_NAME` left in `branding.js` or `contact.js`), placeholder CMS guide / Studio logo, ButtonLink not styled for
-this client, theme not run, the form's spam honeypot missing, not `inert`,
+business name (`CLIENT_NAME` left in `branding.js` or `contact.js`), placeholder CMS guide / Studio logo, buttons not styled for
+this client (`buttonStyles.js` still the starter template), theme not run, the form's spam honeypot missing, not `inert`,
 clashing with a real field, named or labeled with an autofill word, or still the
 `f_starter` placeholder, the `/design/checklist` page still present, the
 accessibility statement still the one-word stub (blocks), pages
