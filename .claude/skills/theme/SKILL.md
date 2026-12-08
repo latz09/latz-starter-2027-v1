@@ -11,7 +11,8 @@ Turns the client's brand style guide into the project's themed foundation: the
 colors, type scale and radius in `tailwind.config.js`, `app/globals.css` and
 `app/layout.js`, the `/design` preview, and the button styles in
 `components/ui/buttonStyles.js` (decision 0026). This is **step one** for every client, before
-`/schema` and `/section`. Follow `CLAUDE.md` for conventions.
+`/schema` and `/section`. Follow `CLAUDE.md` for conventions; button and component rules are in
+`.claude/skills/section/components.md`.
 
 The split: **you** (judgment) read the screenshots and decide the slot mapping,
 the class-to-style mapping, aliases and single-vs-split font, writing them into

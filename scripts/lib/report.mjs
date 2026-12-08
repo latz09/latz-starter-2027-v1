@@ -126,7 +126,7 @@ export function buildReport(root, { only = [] } = {}) {
 			const compRel = `${files.componentDir}/${s.component}.js`;
 			const compText = read(compRel);
 			const checks = {
-				// A field assigned to the section's group (CLAUDE.md: one object field per group).
+				// A field assigned to the section's group (.claude/skills/schema/conventions.md: one object field per group).
 				schema: !!schemaText && new RegExp(`group:\\s*['"]${esc(s.group)}['"]`).test(schemaText),
 				query: !!queryText && new RegExp(`\\b${esc(s.group)}\\b`).test(queryText),
 				component: compText != null,

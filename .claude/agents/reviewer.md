@@ -24,7 +24,13 @@ top and review what you have.
 
 ## Read first
 
-1. `CLAUDE.md`, all of it. It is the house rules.
+1. `CLAUDE.md`, all of it. It is the house rules. Then the convention files
+   that match the files in the diff (not all of them every time):
+   `sanity/` → `.claude/skills/schema/conventions.md` + `patterns.md`;
+   components and sections → `.claude/skills/section/components.md`; contact
+   form, leads, emails → `docs/conventions/contact-form.md`; insights →
+   `docs/conventions/client-insights.md`; SEO, OG, favicons, cache →
+   `docs/conventions/seo-and-assets.md`.
 2. `docs/decisions/README.md`, then every record that touches what changed
    (a schema change: 0009, 0012, 0013; a starter-owned component: 0011; the
    starter itself: 0010; seeds: 0014; and so on). A change that works around a

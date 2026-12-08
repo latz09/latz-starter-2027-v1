@@ -23,7 +23,17 @@ with it:
 - `09-client-setup-runbook.md`: every setup and launch step, A0–A6 and B1–B6. It's the source of truth for setup.
 - `10-starter-1.6.3-fixes.md`: the 1.7.0 fix list from the pre-client audit, with its decisions
 
-`npm run docs` ignores both folders.
+`conventions/` isn't source material either. It holds the house rules Claude reads
+only when a task needs them (moved out of `CLAUDE.md`, which keeps one pointer
+line to each):
+- `scripts.md`: every `npm run` script, its flags and who drives it
+- `seo-and-assets.md`: the OG image rule, favicons, the Studio logo, cache values
+- `contact-form.md`: `contactConfig`, emails, sender, spam guard, honeypot, leads
+- `client-insights.md`: tracking events, sessions, referrers, the journey store
+- `check.md`: what `npm run check` and `-- --launch` cover, the starter's expected result, dev pages by host
+- `upgrades.md`: what to re-check on a Sanity or next-sanity upgrade
+
+`npm run docs` ignores all three folders.
 
 Run `npm run docs` any time to see exactly what `/schema` and `/section` will
 read: the Figma design, the optional background docs found, the build plan,

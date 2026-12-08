@@ -7,7 +7,7 @@ argument-hint: "<page slug> <section name>, e.g. home hero"
 
 # /section
 
-Builds one section component at a time. Follow `CLAUDE.md` for every convention. `$ARGUMENTS` is the page slug and the section name. If either is missing or ambiguous, ask once.
+Builds one section component at a time. Follow `CLAUDE.md` and `components.md` (next to this file: Section, ButtonLink, PhoneButton, SanityImage, Logo) for every convention. `$ARGUMENTS` is the page slug and the section name. If either is missing or ambiguous, ask once.
 
 ## Guard
 
@@ -59,7 +59,7 @@ Do all of this first, silently:
   and the dev-only "Start here" link (leaving it gives two `<header>`s); on other
   pages, the placeholder `<h1>` and its wrapper.
 - Wrap in `<Section>`: `as='header'` for the page hero, `bg` for full-bleed color, `py` only to override the default, `className` for layout. Do not edit `Section.js`.
-- `<ButtonLink>` for every CTA, with an explicit `variant`. Read `VARIANTS` in `components/ui/buttonStyles.js` and pick one that contrasts with the section background: on a `bg-primary` band, `primary-on-dark` is primary on primary and disappears. `tertiary-*` is a text link with an arrow unless `/theme` changed it. Never copy button classes into a component or edit `ButtonLink.js`; a server component that needs the look imports `VARIANTS`/`BUTTON_BASE`/`Arrow` from `buttonStyles.js`. A call button is `<PhoneButton>` (number from SEO Settings, see CLAUDE.md), never a `ButtonLink` to `tel:`. `<SanityImage>` for every CMS image: fixed-frame slot gets a named `IMAGE_PRESETS` entry (one per component), variable-aspect slot gets `customSize` from source metadata. `fill` only inside a `relative` box with a height. Real `alt` text.
+- `<ButtonLink>` for every CTA, with an explicit `variant`. Read `VARIANTS` in `components/ui/buttonStyles.js` and pick one that contrasts with the section background: on a `bg-primary` band, `primary-on-dark` is primary on primary and disappears. `tertiary-*` is a text link with an arrow unless `/theme` changed it. Never copy button classes into a component or edit `ButtonLink.js`; a server component that needs the look imports `VARIANTS`/`BUTTON_BASE`/`Arrow` from `buttonStyles.js`. A call button is `<PhoneButton>` (number from SEO Settings, see `components.md`), never a `ButtonLink` to `tel:`. `<SanityImage>` for every CMS image: fixed-frame slot gets a named `IMAGE_PRESETS` entry (one per component), variable-aspect slot gets `customSize` from source metadata. `fill` only inside a `relative` box with a height. Real `alt` text.
 - One `h1` per page. The hero uses `h1`, every other section starts at `h2`.
 - Type: `h1`-`h6` plus only the `.text-*` classes confirmed in this client's `globals.css`. Color: only the six slots. Spacing: literal-rem keys from the config. No literal `py-${n}`.
 - Strings from the CMS used in comparisons: `stegaClean()`.

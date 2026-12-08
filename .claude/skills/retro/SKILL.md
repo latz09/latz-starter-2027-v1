@@ -9,7 +9,8 @@ argument-hint: "[optional: what to look at]"
 
 End-of-session check. Every correction Jordan made this session either becomes a
 lasting rule in the right place or is let go on purpose. The point is that the
-same mistake doesn't happen again on this client, or on the next one.
+same mistake doesn't happen again on this client, or on the next one. Typed by
+Jordan at the end of a session, never run on your own.
 
 `$ARGUMENTS` optionally narrows what to look at ("the hero", "the /review
 findings"). Empty means the whole session.
@@ -74,7 +75,8 @@ one that can catch the mistake:
    its query, a seed file vs a schema).
 3. **Reviewer checklist item**: one line in the Standards list of
    `.claude/agents/reviewer.md`. For judgment calls a script can't make.
-4. **`CLAUDE.md` line** in the section it belongs to (not "Client project").
+4. **Rule line** in the right skill or `docs/conventions` file; CLAUDE.md gets
+   at most one pointer line (growth rule). Never in "Client project".
 5. **Decision record**, when the rule is a choice with a reason that someone
    might later want to undo.
 

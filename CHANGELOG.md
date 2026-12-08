@@ -6,6 +6,11 @@ Format: one section per version, newest first. Patch = fix, minor = new feature,
 
 ---
 
+## 1.8.0 (unreleased)
+
+### Changed
+- CLAUDE.md trimmed (B0, spec 16): 607 lines / ~42k characters down to about 240 lines / ~14.6k, so a fresh session starts lighter. Content moved, not rewritten: the scripts table, SEO/OG/favicon/Studio-logo/cache rules, contact form, Client Insights, pre-launch `check` and upgrade checks to `docs/conventions/` (scripts.md, seo-and-assets.md, contact-form.md, client-insights.md, check.md, upgrades.md); schema rules and the Figma-first input rule to `.claude/skills/schema/conventions.md`; Section/ButtonLink/Logo/PhoneButton/SanityImage and the full-bleed hero note to `.claude/skills/section/components.md`. The per-client order (runbook 09), Working habits (HANDBOOK) and Upstream docs (docs/README) were already said elsewhere and leave one pointer line each; "One session per task" and the Remote Control rule move into Working rules. CLAUDE.md keeps a pointer line plus the hard don'ts for each moved section. New growth rule in the preamble: new content goes into a skill or `docs/conventions/`, CLAUDE.md gets at most one pointer line per item. The reviewer reads the convention files that match the diff; /schema, /section, /theme point at the new files; /promote and /retro write rule lines into a skill or `docs/conventions/` file. Docs: HANDBOOK (documents table, CLAUDE.md glossary, /retro and /promote cards, house-rule ladder), README, docs/README, spec 16.
+
 ## 1.7.2 (2026-12-07)
 
 ### Added

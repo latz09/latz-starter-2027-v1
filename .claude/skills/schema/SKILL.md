@@ -7,7 +7,7 @@ argument-hint: "[optional: page slugs to limit the run, e.g. home about]"
 
 # /schema
 
-Turns the Figma design (today: the screenshots in `docs/`) into schemas, queries and page files. Follow `CLAUDE.md` for every convention. Code patterns (CTA, nav, testimonials, collections, dynamic routes, footer settings) are in `patterns.md` next to this file: read it before Phase 1.
+Turns the Figma design (today: the screenshots in `docs/`) into schemas, queries and page files. Follow `CLAUDE.md` and `conventions.md` (next to this file) for every convention. Code patterns (CTA, nav, testimonials, collections, dynamic routes, footer settings) are in `patterns.md` next to this file: read it before Phase 1.
 
 ## Guard
 
@@ -50,7 +50,7 @@ item in Step 2 (and suggest filling in the build plan, runbook A0).
 - **Optional background docs**, whichever exist: overview, wireframe, every
   content draft, design brief. Read them as background and as the fallback copy
   source. Note every place one disagrees with the Figma design.
-- Real files: `CLAUDE.md`, `sanity/schemaTypes/` (all, `index.js` first), `sanity/structure.js`, `sanity.config.js` imports, `sanity/presentation.js`, `data/queries/**`, `data/config/navigation.js`, `data/config/contact.js`, `utils/seo/buildPageMetadata.js`, `app/(site)/**/page.js`.
+- Real files: `CLAUDE.md`, `conventions.md` and `patterns.md` (next to this file), `sanity/schemaTypes/` (all, `index.js` first), `sanity/structure.js`, `sanity.config.js` imports, `sanity/presentation.js`, `data/queries/**`, `data/config/navigation.js`, `data/config/contact.js`, `utils/seo/buildPageMetadata.js`, `app/(site)/**/page.js`.
 - Which schema files that `structure.js` names actually exist? Trust the folder, not the sidebar.
 
 ## Step 2: Analysis. Write no files. Then wait.
@@ -94,7 +94,7 @@ Write or update, then stop for approval:
 - Then fill in the real section fields in each `sanity/schemaTypes/<type>.js`,
   replacing the stub. **One numbered group per section in the Figma design, in design order**
   (the order `npm run docs` shows), the group named after the section
-  (`landing-hero` → group `landingHero`). Singleton pages follow the `CLAUDE.md`
+  (`landing-hero` → group `landingHero`). Singleton pages follow the `conventions.md`
   schema rules: numbered groups with one object field per section, `title` first
   with `initialValue`, `seoField` once at the end, `🔍 SEO` group declared.
 - Paragraph arrays, hotspot on images. A single image carries its alt inside it: `fields: [altField]` (`import { altField } from './partials/altField'`, a warning when the alt is empty). Image arrays stay `{ image, alt }` objects. `Rule.max`/`min` from the design.

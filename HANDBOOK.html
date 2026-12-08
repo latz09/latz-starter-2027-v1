@@ -375,6 +375,7 @@
 		<tr><td><code>START-HERE.html</code></td><td>The per-client checklist, with copy buttons. Served in dev at <code>localhost:3000/start-here</code>.</td></tr>
 		<tr><td><code>README.md</code></td><td>The reference: requirements, setup steps, commands.</td></tr>
 		<tr><td><code>CLAUDE.md</code></td><td>The house rules Claude follows in every session. Also readable as a rulebook for you.</td></tr>
+		<tr><td><code>docs/conventions/</code></td><td>The rules read only when a task needs them: scripts, SEO and assets, contact form, Client Insights, <code>check</code>, upgrades. Schema and component rules sit with their skills (<code>.claude/skills/schema/conventions.md</code>, <code>.claude/skills/section/components.md</code>).</td></tr>
 		<tr><td><code>docs/decisions/</code></td><td>One short file per decision: why the build is the way it is.</td></tr>
 		<tr><td><code>CHANGELOG.md</code></td><td>What changed in each starter version.</td></tr>
 	</tbody>
@@ -491,7 +492,7 @@
 	<dd><code>components/ui/PhoneButton.js</code>, the starter's call button for any section. The number always comes from Studio → SEO Settings, so it is never typed into a section; the section passes only the words before it (<code>prefix</code>), a <code>variant</code> and a <code>location</code> for tracking. It is a plain link, not a ButtonLink, so a click counts once as <code>phone_click</code>. It shows nothing until SEO Settings has a phone number.</dd>
 
 	<dt id="g-claude-md">CLAUDE.md</dt>
-	<dd>The file Claude Code reads at the start of every session in this folder: the house rules (Tailwind limits, data conventions, schema rules, gotchas). Written so you can read it as a rulebook too. Each client adds its own notes in the "Client project" section at the bottom.</dd>
+	<dd>The file Claude Code reads at the start of every session in this folder: the house rules that apply every session (working rules, file layout, Tailwind limits, data conventions, gotchas), with one pointer line to each on-demand rule file in <code>docs/conventions/</code> or a skill. Written so you can read it as a rulebook too. New rules go into a skill or <code>docs/conventions/</code>, never as more CLAUDE.md text (growth rule). Each client adds its own notes in the "Client project" section at the bottom.</dd>
 
 	<dt id="g-client-project">Client project</dt>
 	<dd>One client's copy of the starter, made by <code>npm run new-client</code>. Its own folder, git repo, Sanity project and Vercel project. Its <code>package.json</code> name is the client's slug, not <code>latz-starter</code>.</dd>
@@ -832,7 +833,7 @@ ORDER BY seq;</code></pre>
 		<div>For</div><div>Making sure each correction you made this session either becomes a lasting rule in the right place, or is let go on purpose.</div>
 		<div>When</div><div>At the end of a client session.</div>
 		<div>Reads</div><div>This session's conversation (your corrections, quoted); <code>docs/decisions/</code> for numbering.</div>
-		<div>Writes</div><div>Only what you approve, only in this client: <code>CLAUDE.md</code> lines, decision records <code>0100+</code>, lint rules in <code>eslint.config.mjs</code>, checks in <code>report</code>/<code>check</code>, reviewer checklist lines.</div>
+		<div>Writes</div><div>Only what you approve, only in this client: rule lines in a skill or <code>docs/conventions/</code> (design taste in <code>CLAUDE.md</code>'s "Client project"), decision records <code>0100+</code>, lint rules in <code>eslint.config.mjs</code>, checks in <code>report</code>/<code>check</code>, reviewer checklist lines.</div>
 		<div>Pauses</div><div>After proposing a table of corrections, classes and where each goes. Asks when it can't tell taste from a house rule.</div>
 		<div>Never</div><div>Edits the starter, treats design taste as a house rule, or writes an item you didn't approve. It lists house rules under "Run /promote for these".</div>
 	</div>
@@ -845,7 +846,7 @@ ORDER BY seq;</code></pre>
 		<div>When</div><div>After a fix or a <code>/retro</code> house rule that every client should have.</div>
 		<div>Setup</div><div>In the client, create <code>.claude/settings.local.json</code> with <code>{ "permissions": { "additionalDirectories": ["C:/LatzWebDesign/CODE/Client-Code/latz-v2/latz-starter"] } }</code>, then Reload Window. It is the starter's full path because clients no longer sit next to the starter. Remove the file afterwards.</div>
 		<div>Reads</div><div>The fix's diff in the client, the starter's matching files, <code>CHANGELOG.md</code>, the client's <code>latzStarter</code>.</div>
-		<div>Writes</div><div>The starter's files (client values stripped), its <code>CLAUDE.md</code> or skills if the fix changes them, and the version and CHANGELOG through <code>npm run bump</code>.</div>
+		<div>Writes</div><div>The starter's files (client values stripped), its skills or <code>docs/conventions/</code> if the fix changes them (<code>CLAUDE.md</code> at most one pointer line), and the version and CHANGELOG through <code>npm run bump</code>.</div>
 		<div>Scripts</div><div>In the starter: <code>npm run build</code>, <code>npm run lint</code>, <code>npm run bump</code>.</div>
 		<div>Never</div><div>Commits or pushes, copies client design or content into the starter, or touches any other client.</div>
 	</div>
@@ -995,7 +996,7 @@ ORDER BY seq;</code></pre>
 		<tr><td>One-off</td><td>A normal mistake, no pattern</td><td>Nothing</td></tr>
 	</tbody>
 </table></div>
-<p>A house rule takes the strongest form that works, in this order: a lint rule (caught on every edit), a script check (<code>report</code> or <code>check</code>), a line in the reviewer's checklist, a <code>CLAUDE.md</code> line, a decision record. A check that runs automatically beats an instruction Claude might forget.</p>
+<p>A house rule takes the strongest form that works, in this order: a lint rule (caught on every edit), a script check (<code>report</code> or <code>check</code>), a line in the reviewer's checklist, a line in a skill or <code>docs/conventions/</code> file (<code>CLAUDE.md</code> gets at most a pointer), a decision record. A check that runs automatically beats an instruction Claude might forget.</p>
 
 <h3>How a fix gets into the starter</h3>
 <ol>

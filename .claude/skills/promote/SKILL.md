@@ -34,13 +34,13 @@ Check the starter first: is the fix already there (compare the starter file to t
 - Port only what is a **starter-level** fix: bugs, missing guards, better defaults, new reusable patterns, rule or lesson for `CLAUDE.md`. If it is client design or content (colors, copy, a custom section, a client-only schema), say it does not belong in the starter and stop.
 - Strip client-specific values: names, domains, colors, copy, IDs, emails, URLs, `IMAGE_PRESETS` entries, `docs/` content, the CLAUDE.md "Client project" section. Replace with the starter's placeholders.
 - Apply the change to the starter's matching file. The starter's file may differ from the client's (the client was themed or edited), so write the starter's version, do not copy the client's file over it. Keep the starter's conventions (`CLAUDE.md`).
-- If the fix is a rule or lesson, add one short line to the right section of the starter's `CLAUDE.md`. Do not touch its "Client project" section.
+- If the fix is a rule or lesson, add a line in the right skill or `docs/conventions` file; CLAUDE.md gets at most one pointer line (growth rule). Do not touch its "Client project" section.
 - If it affects how a skill works (`/theme`, `/schema`, `/section`, `/review`, `/retro`, `/promote`), update that skill in the starter.
 - House rules from `/retro` come in these forms; port each to the matching starter file:
   - **Lint rule:** add it to the starter's `eslint.config.mjs` (built-in rules only), then confirm `npm run lint` flags nothing in the starter.
   - **Script check:** port it to `scripts/report.mjs` / `scripts/lib/report.mjs` or `scripts/check.mjs`, run the script in the starter, and say what it printed.
   - **Reviewer item:** one line in the Standards list of `.claude/agents/reviewer.md`.
-  - **`CLAUDE.md` line:** as above, in the section it belongs to.
+  - **Rule line:** as above, in the right skill or `docs/conventions` file; CLAUDE.md gets at most one pointer line (growth rule).
   - **Decision record:** a client record (`0100+`) becomes the next free `00xx` in the starter's `docs/decisions/`: renumber the file and its heading, strip client values, set Status to `Accepted (starter <new version>)`, and add it to the index in `docs/decisions/README.md`. Leave the client's own copy alone.
   - **Permission rule** (`.claude/settings.json`): copy the rule, with its PowerShell twin, into the same list in the starter.
 

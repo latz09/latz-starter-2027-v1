@@ -10,7 +10,7 @@ argument-hint: "[commit range]"
 A second pair of eyes on the change. You gather the evidence; the `reviewer`
 subagent (`.claude/agents/reviewer.md`, read-only) judges it. You do not fix
 anything in this skill, even something obvious. Works in client projects and in
-the starter.
+the starter. Typed by Jordan, never run on your own; Jordan picks what to fix.
 
 `$ARGUMENTS` is an optional git commit range (`main..HEAD`, `HEAD~2..HEAD`).
 Empty means the uncommitted working tree.
