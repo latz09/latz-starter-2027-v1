@@ -1,0 +1,18 @@
+# docs/schemas/
+
+The shape of every JSON file type in a Latz project: standard JSON Schema
+(draft 2020-12). They are the contract: `npm run validate` and `npm run check`
+test files against them, render scripts trust them, and the rebuilt Portal
+imports them unchanged. Decision 0030; how to add a type:
+`docs/conventions/output-formats.md`.
+
+| File | What it is |
+|---|---|
+| `index.json` | The registry: which file glob is checked against which schema |
+| `common.schema.json` | Shared parts: `schemaVersion`, `id`, `status`, `approval`, `audience`, `dateTime`, `date`, and `reviewable` (status + approval + audience for client-facing things) |
+| `change-plan.schema.json` | A client change request as a plan (`docs/changes/<date>-<slug>.json`, spec 16 C10): items, questions, risks |
+| `examples/` | One valid and one broken example per type, made-up data. `npm run validate -- --examples` checks the valid ones pass and the broken ones fail. Never matched by the registry, so `check` skips them |
+
+`$id` is the bare file name, so `$ref`s between schemas resolve inside this
+folder wherever it is copied. Each type pins its `schemaVersion` with `const`;
+a change that breaks existing files bumps it.

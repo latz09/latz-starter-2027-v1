@@ -19,6 +19,8 @@ still on the title placeholder, page registration out of sync, pages with no
 `docs/seed/<slug>.json`, and open `_todo` notes in the seed files (only `_todo`
 warns; `_note`s are listed as information; whether Sanity
 actually has the copy: `npm run seed -- --dry-run` says "nothing to do" once it does),
+every JSON file a `docs/schemas/index.json` glob matches against its schema (blocks per bad
+file, id `json-shape:<file>`; no line at all when no such file exists, decision 0030),
 and Client Insights: `InsightsCapture` missing from `SiteShell` (blocks), the
 contact route not saving attribution, the old `CTA Click -` events back, the
 cleanup cron missing from `vercel.json`, `DATABASE_URL`/`CRON_SECRET` unset, and

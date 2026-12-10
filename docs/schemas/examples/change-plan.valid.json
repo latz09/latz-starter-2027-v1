@@ -1,0 +1,96 @@
+{
+	"$schema": "../change-plan.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-example-bakery-updates",
+	"title": "Example Bakery: menu and hours updates",
+	"createdAt": "2026-01-15T16:00:00Z",
+	"phase": "post-launch",
+	"branch": "change/2026-01-15-example-bakery-updates",
+	"source": {
+		"kind": "email",
+		"receivedAt": "2026-01-15T09:12:00-06:00",
+		"text": "Hi! Can we change our Saturday hours to 7 to 2? Also the menu photo on the home page looks squished on my phone. And we'd love an online ordering page at some point."
+	},
+	"status": "proposed",
+	"approval": {},
+	"items": [
+		{
+			"id": "item-1",
+			"request": "Can we change our Saturday hours to 7 to 2?",
+			"type": "content",
+			"files": [],
+			"skills": [],
+			"order": 1,
+			"size": "small",
+			"scope": "in-scope",
+			"noRisk": true,
+			"status": "approved",
+			"approval": { "by": "Example Client", "at": "2026-01-16T10:00:00Z", "note": "Yes please" },
+			"audience": "client"
+		},
+		{
+			"id": "item-2",
+			"request": "the menu photo on the home page looks squished on my phone",
+			"summary": "Home menu photo crop on mobile",
+			"type": "small-fix",
+			"files": ["components/sections/Home/MenuFeature.js"],
+			"skills": ["/section"],
+			"order": 2,
+			"size": "small",
+			"scope": "in-scope",
+			"noRisk": false,
+			"status": "proposed",
+			"approval": {},
+			"audience": "client"
+		},
+		{
+			"id": "item-3",
+			"request": "we'd love an online ordering page at some point",
+			"type": "new-feature",
+			"files": [],
+			"skills": ["/schema", "/section"],
+			"order": 3,
+			"size": "large",
+			"scope": "billable",
+			"noRisk": false,
+			"note": "Treat like an A0 Custom item: accounts, fees, keys.",
+			"status": "proposed",
+			"approval": {},
+			"audience": "internal"
+		}
+	],
+	"questions": [
+		{
+			"id": "q-1",
+			"owner": "client",
+			"text": "Which ordering service do you use today, if any?",
+			"answer": null,
+			"itemIds": ["item-3"],
+			"status": "proposed",
+			"approval": {},
+			"audience": "client"
+		}
+	],
+	"risks": [
+		{
+			"id": "risk-1",
+			"severity": "low",
+			"description": "A new crop could cut off the product on wide screens.",
+			"itemId": "item-2",
+			"handling": "Check at phone width and the widest design width; SanityImage hotspot stays.",
+			"status": "proposed",
+			"approval": {},
+			"audience": "internal"
+		},
+		{
+			"id": "risk-2",
+			"severity": "high",
+			"description": "An ordering service adds a monthly fee and card data the site must never touch.",
+			"itemId": "item-3",
+			"handling": "Use the service's hosted checkout; nothing payment-related on our server.",
+			"status": "proposed",
+			"approval": {},
+			"audience": "internal"
+		}
+	]
+}

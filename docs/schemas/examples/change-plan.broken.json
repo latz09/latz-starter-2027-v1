@@ -1,0 +1,54 @@
+{
+	"$schema": "../change-plan.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-example-bakery-broken",
+	"title": "Broken on purpose: every mistake below must be reported",
+	"createdAt": "2026-01-15",
+	"phase": "post-launch",
+	"source": { "kind": "email", "text": "Change the hours and fix the photo." },
+	"status": "proposed",
+	"approval": {},
+	"items": [
+		{
+			"id": "item-1",
+			"request": "Change the hours",
+			"type": "bug",
+			"files": [],
+			"skills": [],
+			"order": 1,
+			"size": "small",
+			"scope": "in-scope",
+			"status": "approved",
+			"approval": {},
+			"audience": "client"
+		},
+		{
+			"id": "item-1",
+			"request": "fix the photo",
+			"type": "small-fix",
+			"files": [],
+			"skills": ["/section"],
+			"order": 2,
+			"size": "tiny",
+			"scope": "in-scope",
+			"noRisk": false,
+			"status": "proposed",
+			"approval": {},
+			"audience": "everyone"
+		}
+	],
+	"questions": [],
+	"risks": [
+		{
+			"id": "risk-1",
+			"severity": "critical",
+			"description": "Crop could cut off the product.",
+			"itemId": "item-9",
+			"handling": "Check both widths.",
+			"status": "proposed",
+			"approval": {},
+			"audience": "internal",
+			"extra": "not in the schema"
+		}
+	]
+}

@@ -13,6 +13,7 @@
 //     verified in Resend)
 //
 // In the starter itself the result is compared with scripts/lib/check-expected.json.
+// JSON files registered in docs/schemas/index.json are shape-checked (B22).
 //
 //   npm run check               during the build: launch items are warnings
 //   npm run check -- --launch   runbook B4: every launch item is a blocker
@@ -28,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { c } from './lib/args.mjs';
 import { readSeedNotes } from './lib/seed.mjs';
 import { readBuildPlan } from './lib/docs.mjs';
+import { registeredFiles, validateFile, compileAll } from './lib/validate.mjs';
 import { isDesignHost } from '../data/config/designHosts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -200,6 +202,9 @@ checkRegistration();
 
 // ── Seed files (copy that npm run seed puts into Sanity) ────────────────────
 checkSeedFiles();
+
+// ── JSON shape checks (decision 0030, B22) ──────────────────────────────────
+checkJsonShapes();
 
 // ── Report ──────────────────────────────────────────────────────────────────
 print();
@@ -632,6 +637,26 @@ function checkSeedFiles() {
 	if (have.size) warn(open === 0, open ? `${open} open _todo in docs/seed/ (npm run seed -- --dry-run --offline lists them)` : 'no open _todo in docs/seed/', 'seed-todos');
 	if (have.size) hint = 'Is the copy in Sanity yet? npm run seed -- --dry-run says "nothing to do" once it is.';
 }
+// Every file a docs/schemas/index.json glob matches is validated against its
+// schema (docs/schemas/examples/ never matches; npm run validate -- --examples
+// tests those). No matching file adds no line, so a plain starter is unchanged.
+function checkJsonShapes() {
+	const files = registeredFiles(ROOT);
+	if (!files.length) return;
+	const broken = compileAll(ROOT);
+	if (broken.length) {
+		blocker(false, `a schema in docs/schemas/ doesn't compile: ${broken[0]}`, 'json-schemas');
+		return;
+	}
+	for (const { file, schema } of files) {
+		const { ok, errors } = validateFile(ROOT, file, schema);
+		const first = errors.slice(0, 3).map((e) => `${e.path} ${e.message}`).join('; ');
+		blocker(ok, ok
+			? `${file} matches ${schema}`
+			: `${file} doesn't match ${schema}: ${first}${errors.length > 3 ? ` (+${errors.length - 3} more)` : ''}; npm run validate lists all`, `json-shape:${file}`);
+	}
+}
+
 const seedNotes = [];
 const safeFiles = (rel) => (existsSync(P(rel)) ? readdirSync(P(rel), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name) : []);
 let hint = '';

@@ -2,7 +2,8 @@
 
 Per-client source material. Claude Code commands read from here, so nothing
 gets pasted into chat. In the starter it holds only this file, the
-`build-plan.md` template, `style-guide/`, `decisions/` and `specs/`. Fill in
+`build-plan.md` template, `style-guide/`, `decisions/`, `specs/`, `conventions/`
+and `schemas/`. Fill in
 `build-plan.md` at runbook step A0 and the rest at the start of the build (A5.1).
 
 `build-plan.md` is the build plan (runbook A0): every page and feature marked
@@ -32,8 +33,16 @@ line to each):
 - `client-insights.md`: tracking events, sessions, referrers, the journey store
 - `check.md`: what `npm run check` and `-- --launch` cover, the starter's expected result, dev pages by host
 - `upgrades.md`: what to re-check on a Sanity or next-sanity upgrade
+- `output-formats.md`: markdown for Claude, HTML for people, JSON as the source; schemas, the validator, render scripts
 
-`npm run docs` ignores all three folders.
+`schemas/` isn't source material either. It holds the JSON Schema (draft 2020-12)
+for every JSON file type the build writes (decision 0030), the registry
+`index.json` that maps file globs to schemas, and a valid and a broken example
+per type. `npm run validate` and `npm run check` test the project's JSON files
+against them; the Portal imports them unchanged. See `schemas/README.md`. The
+first type is the change plan (`changes/<date>-<slug>.json`, the `/change` skill).
+
+`npm run docs` ignores all of these folders.
 
 Run `npm run docs` any time to see exactly what `/schema` and `/section` will
 read: the Figma design, the optional background docs found, the build plan,

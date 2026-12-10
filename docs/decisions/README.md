@@ -61,3 +61,4 @@ to the starter through `/promote`.
 | [0027](0027-resend-account-on-a-plus-address.md) | One Resend account per client, signed up as the plus address `<user>+<slug>@latzwebdesign.com` (`LATZ_EMAIL_USER`; Resend login + dev test inbox only, no catch-all); test sender in dev; live forms go to the client's inbox |
 | [0028](0028-node-24-pinned.md) | ~~Node pinned to `24.x` (LTS)~~ Superseded by 0029 |
 | [0029](0029-node-26-pinned.md) | Node pinned to `26.x` (LTS): `engine-strict`, same major locally and on Vercel; read `status`, never `statusText` |
+| [0030](0030-output-formats-and-json-schemas.md) | Markdown for agents, HTML for people, JSON as the only source; scripts render the views; Claude never reads HTML as input; every JSON type has a draft 2020-12 schema in `docs/schemas/` (Portal-ready), checked by `npm run validate` and `check` |

@@ -21,6 +21,7 @@
 		"new-section": "node scripts/new-section.mjs",
 		"check": "node scripts/check.mjs",
 		"report": "node scripts/report.mjs",
+		"validate": "node scripts/validate-json.mjs",
 		"seed": "node scripts/seed.mjs",
 		"insights-db": "node scripts/insights-db.mjs",
 		"email-domain": "node scripts/email-domain.mjs",
@@ -50,6 +51,8 @@
 	"devDependencies": {
 		"@react-email/ui": "6.11.12",
 		"@svgr/webpack": "8.1.0",
+		"ajv": "8.20.0",
+		"ajv-formats": "3.0.1",
 		"autoprefixer": "10.6.2",
 		"eslint": "9.39.5",
 		"eslint-config-next": "16.4.6",

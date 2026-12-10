@@ -1,0 +1,12 @@
+{
+	"_about": "Registry: which JSON files in the project are checked against which schema in docs/schemas/. Globs are repo-relative (node:fs globSync). npm run validate and npm run check validate every existing match; docs/schemas/examples/ is never matched here (npm run validate -- --examples tests those). Add a row with every new type (docs/conventions/output-formats.md).",
+	"types": [
+		{
+			"type": "change-plan",
+			"glob": "docs/changes/*.json",
+			"schema": "change-plan.schema.json",
+			"audience": "client",
+			"spec": "C10"
+		}
+	]
+}

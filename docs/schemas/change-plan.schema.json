@@ -1,0 +1,111 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "change-plan.schema.json",
+	"title": "Change plan",
+	"description": "One client change request turned into a plan (spec 16 C10): docs/changes/<date>-<slug>.json. The JSON is the only source; render scripts make the markdown view for Claude and the HTML page for Jordan (and a client version). Client-facing: every item, question and risk has a stable id, status, approval and audience (S16).",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"id": {
+			"description": "The file name without .json: <yyyy-mm-dd>-<slug>.",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/id" }],
+			"pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$"
+		},
+		"title": { "type": "string", "minLength": 1 },
+		"createdAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"updatedAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"phase": {
+			"description": "pre-launch, or post-launch (every change then goes on a branch with a preview).",
+			"enum": ["pre-launch", "post-launch"]
+		},
+		"branch": { "description": "The git branch the change is built on (post-launch).", "type": "string" },
+		"source": {
+			"description": "What the plan was made from, kept word for word.",
+			"type": "object",
+			"properties": {
+				"kind": { "enum": ["email", "call-notes", "email-and-call-notes", "other"] },
+				"receivedAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+				"text": { "description": "The client's email and / or the call notes, pasted raw.", "type": "string", "minLength": 1 }
+			},
+			"required": ["kind", "text"],
+			"additionalProperties": false
+		},
+		"status": { "$ref": "common.schema.json#/$defs/status" },
+		"approval": { "$ref": "common.schema.json#/$defs/approval" },
+		"items": {
+			"type": "array",
+			"minItems": 1,
+			"items": { "$ref": "#/$defs/item" }
+		},
+		"questions": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/question" }
+		},
+		"risks": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/risk" }
+		}
+	},
+	"required": ["schemaVersion", "id", "title", "createdAt", "phase", "source", "status", "approval", "items", "questions", "risks"],
+	"additionalProperties": false,
+	"$defs": {
+		"item": {
+			"description": "One request, in the client's words, and the plan for it.",
+			"type": "object",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/reviewable" }],
+			"properties": {
+				"id": { "allOf": [{ "$ref": "common.schema.json#/$defs/id" }], "pattern": "^item-[0-9]+$" },
+				"request": { "description": "The request in the client's words, quoted from the source.", "type": "string", "minLength": 1 },
+				"summary": { "description": "Optional short label for lists.", "type": "string" },
+				"type": { "enum": ["content", "small-fix", "design-change", "new-page-section", "new-feature"] },
+				"files": { "description": "Files the item touches (repo-relative). Empty for a content item.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+				"skills": { "description": "Skills it runs, e.g. /schema, /section.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+				"order": { "description": "Build order, from 1.", "type": "integer", "minimum": 1 },
+				"size": { "description": "Rough size.", "enum": ["small", "medium", "large"] },
+				"scope": { "enum": ["in-scope", "billable"] },
+				"noRisk": { "description": "true says explicitly that the item has no risk; false means at least one risk in risks[] names this item.", "type": "boolean" },
+				"note": { "description": "Jordan's note on the item.", "type": "string" },
+				"status": true,
+				"approval": true,
+				"audience": true
+			},
+			"required": ["id", "request", "type", "files", "skills", "order", "size", "scope", "noRisk"],
+			"unevaluatedProperties": false
+		},
+		"question": {
+			"description": "Anything unclear, asked instead of guessed.",
+			"type": "object",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/reviewable" }],
+			"properties": {
+				"id": { "allOf": [{ "$ref": "common.schema.json#/$defs/id" }], "pattern": "^q-[0-9]+$" },
+				"owner": { "enum": ["jordan", "client", "alyssa"] },
+				"text": { "type": "string", "minLength": 1 },
+				"answer": { "description": "null until answered.", "type": ["string", "null"] },
+				"itemIds": { "description": "The items it holds up.", "type": "array", "items": { "type": "string", "pattern": "^item-[0-9]+$" } },
+				"status": true,
+				"approval": true,
+				"audience": true
+			},
+			"required": ["id", "owner", "text", "answer"],
+			"unevaluatedProperties": false
+		},
+		"risk": {
+			"description": "What could go wrong with one item, and how it is handled.",
+			"type": "object",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/reviewable" }],
+			"properties": {
+				"id": { "allOf": [{ "$ref": "common.schema.json#/$defs/id" }], "pattern": "^risk-[0-9]+$" },
+				"severity": { "enum": ["high", "medium", "low"] },
+				"description": { "description": "What could go wrong.", "type": "string", "minLength": 1 },
+				"itemId": { "type": "string", "pattern": "^item-[0-9]+$" },
+				"handling": { "type": "string", "minLength": 1 },
+				"status": true,
+				"approval": true,
+				"audience": true
+			},
+			"required": ["id", "severity", "description", "itemId", "handling"],
+			"unevaluatedProperties": false
+		}
+	}
+}

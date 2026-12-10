@@ -68,6 +68,7 @@ the real one): `npm run seed`, `npm run insights-db`, `npm run email-domain`; st
   (`docs/decisions/0010`). `/theme`, `/schema`, `/section`, `/retro` and the
   file-writing scripts (`npm run theme`, `new-page`, `new-section`,
   `remove-page`, `seed`) refuse to run here.
+- **Output formats (decision 0030):** markdown for what Claude reads, HTML for people, JSON as the only source (scripts render the views; edit the JSON, never a generated view); never read an HTML file as input. Schemas, validator, render scripts: `docs/conventions/output-formats.md`.
 - **Keep `HANDBOOK.html` current.** When a skill, script, hook, permission or
   flow step changes, update `HANDBOOK.html` in the same change. (`npm run bump`
   warns when it doesn't mention a skill or npm script.)
@@ -109,7 +110,7 @@ scripts/                  the build scripts (docs/conventions/scripts.md). scrip
 docs/build-plan.md        runbook A0: Standard vs Custom items, data ownership. /schema reads it.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
 docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B6), 10 the 1.7.0 fix list.
-docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form, client-insights, check, upgrades.
+docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form, client-insights, check, upgrades, output-formats.
 ```
 
 ## Tailwind guardrails
