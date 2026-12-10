@@ -12,6 +12,7 @@ imports them unchanged. Decision 0030; how to add a type:
 | `common.schema.json` | Shared parts: `schemaVersion`, `id`, `status`, `approval`, `audience`, `dateTime`, `date`, and `reviewable` (status + approval + audience for client-facing things) |
 | `change-plan.schema.json` | A client change request as a plan (`docs/changes/<date>-<slug>.json`, spec 16 C10): items, questions, risks. Its `id` must equal the file name (`idMatchesFilename` in the registry) |
 | `figma.schema.json` | The project's Figma links (`docs/figma.json`, spec 16 B2): file, style guide, design tier, pages (desktop / mobile, sections), shared components. Internal |
+| `figma-cache-meta.schema.json` | The `meta.json` beside every saved Figma MCP result in `docs/figma-cache/` (spec 16 B3, B19): tool, node, link, `readAt`, `complete`, how it was saved, files. Written by `npm run figma-save`. Internal |
 | `examples/` | One valid and one broken example per type, made-up data. `npm run validate -- --examples` checks the valid ones pass and the broken ones fail. Never matched by the registry, so `check` skips them |
 
 `$id` is the bare file name, so `$ref`s between schemas resolve inside this

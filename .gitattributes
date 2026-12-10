@@ -1,0 +1,3 @@
+# Figma store (spec 16 B3, B19): saved MCP results stay byte-exact. No line-ending
+# conversion on commit or checkout (docs/conventions/figma-store.md).
+docs/figma-cache/** -text

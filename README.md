@@ -340,6 +340,9 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 | `npm run email:dev` | React Email preview on :3001 |
 | `npm run bump -- <type> "<line>"` | Starter only: version bump + CHANGELOG (used by `/promote`; `--section Added`). Warns if `HANDBOOK.html` misses a skill or npm script |
 | `npm run figma-asset -- <url> <path>` | Download one Figma MCP asset URL into `public/` (Figma asset URLs only, never outside `public/`, `--force` to overwrite) |
+| `npm run figma-save -- <tool> <node> <source>...` | Save one Figma MCP result into `docs/figma-cache/` exactly as received, with its `meta.json` (`docs/conventions/figma-store.md`) |
+| `npm run figma-frames` | Reading view of saved Figma metadata (`frames/<node>.md`), by fixed rules. `-- <node or page>` for some |
+| `npm run figma-refresh -- <page or node>` | Remove a changed frame's store entries so the next read is live. `--dry-run` lists only |
 | `node scripts/check-icon.mjs <names>` | Check `@sanity/icons` names exist before importing them |
 | `npm run new-client -- --name "..."` | Starter only: create a client project |
 

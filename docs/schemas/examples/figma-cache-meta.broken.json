@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "I12:34",
+	"tool": "get_screenshot",
+	"node": "12-34",
+	"link": "https://example.com/not-figma",
+	"readAt": "yesterday",
+	"complete": "yes",
+	"savedFrom": ["typed"],
+	"files": ["public/12-34.xml"],
+	"summary": "condensed by hand"
+}

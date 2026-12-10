@@ -14,9 +14,11 @@ import path from 'node:path';
 // The fixed first words of every header. isGenerated() looks for them.
 export const GENERATED_MARK = 'GENERATED, edit the JSON';
 
-// The header text for a view of `source`, remade by `command`.
-export function generatedHeader({ source, command }) {
-	return `${GENERATED_MARK}: this file is made from ${source} by \`${command}\`. Edits here are overwritten; change the JSON and rerun.`;
+// The header text for a view of `source`, remade by `command`. `change` says what
+// to do instead of editing the view (a view of a saved Figma result says to
+// refresh, since that source is never edited either).
+export function generatedHeader({ source, command, change = 'change the JSON and rerun' }) {
+	return `${GENERATED_MARK}: this file is made from ${source} by \`${command}\`. Edits here are overwritten; ${change}.`;
 }
 
 // The header as a comment in the view's own format (both md and html use <!-- -->).

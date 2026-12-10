@@ -15,6 +15,8 @@ the starter. Typed by Jordan, never run on your own; Jordan picks what to fix.
 `$ARGUMENTS` is an optional git commit range (`main..HEAD`, `HEAD~2..HEAD`).
 Empty means the uncommitted working tree.
 
+Figma data for a design comparison comes from the store (`docs/figma-cache/`) first, Figma only for what's missing; rules in `docs/conventions/figma-store.md`.
+
 ## 1. Run the commands
 
 Run each one and keep its **raw output**. Run each command **exactly as written,

@@ -1,0 +1,46 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "figma-cache-meta.schema.json",
+	"title": "Figma store entry meta",
+	"description": "The meta.json next to every saved Figma MCP result in docs/figma-cache/ (spec 16 B3, B19): which tool, which node, the link, when it was read, whether the result is complete, how it reached the project, and the files saved. Written by npm run figma-save, never by hand. Internal: no status, approval or audience. Rules: docs/conventions/figma-store.md.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"id": {
+			"description": "The entry's store name: the node id as a file name (12:34 -> 12-34, I12:34;5:6 -> i12-34-5-6), or file for the page list.",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/id" }]
+		},
+		"tool": { "description": "The MCP tool that returned the result.", "enum": ["get_metadata", "get_design_context"] },
+		"node": {
+			"description": "The node id as passed to the tool (12:34), or null for get_metadata with no node (the page list).",
+			"type": ["string", "null"],
+			"pattern": "^[IT]?[0-9]+:[0-9]+(;[0-9]+:[0-9]+)*$"
+		},
+		"link": {
+			"description": "Figma link to the node (or the file, for the page list).",
+			"type": "string",
+			"pattern": "^https://(www\\.)?figma\\.com/(design|file)/[A-Za-z0-9]+"
+		},
+		"readAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"complete": {
+			"description": "false when the result was cut (an output cap or a truncation notice). A cut result is never treated as complete: read the page per section frame instead.",
+			"type": "boolean"
+		},
+		"savedFrom": {
+			"description": "How the result reached the project: file = Claude Code wrote the result to a file and figma-save copied it; inline = one verbatim Write of the inline result, then copied. Per source, in order.",
+			"type": "array",
+			"minItems": 1,
+			"items": { "enum": ["file", "inline"] }
+		},
+		"files": {
+			"description": "The files saved for this entry, repo-relative, in order.",
+			"type": "array",
+			"minItems": 1,
+			"items": { "type": "string", "pattern": "^docs/figma-cache/" }
+		},
+		"note": { "type": "string" }
+	},
+	"required": ["schemaVersion", "id", "tool", "node", "link", "readAt", "complete", "savedFrom", "files"],
+	"additionalProperties": false
+}

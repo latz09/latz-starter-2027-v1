@@ -26,6 +26,9 @@ Do all of this first, silently:
   stop and ask Jordan to add one. Ignore Figma comment pins. Read the design brief
   (matched by `npm run docs`) for design intent if it exists; it is background,
   Figma wins.
+- **Figma store:** when the section is read through the Figma MCP, look in
+  `docs/figma-cache/<node>/` first and save a new `get_design_context` with
+  `npm run figma-save`; never edit an entry. Rules: `docs/conventions/figma-store.md`.
 - **Data contract:** the page file `app/(site)/<slug>/page.js` (Home's is `app/(site)/page.js`) and its query in `data/queries/`. The query is the source of truth for field names. Read the section's schema group in `sanity/schemaTypes/`. If a component stub already exists, read it and cross-check its props against the query: stubs drift.
 - **This client's real design system, never the starter's or another client's:**
   - `tailwind.config.js`: the actual color slot hexes, `maxWidth`, spacing keys, radius keys.

@@ -3,7 +3,7 @@
 Per-client source material. Claude Code commands read from here, so nothing
 gets pasted into chat. In the starter it holds only this file, the
 `build-plan.md` and `figma.json` templates, `style-guide/`, `decisions/`,
-`specs/`, `conventions/` and `schemas/`. Fill in `build-plan.md` at runbook step
+`specs/`, `conventions/`, `schemas/` and `figma-cache/` (its README only). Fill in `build-plan.md` at runbook step
 A0 and the rest at the start of the build (A5.1).
 
 `figma.json` is the one place the project keeps its Figma links (spec 16 B2):
@@ -13,6 +13,12 @@ page's sections and the shared components (both filled in by `/schema`). The
 starter's copy has a `_template` line: `npm run docs` reports it as unfilled
 until A5.1 fills it in and deletes the line. Shape and rules:
 `conventions/figma.md`.
+
+`figma-cache/` is the Figma store (spec 16 B3, B19): every Figma MCP result the
+build reads, saved once exactly as received (`npm run figma-save`), plus reading
+views made from it (`npm run figma-frames`). Skills read it before calling Figma;
+`npm run figma-refresh` clears a changed frame. Tracked in git. Rules:
+`conventions/figma-store.md`.
 
 `build-plan.md` is the build plan (runbook A0): every page and feature marked
 Standard (the starter covers it) or Custom (extra forms, payments, e-commerce,
@@ -44,14 +50,16 @@ line to each):
 - `upgrades.md`: what to re-check on a Sanity or next-sanity upgrade
 - `output-formats.md`: markdown for Claude, HTML for people, JSON as the source; schemas, the validator, render scripts
 - `figma.md`: the Figma MCP server's setup, which tools are allowed, denied or unlisted, asset downloads
+- `figma-store.md`: the Figma store: store first, saving exactly, truncation, refresh after Changed
 
 `schemas/` isn't source material either. It holds the JSON Schema (draft 2020-12)
 for every JSON file type the build writes (decision 0030), the registry
 `index.json` that maps file globs to schemas, and a valid and a broken example
 per type. `npm run validate` and `npm run check` test the project's JSON files
 against them; the Portal imports them unchanged. See `schemas/README.md`. Types
-so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill) and
-the Figma links (`figma.json`).
+so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill),
+the Figma links (`figma.json`) and the Figma store's entry meta
+(`figma-cache/**/meta.json`).
 
 `npm run docs` ignores all of these folders.
 

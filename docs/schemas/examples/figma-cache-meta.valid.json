@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "i12-34-5-6",
+	"tool": "get_design_context",
+	"node": "I12:34;5:6",
+	"link": "https://www.figma.com/design/AbCdEfGhIjKlMnOpQrStUv/Example-Bakery?node-id=I12-34%3B5-6",
+	"readAt": "2026-12-09T14:30:00Z",
+	"complete": true,
+	"savedFrom": ["inline", "inline", "file"],
+	"files": [
+		"docs/figma-cache/i12-34-5-6/01.txt",
+		"docs/figma-cache/i12-34-5-6/02.txt",
+		"docs/figma-cache/i12-34-5-6/screenshot.png"
+	]
+}

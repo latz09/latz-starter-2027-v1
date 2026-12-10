@@ -17,6 +17,8 @@ Read `package.json`. If `name` is `latz-starter`, stop and say: "/schema is for 
 
 The rule (`docs/figma.json` links first, screenshots as the fallback, design tier, background docs, copy priority, build plan) is in `conventions.md` next to this file, "The Figma design is the source of truth": read it before Step 1.
 
+**Figma store:** read `docs/figma-cache/` before calling Figma, save every page-level `get_metadata` and every `get_design_context` with `npm run figma-save`, and read frames through `npm run figma-frames`; never edit or condense an entry. Rules: `docs/conventions/figma-store.md`.
+
 ## Step 1: Read, don't ask
 
 Run `npm run docs -- --json` first: it lists the optional background docs it found

@@ -15,6 +15,13 @@
 			"schema": "figma.schema.json",
 			"audience": "internal",
 			"spec": "B2"
+		},
+		{
+			"type": "figma-cache-meta",
+			"glob": "docs/figma-cache/**/*meta.json",
+			"schema": "figma-cache-meta.schema.json",
+			"audience": "internal",
+			"spec": "B3, B19"
 		}
 	]
 }
