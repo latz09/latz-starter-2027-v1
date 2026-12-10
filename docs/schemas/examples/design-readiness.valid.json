@@ -1,0 +1,59 @@
+{
+	"$schema": "../design-readiness.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-design-readiness",
+	"date": "2026-01-15",
+	"createdAt": "2026-01-15T10:00:00Z",
+	"tier": "essentials",
+	"file": "https://www.figma.com/design/AbCdEf1234567890XyZabc/",
+	"sources": [{ "path": "docs/figma-cache/raw/5-1.xml", "readAt": "2026-01-15T09:00:00Z" }],
+	"pages": [
+		{
+			"key": "home",
+			"desktop": { "node": "9:100", "name": "Home-Desktop", "link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-100" },
+			"mobile": { "node": "9:120", "name": "Home-Mobile", "link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-120" }
+		},
+		{
+			"key": "menu",
+			"desktop": { "node": "9:130", "name": "Menu - Desktop", "link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-130" },
+			"mobile": null
+		}
+	],
+	"items": [
+		{
+			"id": "frame-name-9-130",
+			"check": "frame-name",
+			"tier": "essentials",
+			"page": "menu",
+			"node": "9:130",
+			"name": "Menu - Desktop",
+			"link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-130",
+			"problem": "The desktop frame \"Menu - Desktop\" uses another suffix form than \"-Desktop\".",
+			"fix": "Rename it to \"Menu-Desktop\", so every page reads <Page>-Desktop / <Page>-Mobile.",
+			"suggestedName": "Menu-Desktop"
+		},
+		{
+			"id": "mobile-missing-menu",
+			"check": "mobile-missing",
+			"tier": "essentials",
+			"page": "menu",
+			"node": "9:130",
+			"name": "Menu - Desktop",
+			"link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-130",
+			"problem": "No mobile frame for this page in docs/figma.json.",
+			"fix": "Add a \"Menu-Mobile\" frame next to \"Menu - Desktop\"."
+		},
+		{
+			"id": "plan-missing-contact",
+			"check": "plan-missing",
+			"tier": "essentials",
+			"page": "contact",
+			"node": null,
+			"name": null,
+			"link": null,
+			"problem": "The build plan lists the page \"contact\", and no design frame is mapped to it.",
+			"fix": "Design \"contact\" as a <Page>-Desktop / <Page>-Mobile pair, or tell Jordan which frames it is."
+		}
+	],
+	"manual": [{ "id": "manual-ready-for-dev", "tier": "essentials", "title": "Frames marked Ready for dev", "how": "Mark every final page frame Ready for dev in Figma." }]
+}

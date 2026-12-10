@@ -52,6 +52,16 @@
 			"PowerShell(git show *)",
 			"Bash(npm run figma-asset *)",
 			"PowerShell(npm run figma-asset *)",
+			"Bash(npm run figma-save *)",
+			"Bash(npm run figma-frames)",
+			"Bash(npm run figma-frames *)",
+			"Bash(npm run figma-map)",
+			"Bash(npm run design-check)",
+			"PowerShell(npm run figma-save *)",
+			"PowerShell(npm run figma-frames)",
+			"PowerShell(npm run figma-frames *)",
+			"PowerShell(npm run figma-map)",
+			"PowerShell(npm run design-check)",
 			"mcp__figma__whoami",
 			"mcp__figma__create_session",
 			"mcp__figma__get_design_context",
@@ -79,7 +89,9 @@
 			"PowerShell(npm install *)",
 			"PowerShell(npm ci)",
 			"PowerShell(npm run remove-page *)",
-			"PowerShell(git commit *)"
+			"PowerShell(git commit *)",
+			"Bash(npm run figma-save * --force*)",
+			"PowerShell(npm run figma-save * --force*)"
 		],
 		"deny": [
 			"Bash(git push)",

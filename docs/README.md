@@ -20,6 +20,12 @@ views made from it (`npm run figma-frames`). Skills read it before calling Figma
 `npm run figma-refresh` clears a changed frame. Tracked in git. Rules:
 `conventions/figma-store.md`.
 
+`reviews/` (made in a client project, not shipped) holds the design readiness
+checks (spec 16 B24): `npm run design-check` writes
+`reviews/<date>-design-readiness.json` and the HTML for Alyssa next to it, at
+A5.1. The JSON is the source (edit nothing by hand; rerun the check); Claude
+never reads the HTML. Tracked in git, so each round of fixes is on record.
+
 `build-plan.md` is the build plan (runbook A0): every page and feature marked
 Standard (the starter covers it) or Custom (extra forms, payments, e-commerce,
 booking, embeds, member areas), with data ownership, accounts and fees, env vars,
@@ -58,8 +64,9 @@ for every JSON file type the build writes (decision 0030), the registry
 per type. `npm run validate` and `npm run check` test the project's JSON files
 against them; the Portal imports them unchanged. See `schemas/README.md`. Types
 so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill),
-the Figma links (`figma.json`) and the Figma store's entry meta
-(`figma-cache/**/meta.json`).
+the Figma links (`figma.json`), the Figma store's entry meta
+(`figma-cache/**/meta.json`) and the design readiness check
+(`reviews/<date>-design-readiness.json`).
 
 `npm run docs` ignores all of these folders.
 
@@ -96,7 +103,7 @@ after the wireframe sells the job). So:
 
 | File | Required? | What it is | From |
 |---|---|---|---|
-| `figma.json` | **Yes** (or screenshots) | The Figma links: file, style guide, tier, pages, sections, shared components | Claude at A5.1 (from the file link), `/schema` for sections |
+| `figma.json` | **Yes** (or screenshots) | The Figma links: file, style guide, tier, pages, sections, shared components | `npm run figma-map -- --write` at A5.1 (after Jordan confirms the page map), `/schema` for sections |
 | `NN-<slug>-page-<section>.png` | fallback | The Figma design as screenshots: one per section (see below), for anything without a link | Figma export |
 | `build-plan.md` | expected (A0) | Standard vs Custom items, data ownership. Not a design doc: Figma still decides layout and copy | Jordan, from the starter's template |
 | `overview.html` | optional | Scope, pages, collections, client context | Overview generator (chat) |

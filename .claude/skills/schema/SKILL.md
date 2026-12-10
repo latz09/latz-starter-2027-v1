@@ -31,6 +31,8 @@ fill in `docs/figma.json` (runbook A5.1), or add screenshots named
 `NN-<slug>-page-<section>.png` to `docs/`." A missing overview, wireframe, content
 draft or brief is fine: say which you found and carry on.
 
+**Design readiness (B24):** with `figma.status` `filled` and no `docs/reviews/*-design-readiness.json` yet (A5.1 didn't run it), save any page frame the store lacks (`get_metadata` + `npm run figma-save`), run `npm run design-check`, and put its item counts in the analysis. The same saved metadata feeds the analysis; never read the review's HTML.
+
 **Build plan:** the JSON's `buildPlan.status`. `filled`: read `docs/build-plan.md`
 and the "Build plan" summary in `CLAUDE.md`. `placeholders`: read it too, list
 the unfilled slots (`buildPlan.placeholders`) and ask Jordan about the ones that

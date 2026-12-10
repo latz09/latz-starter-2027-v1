@@ -22,6 +22,14 @@
 			"schema": "figma-cache-meta.schema.json",
 			"audience": "internal",
 			"spec": "B3, B19"
+		},
+		{
+			"type": "design-readiness",
+			"glob": "docs/reviews/*-design-readiness.json",
+			"schema": "design-readiness.schema.json",
+			"audience": "internal",
+			"spec": "B24",
+			"idMatchesFilename": true
 		}
 	]
 }

@@ -19,7 +19,9 @@ original stays next to it. Layout of the folder: `docs/figma-cache/README.md`.
    `npm run figma-frames -- <node | page>` makes `frames/<node>.md`.
 5. **Refresh after Changed.** When Alyssa moves a frame from Ready for dev to
    Changed (runbook A5), `npm run figma-refresh -- <page | node>` before anything
-   reads it; the next read goes to Figma and is saved again.
+   reads it; the next read goes to Figma and is saved again. A saved canvas whose
+   metadata lists one of the refreshed nodes holds a stale copy, so it goes too
+   (its raw file, meta and reading view; printed as a stale canvas).
 6. **Missing is not a reason to guess.** If the store lacks something (a symbol's
    children, a card's copy), read Figma fresh or take a screenshot; never
    reconstruct it from other entries.
@@ -80,6 +82,55 @@ containers and symbols / instances without children are flagged (take a
 screenshot or read them, never guess); every text layer's name in order (a name,
 not always the copy: copy comes from `get_design_context`); any text the tool put
 around the XML, verbatim. Same raw file, same view, byte for byte.
+
+## Mapping frames to pages (`npm run figma-map`, A5.1)
+
+A script, no Claude tokens: it reads `raw/file.txt` and every saved canvas (a
+`get_metadata` result whose root is a `<canvas>`; `--canvas <node>` for one) and
+proposes `docs/figma.json` `pages`. Fixed rules (`scripts/lib/figma-map.mjs`); it
+never makes a match they don't:
+
+1. Only top-level `frame`s that aren't hidden are candidates. Anything else on
+   the canvas (a rectangle, a hidden frame) is unmatched.
+2. **Suffix**, case-insensitive: `<base>` + ` - `, `-`, ` ` or nothing + `Desktop`
+   or `Mobile` (`Services - Desktop`, `Services Mobile`, `ServicesDesktop`,
+   `services-desktop`). Only `<base>-Desktop` / `<base>-Mobile` written exactly
+   so is `exact`; every other form is `loose`.
+3. **Page key** from the base: `slugify` (lowercase, spaces and other non-letters
+   → hyphens: `About Us` → `about-us`); `home`, `homepage`, `home-page`,
+   `landing`, `landing-page` → `home`.
+4. **Pairs** per key: one Desktop + at most one Mobile. A frame with **no suffix**
+   counts as the desktop only when its key has a Mobile frame and no Desktop
+   frame (`Contact` + `Contact-Mobile`; rule `no-suffix`).
+5. **Unmatched**, with the reason: no suffix and no Mobile partner (strays like
+   `Frame 7`, the style guide, variants like `Blog detail-WithImage`), a Mobile
+   with no desktop, more than one Desktop or Mobile for a key, a no-suffix frame
+   beside a Desktop one.
+6. **Build plan:** when `docs/build-plan.md` lists pages, a pair whose key isn't
+   in the list goes to unmatched, and plan pages with no pair are listed.
+
+It prints the proposal and the unmatched list; Jordan confirms and maps the
+unmatched by hand. `--write` (after that OK) fills `file` (from `figma.json` or
+the store's meta link), `pages`, `tier` (`--tier`, else `figma.json`, else the
+build plan) and `styleGuide` (`--style-guide <link | node>`, else `figma.json`),
+drops `_template`, and validates the result (left unchanged if it fails). It
+refuses a filled `figma.json` (no `_template`, or pages listed) without `--force`.
+A `loose` or `no-suffix` match still shows up in `npm run design-check` as a
+rename for Alyssa.
+
+## Design readiness (`npm run design-check`, A5.1)
+
+Runs on `docs/figma.json` and the saved metadata only (each page frame from its
+own raw entry or a saved canvas; it refuses while one is missing). Checks against
+the `tier`: Essentials (frame names and pairs, a mobile frame per page, section
+frames with Figma's default names such as `Frame 114`, stray top-level frames on
+a canvas holding the pages (the style guide excepted), build-plan pages against
+`figma.json`); Full adds default-named image and icon layers and identical plain
+frames repeated where a component would do. What metadata can't show (Ready for
+dev, final frames on one page, button styles, mobile text sizes; on Full also
+variable bindings, auto layout, focus and error states) is a manual check, never
+guessed. Output: `docs/reviews/<date>-design-readiness.json`
+(`design-readiness.schema.json`) and its HTML for Alyssa.
 
 ## In git
 

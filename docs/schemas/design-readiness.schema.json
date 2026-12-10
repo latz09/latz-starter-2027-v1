@@ -1,0 +1,106 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "design-readiness.schema.json",
+	"title": "Design readiness check",
+	"description": "docs/reviews/<date>-design-readiness.json (spec 16 B24, runbook A5.1): the fix list npm run design-check makes from docs/figma.json and the saved Figma metadata, checked against the client's design tier (S17). Written by the script, never by hand; npm run render-design-readiness makes the HTML for Alyssa. Internal: no status, approval or audience. Item and manual ids are stable per node and check, so a rerun names the same problem the same way.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"id": {
+			"description": "<date>-design-readiness, the file name without .json.",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/id" }],
+			"pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-design-readiness$"
+		},
+		"date": { "$ref": "common.schema.json#/$defs/date" },
+		"createdAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"tier": { "description": "The design tier checked against (docs/figma.json).", "enum": ["essentials", "full"] },
+		"file": {
+			"description": "The Figma file link from docs/figma.json.",
+			"type": "string",
+			"pattern": "^https://(www\\.)?figma\\.com/(design|file)/[A-Za-z0-9]+"
+		},
+		"sources": {
+			"description": "The store files the check read, with when each was read from Figma.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"path": { "type": "string", "pattern": "^docs/figma-cache/" },
+					"readAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/dateTime" }, { "type": "null" }] }
+				},
+				"required": ["path", "readAt"],
+				"additionalProperties": false
+			}
+		},
+		"pages": {
+			"description": "The pages checked, in docs/figma.json order.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"key": { "type": "string", "minLength": 1 },
+					"desktop": { "$ref": "#/$defs/frame" },
+					"mobile": { "anyOf": [{ "$ref": "#/$defs/frame" }, { "type": "null" }] }
+				},
+				"required": ["key", "desktop", "mobile"],
+				"additionalProperties": false
+			}
+		},
+		"items": {
+			"description": "One problem each, with its fix. Empty when the file is ready.",
+			"type": "array",
+			"items": { "$ref": "#/$defs/item" }
+		},
+		"manual": {
+			"description": "What the saved metadata can't show: checked by a person in Figma, never guessed.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"tier": { "enum": ["essentials", "full"] },
+					"title": { "type": "string", "minLength": 1 },
+					"how": { "type": "string", "minLength": 1 }
+				},
+				"required": ["id", "tier", "title", "how"],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": ["schemaVersion", "id", "date", "createdAt", "tier", "file", "sources", "pages", "items", "manual"],
+	"additionalProperties": false,
+	"$defs": {
+		"nodeId": { "type": "string", "pattern": "^[IT]?[0-9]+:[0-9]+(;[0-9]+:[0-9]+)*$" },
+		"frame": {
+			"type": "object",
+			"properties": {
+				"node": { "$ref": "#/$defs/nodeId" },
+				"name": { "description": "The frame's name exactly as the saved metadata has it, or null when it isn't in the store.", "type": ["string", "null"] },
+				"link": { "type": "string", "pattern": "^https://(www\\.)?figma\\.com/" }
+			},
+			"required": ["node", "name", "link"],
+			"additionalProperties": false
+		},
+		"item": {
+			"type": "object",
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"check": {
+					"description": "frame-name: not <Page>-Desktop / <Page>-Mobile; mobile-missing: no mobile frame; section-name: a section frame with a default name; stray-frame: a top-level frame on the web canvas that is no page; plan-missing / plan-extra: the build plan and figma.json disagree; layer-name (Full): an image or icon layer with a default name; repeat (Full): the same plain frames repeated, not a component.",
+					"enum": ["frame-name", "mobile-missing", "section-name", "stray-frame", "plan-missing", "plan-extra", "layer-name", "repeat"]
+				},
+				"tier": { "enum": ["essentials", "full"] },
+				"page": { "description": "The figma.json page key, or null for the canvas or the build plan.", "type": ["string", "null"] },
+				"node": { "anyOf": [{ "$ref": "#/$defs/nodeId" }, { "type": "null" }] },
+				"name": { "description": "The layer's name exactly as saved, or null.", "type": ["string", "null"] },
+				"link": { "anyOf": [{ "type": "string", "pattern": "^https://(www\\.)?figma\\.com/" }, { "type": "null" }] },
+				"problem": { "type": "string", "minLength": 1 },
+				"fix": { "type": "string", "minLength": 1 },
+				"suggestedName": { "type": "string", "minLength": 1 }
+			},
+			"required": ["id", "check", "tier", "page", "node", "name", "link", "problem", "fix"],
+			"additionalProperties": false
+		}
+	}
+}

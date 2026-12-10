@@ -1,0 +1,53 @@
+{
+	"$schema": "../design-readiness.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-readiness",
+	"date": "2026-01-15",
+	"createdAt": "2026-01-15T10:00:00Z",
+	"tier": "standard",
+	"file": "https://www.figma.com/design/AbCdEf1234567890XyZabc/",
+	"sources": [{ "path": "docs/other/5-1.xml", "readAt": "2026-01-15T09:00:00Z" }],
+	"pages": [
+		{
+			"key": "home",
+			"desktop": { "node": "9-100", "name": "Home-Desktop", "link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-100" }
+		}
+	],
+	"items": [
+		{
+			"id": "Frame_Name_9_130",
+			"check": "button-style",
+			"tier": "essentials",
+			"page": "menu",
+			"node": "9:130",
+			"name": "Menu - Desktop",
+			"link": "https://www.figma.com/design/AbCdEf1234567890XyZabc/?node-id=9-130",
+			"problem": "",
+			"fix": "Rename it to \"Menu-Desktop\".",
+			"status": "proposed"
+		},
+		{
+			"id": "frame-name-9-131",
+			"check": "frame-name",
+			"tier": "essentials",
+			"page": "menu",
+			"node": "9:131",
+			"name": "Menu Mobile",
+			"link": null,
+			"problem": "Same id as the next item.",
+			"fix": "Rename it."
+		},
+		{
+			"id": "frame-name-9-131",
+			"check": "frame-name",
+			"tier": "essentials",
+			"page": "menu",
+			"node": "9:131",
+			"name": "Menu Mobile",
+			"link": null,
+			"problem": "Duplicate id.",
+			"fix": "Rename it."
+		}
+	],
+	"manual": [{ "id": "manual-buttons", "tier": "premium", "title": "Buttons", "how": "" }]
+}
