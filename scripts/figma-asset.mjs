@@ -12,11 +12,7 @@
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs, ok, info, fail } from './lib/args.mjs';
-
-// Host and path taken from a real get_design_context result (Dec 9, 2026):
-// https://www.figma.com/api/mcp/asset/<uuid>/<hash>.<ext>
-const ASSET_HOST = 'www.figma.com';
-const ASSET_PATH_PREFIX = '/api/mcp/asset/';
+import { ASSET_HOST, ASSET_PATH_PREFIX, isFigmaAssetUrl } from './lib/figma-store.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const [rawUrl, rawDest] = args._;
@@ -33,7 +29,7 @@ try {
 } catch {
 	fail(`Not a URL: ${rawUrl}`);
 }
-if (url.protocol !== 'https:' || url.hostname !== ASSET_HOST || !url.pathname.startsWith(ASSET_PATH_PREFIX)) {
+if (!isFigmaAssetUrl(url)) {
 	fail(`Not a Figma asset URL: ${rawUrl}\n  Only https://${ASSET_HOST}${ASSET_PATH_PREFIX}... is accepted.`);
 }
 

@@ -134,6 +134,7 @@ docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form
 - **Shadows:** `shadow-soft`, `shadow-card`, `shadow-lifted`, `shadow-none`.
 - **Text color is one variable:** `--heading-color` drives every heading and
   `.text-*` class. Never put a literal color in a type rule (`/theme` enforces this).
+- **Light or dark site:** `siteTheme` from `/theme`; shared surfaces read `siteTone` (`data/config/theme.js`), not a literal `bg-white`/`bg-light`: `.claude/skills/theme/SKILL.md`.
 - Class names must be written out literally. Never build them at runtime
   (`` `py-${n}` ``).
 - Do not touch `--nav-h`, `--hero-pt`, `.section-x-padding`, `:focus-visible`,

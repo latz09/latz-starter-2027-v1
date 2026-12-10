@@ -9,31 +9,50 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import MenuIcon from './MenuIcon';
 import Logo from '../../lib/Logo';
-import { DARK_NAV_ROUTES } from '@/data/config/navigation';
+import { isDarkNav } from '@/data/config/navigation';
+import { IS_DARK_SITE } from '@/data/config/theme';
 
 const EASE = [0.25, 0.46, 0.45, 0.94];
 const PANEL_ID = 'mobile-nav-panel';
 
-// Mobile menu panel colors — edit these to re-theme for a new client.
-// Everything the open panel touches (overlay, panel bg/border, link
-// numbers/text, divider, CTA button) reads from here.
-const PANEL_THEME = {
-	overlay: 'bg-light/75',
-	panelBg: 'bg-light',
-	panelBorder: 'border-primary/20',
-	linkNumber: 'text-primary',
-	linkText: 'text-dark',
-	linkHover: 'group-hover:text-primary',
-	linkDivider: 'border-light/10',
-	ctaBg: 'bg-primary border border-primary',
-	ctaText: 'text-white',
-	ctaHover: 'hover:bg-light hover:text-dark',
+// Mobile menu panel colors, one set per site mode (siteTheme in
+// data/config/theme.js); edit these to re-theme for a new client. Everything
+// the open panel touches (overlay, panel bg/border, link numbers/text,
+// divider, CTA button, the menu icon while open) reads from here.
+const PANEL_THEMES = {
+	light: {
+		overlay: 'bg-light/75',
+		panelBg: 'bg-light',
+		panelBorder: 'border-primary/20',
+		linkNumber: 'text-primary',
+		linkText: 'text-dark',
+		linkHover: 'group-hover:text-primary',
+		linkDivider: 'border-light/10',
+		ctaBg: 'bg-primary border border-primary',
+		ctaText: 'text-white',
+		ctaHover: 'hover:bg-light hover:text-dark',
+	},
+	dark: {
+		overlay: 'bg-dark/75',
+		panelBg: 'bg-dark',
+		panelBorder: 'border-light/20',
+		linkNumber: 'text-primary',
+		linkText: 'text-light',
+		linkHover: 'group-hover:text-primary',
+		linkDivider: 'border-dark/10',
+		ctaBg: 'bg-primary border border-primary',
+		ctaText: 'text-white',
+		ctaHover: 'hover:bg-dark hover:text-light',
+	},
 };
+const PANEL_THEME = IS_DARK_SITE ? PANEL_THEMES.dark : PANEL_THEMES.light;
+// MenuIcon line colour on the open panel (was hard-coded dark).
+const PANEL_ICON = IS_DARK_SITE ? 'light' : 'dark';
 
 const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 	const [isNavOpen, setIsNavOpen] = useState(false);
 	const pathname = usePathname();
-	const isDark = DARK_NAV_ROUTES.includes(pathname);
+	const isDark = isDarkNav(pathname);
 	const isNavigatingAway = useRef(false);
 	const panelRef = useRef(null);
 	const previousFocusRef = useRef(null);
@@ -122,7 +141,7 @@ const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 					<MenuIcon
 						isNavOpen={isNavOpen}
 						toggleNav={toggleNav}
-						variant={isNavOpen ? 'dark' : isDark ? 'light' : 'dark'}
+						variant={isNavOpen ? PANEL_ICON : isDark ? 'light' : 'dark'}
 						controls={PANEL_ID}
 					/>
 				</header>
@@ -165,7 +184,7 @@ const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 											transition={{ delay: 0.15, duration: 0.4, ease: EASE }}
 											className='flex items-center justify-end my-2'
 										>
-											<MenuIcon isNavOpen={isNavOpen} toggleNav={handleClose} variant='dark' controls={PANEL_ID} />
+											<MenuIcon isNavOpen={isNavOpen} toggleNav={handleClose} variant={PANEL_ICON} controls={PANEL_ID} />
 										</motion.div>
 
 										<motion.ul

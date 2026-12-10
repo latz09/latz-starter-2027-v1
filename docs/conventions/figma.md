@@ -93,9 +93,22 @@ only, but they are not part of the design-to-code build: a prompt for one means
 the session has drifted. (`export_video` also starts a render job on Figma's
 servers.)
 
+## Results as files (`MAX_MCP_OUTPUT_TOKENS`)
+
+`.claude/settings.json` sets `env` `MAX_MCP_OUTPUT_TOKENS` to `"200"`, so Claude
+Code writes almost every MCP result to a file, and `figma-save` copies it:
+nothing from Figma is ever retyped (the accuracy rule). It is read at launch
+(restart Claude Code after a change) and applies to every MCP server, not only
+Figma. A result with an inline image is cut instead of written to a file, so
+`get_design_context` is always called with `excludeScreenshot: true` and the
+screenshot is a separate `get_screenshot`, saved with
+`npm run figma-save -- get_screenshot` right after. An inline result is never
+saved. Details: `figma-store.md`.
+
 ## Assets
 
 `get_design_context` and `download_assets` return temporary asset URLs
 (`https://www.figma.com/api/mcp/asset/<id>/<file>.<ext>`, 7 days). Download them
 with `npm run figma-asset -- <url> public/<path>` (`scripts.md`), never with curl,
-and never use the URL as an image source.
+and never use the URL as an image source. `get_screenshot` URLs (same host,
+short-lived) go into the store with `figma-save -- get_screenshot` instead.

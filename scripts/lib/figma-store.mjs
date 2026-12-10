@@ -6,7 +6,8 @@
 //   docs/figma-cache/raw/<key>.xml          get_metadata, as received
 //   docs/figma-cache/raw/<key>.meta.json    its meta (tool, link, readAt, complete)
 //   docs/figma-cache/raw/file.txt           get_metadata with no node (the page list)
-//   docs/figma-cache/<key>/                 get_design_context: NN.txt blocks, screenshot.png, meta.json
+//   docs/figma-cache/<key>/                 get_design_context: NN.txt blocks, meta.json;
+//                                           screenshot.png from get_screenshot
 //   docs/figma-cache/frames/<key>.md        reading view, made by npm run figma-frames
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -20,6 +21,24 @@ export const FRAMES = `${STORE}/frames`;
 
 // The store name for a get_metadata call with no node (the file's page list).
 export const FILE_KEY = 'file';
+
+// Figma MCP asset URLs (figma-asset, figma-save get_screenshot). Host and path
+// taken from real results: get_design_context (Dec 9, 2026) and get_screenshot
+// (Dec 10, 2026): https://www.figma.com/api/mcp/asset/<id>...
+export const ASSET_HOST = 'www.figma.com';
+export const ASSET_PATH_PREFIX = '/api/mcp/asset/';
+export function isFigmaAssetUrl(u) {
+	let url;
+	try {
+		url = u instanceof URL ? u : new URL(String(u));
+	} catch {
+		return false;
+	}
+	return url.protocol === 'https:' && url.hostname === ASSET_HOST && url.pathname.startsWith(ASSET_PATH_PREFIX);
+}
+
+// The screenshot get_screenshot saves next to a node's get_design_context blocks.
+export const screenshotPath = (key) => `${STORE}/${key}/screenshot.png`;
 
 // A node id as the MCP returns it: 12:34, a canvas 0:1, an instance child
 // I12:34;5:6 (T-prefixed ids too). The MCP also accepts 12-34.

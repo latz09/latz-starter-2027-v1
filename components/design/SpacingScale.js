@@ -1,6 +1,7 @@
 // components/design/SpacingScale.js
 import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from '@/tailwind.config.js';
+import { siteTone } from '@/data/config/theme';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
@@ -19,18 +20,18 @@ const SpacingScale = () => {
 				{allSpacing.map((space) => (
 					<div
 						key={space.key}
-						className='border border-dark/20 rounded p-1'
+						className={`border ${siteTone.border} rounded p-1`}
 					>
 						<div className='flex items-center justify-between mb-0.5'>
 							<div>
-								<p className='font-semibold'>Space {space.key}</p>
-								<p className='text-[0.875rem] text-dark/60'>{space.value}</p>
-								<p className='text-[0.75rem] font-mono text-dark/50'>
+								<p className={`font-semibold ${siteTone.text}`}>Space {space.key}</p>
+								<p className={`text-[0.875rem] ${siteTone.muted}`}>{space.value}</p>
+								<p className={`text-[0.75rem] font-mono ${siteTone.muted}`}>
 									p-{space.key} or m-{space.key}
 								</p>
 							</div>
 						</div>
-						<div className='bg-dark/10 h-[1.5rem] relative'>
+						<div className={`${siteTone.track} h-[1.5rem] relative`}>
 							<div
 								className='bg-primary h-full'
 								style={{ width: space.value }}

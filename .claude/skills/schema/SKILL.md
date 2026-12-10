@@ -173,7 +173,8 @@ page files to match the real queries:
   Do not recreate it on Home or link to it from anywhere else: `/design`'s own
   link disappears when the folder is removed at launch.
 - Update `DARK_NAV_ROUTES` in `data/config/navigation.js` only if the design
-  shows a dark-hero route. Ask if unsure.
+  shows a dark-hero route on a light site (a dark site has the dark nav
+  everywhere already: `siteTheme`, set by `/theme`). Ask if unsure.
 
 Run `npm run build` and `npm run lint`. Fix what breaks. Then finish with: what was created, anything flagged, and what Jordan should check on localhost (each route loads, Studio shows the new documents, Presentation tool opens each page). Then the seed step, which is Jordan's:
 

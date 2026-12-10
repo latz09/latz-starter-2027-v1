@@ -250,12 +250,29 @@ function genAspectRatio(t) {
 	return entries.map(([k, v]) => `\t\t\t\t${/^[a-z][a-z0-9]*$/.test(k) ? k : `'${k}'`}: '${v}',`).join('\n');
 }
 
+// Light or dark site (spec 16 B5): tokens.siteTheme, 'light' when absent.
+const siteMode = (t) => (t.siteTheme === 'dark' ? 'dark' : 'light');
+
 function genThemeColors(t) {
-	flags.push(`--heading-color = ${t.headingColor}, --accent-color = ${t.accentColor}.`);
+	const bg = siteMode(t); // the page background slot: light or dark
+	flags.push(`--heading-color = ${t.headingColor}, --accent-color = ${t.accentColor}, --site-bg = ${bg} (siteTheme ${siteMode(t)}).`);
+	const ratio = contrast(normHex(t.colors[t.headingColor].hex), normHex(t.colors[bg].hex));
+	if (ratio < 4.5) {
+		flags.push(
+			`${c.red('Heading color')} ${t.headingColor} on the ${bg} page background is ${ratio.toFixed(2)}:1, below 4.5:1. ` +
+				`Check headingColor and siteTheme in tokens.json.`,
+		);
+	}
 	return (
 		`\t--heading-color: theme('colors.${t.headingColor}');\n` +
-		`\t--accent-color: theme('colors.${t.accentColor}');`
+		`\t--accent-color: theme('colors.${t.accentColor}');\n` +
+		`\t--site-bg: theme('colors.${bg}');`
 	);
+}
+
+// data/config/theme.js siteTheme.mode: navigation, mobile panel, siteTone read it.
+function genSiteTheme(t) {
+	return `\tmode: '${siteMode(t)}',`;
 }
 
 function genHeadings(t) {
@@ -638,6 +655,7 @@ function initTokens() {
 		colors: Object.fromEntries(SLOTS.map((s) => [s, { name: '', hex: '#000000' }])),
 		headingColor: 'dark',
 		accentColor: 'secondary',
+		siteTheme: 'light',
 		fonts: {
 			heading: { family: '', source: 'google', fallback: 'sans', italic: false },
 			body: null,
@@ -672,6 +690,8 @@ function apply() {
 		['app/globals.css', 'textClasses', genTextClasses(tokens)],
 		['app/layout.js', 'fontImport', genFontImport(tokens)],
 		['data/config/theme.js', 'themePreview', genThemePreview(tokens)],
+		// Optional: projects made before 1.8.0 have no siteTheme region (a dark site needs it).
+		['data/config/theme.js', 'siteTheme', genSiteTheme(tokens), { optional: true, needed: siteMode(tokens) === 'dark' }],
 		// Optional: projects made before 1.7.2 have no emailColors region.
 		['data/config/theme.js', 'emailColors', genEmailColors(tokens), { optional: true }],
 	];
@@ -692,6 +712,11 @@ function apply() {
 			fail(`${file}: missing /* @gen:${region} */ markers. Was it hand-edited? Restore them or re-clone the file from the starter.`);
 		}
 		byFile.set(file, { ...current, text: replaceRegion(current.text, region, body) });
+	}
+
+	// Projects made before 1.8.0 paint the body with @apply bg-light, not --site-bg.
+	if (siteMode(tokens) === 'dark' && !/background-color:\s*var\(--site-bg\)/.test(byFile.get('app/globals.css').text)) {
+		warn(`app/globals.css: the body rule doesn't use var(--site-bg), so the dark page background is NOT applied. Copy the starter's body rule.`);
 	}
 
 	for (const [file, { text, eol }] of byFile) {

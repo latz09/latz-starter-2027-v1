@@ -4,14 +4,16 @@
 // (theme, schema, seed, sections, settings, launch) is START-HERE, served in
 // dev at /start-here. Update this list if the template's config surface changes.
 
+import { siteTone } from '@/data/config/theme';
+
 const CHECKLIST = [
 	{
 		task: 'Set nav height and hero spacing for this design (by hand: Claude leaves these alone)',
 		location: 'app/globals.css (--nav-h, --hero-pt)',
 	},
 	{
-		task: 'Routes that need a light-on-dark nav',
-		location: 'data/config/navigation.js (DARK_NAV_ROUTES)',
+		task: 'Routes that need a light-on-dark nav (a dark site has it everywhere: siteTheme, set by /theme)',
+		location: 'data/config/navigation.js (DARK_NAV_ROUTES, DARK_NAV_EVERYWHERE)',
 	},
 	{
 		task: 'Replace the site logo (both versions)',
@@ -35,14 +37,14 @@ const ProjectChecklist = () => {
 				(dev only, from <code>START-HERE.html</code>). Below are the few items it
 				doesn&apos;t cover.
 			</p>
-			<div className='rounded border border-dark/10 shadow-soft overflow-hidden'>
+			<div className={`rounded border ${siteTone.border} shadow-soft overflow-hidden`}>
 				<table className='w-full text-left border-collapse'>
 					<thead>
-						<tr className='bg-dark/[0.03] border-b border-dark/10'>
-							<th className='text-caption uppercase tracking-wide text-dark/50 px-1.5 py-1'>
+						<tr className={`${siteTone.track} border-b ${siteTone.border}`}>
+							<th className={`text-caption uppercase tracking-wide ${siteTone.muted} px-1.5 py-1`}>
 								Task
 							</th>
-							<th className='text-caption uppercase tracking-wide text-dark/50 px-1.5 py-1'>
+							<th className={`text-caption uppercase tracking-wide ${siteTone.muted} px-1.5 py-1`}>
 								Location
 							</th>
 						</tr>
@@ -53,7 +55,7 @@ const ProjectChecklist = () => {
 								key={index}
 								className={
 									index !== CHECKLIST.length - 1
-										? 'border-b border-dark/10'
+										? `border-b ${siteTone.border}`
 										: ''
 								}
 							>
@@ -61,7 +63,7 @@ const ProjectChecklist = () => {
 									{task}
 								</td>
 								<td className='px-1.5 py-1 align-center'>
-									<code className='text-dark/70'>{location}</code>
+									<code className={siteTone.muted}>{location}</code>
 								</td>
 							</tr>
 						))}

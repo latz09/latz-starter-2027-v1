@@ -53,6 +53,45 @@ export const themePreview = {
 	/* @gen:themePreview end */
 };
 
+// Light or dark site (spec 16 B5). `npm run theme` writes `mode` from
+// tokens.json `siteTheme` (and --site-bg in app/globals.css, the body
+// background). A dark site gets the dark nav on every page (DARK_NAV_EVERYWHERE
+// in data/config/navigation.js), the dark mobile panel, and dark surfaces in
+// the contact form, modals and /design previews. Theming by hand: set `mode`
+// here AND --site-bg in globals.css.
+export const siteTheme = {
+	/* @gen:siteTheme start */
+	mode: 'light',
+	/* @gen:siteTheme end */
+};
+export const IS_DARK_SITE = siteTheme.mode === 'dark';
+
+// Surfaces and text that follow the site's mode, as color-slot classes written
+// out in full (Tailwind can't see class names built at runtime). Text styled
+// by .text-* classes or headings already follows --heading-color; these are for
+// the backgrounds, borders and muted text around it.
+export const siteTone = IS_DARK_SITE
+	? {
+			surface: 'bg-dark', // page-coloured panel (modal, mobile menu)
+			card: 'bg-dark', // box on the page (form fields, /design cards): solid, so a select's native options stay readable
+			overlay: 'bg-dark/80', // full-screen veil behind an overlay
+			text: 'text-light',
+			muted: 'text-light/60',
+			border: 'border-light/20',
+			borderHover: 'hover:border-light/40',
+			track: 'bg-light/10', // faint fill behind a bar (/design spacing scale)
+		}
+	: {
+			surface: 'bg-light',
+			card: 'bg-white',
+			overlay: 'bg-light/80',
+			text: 'text-dark',
+			muted: 'text-dark/60',
+			border: 'border-dark/20',
+			borderHover: 'hover:border-dark/40',
+			track: 'bg-dark/10',
+		};
+
 // Colors of the notification and auto-response emails (data/config/contact.js
 // reads them). Email clients can't use the site's CSS, so these are hexes,
 // written by `npm run theme` from the same tokens: background = light, text =

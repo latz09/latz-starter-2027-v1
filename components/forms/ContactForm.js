@@ -5,9 +5,12 @@
 //
 // Starter styling is deliberately plain. Restyle per client against the
 // actual design, keeping the structure (grid, success/reset button) intact.
+// Field surfaces and borders come from siteTone (data/config/theme.js), so typed
+// text (.text-paragraph, the heading color) stays visible on a dark site.
 
-const baseInputClasses =
-	'w-full px-1 py-0.75 border border-dark/20 rounded bg-white text-paragraph focus:outline-none focus:border-secondary transition-all duration-300';
+import { siteTone } from '@/data/config/theme';
+
+const baseInputClasses = `w-full px-1 py-0.75 border ${siteTone.border} rounded ${siteTone.card} text-paragraph focus:outline-none focus:border-secondary transition-all duration-300`;
 
 // Field types that span both columns at lg+: a textarea looks cramped at
 // half width, and a radio group's option count rarely fits one column.
@@ -63,7 +66,7 @@ const renderField = (field, formData, handleInputChange) => {
 								className={`flex items-center gap-0.5 px-1 py-0.5 border rounded text-caption cursor-pointer transition-colors duration-200 ${
 									isSelected
 										? 'border-secondary bg-secondary/10'
-										: 'border-dark/20 hover:border-dark/40'
+										: `${siteTone.border} ${siteTone.borderHover}`
 								}`}
 							>
 								<input
@@ -196,7 +199,7 @@ const ContactForm = ({
 			{error && (
 				<p
 					role='alert'
-					className='mt-1 p-1 rounded border border-dark/20 text-caption text-dark/70 bg-white'
+					className={`mt-1 p-1 rounded border ${siteTone.border} text-caption ${siteTone.text} ${siteTone.card}`}
 				>
 					{error}
 				</p>

@@ -15,8 +15,8 @@ const DARK_BUTTONS = [
 const ButtonPreviews = () => {
 	return (
 		<div className='max-w-5xl mx-auto px-2 py-3 space-y-2'>
-			{/* Light background group */}
-			<div className='rounded border border-dark/10 shadow-soft overflow-hidden'>
+			{/* Light background group: bg-light set explicitly so it stays light on a dark site */}
+			<div className='rounded bg-light border border-dark/10 shadow-soft overflow-hidden'>
 				<p className='text-caption uppercase tracking-wide text-dark/50 px-2 pt-1.5'>
 					On Light Background
 				</p>

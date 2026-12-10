@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { siteTone } from '@/data/config/theme';
 
 const backdropVariants = {
 	visible: { opacity: 1 },
@@ -72,7 +73,7 @@ const BaseModal = ({
 
 					{/* Modal panel */}
 					<motion.div
-						className={`relative z-10 w-full max-w-xl mx-auto rounded bg-light p-6 shadow-lifted ${className}`}
+						className={`relative z-10 w-full max-w-xl mx-auto rounded ${siteTone.surface} p-6 shadow-lifted ${className}`}
 						variants={modalVariants}
 						initial='hidden'
 						animate='visible'

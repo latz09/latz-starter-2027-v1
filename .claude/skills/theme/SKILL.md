@@ -81,9 +81,11 @@ instead). No motion rules here: motion is built per project (Jordan, Dec 9, 2026
    Read the whole view or the raw XML). It shows the guide's parts and their
    node ids.
 2. **Values:** `docs/figma-cache/<node>/` (design context). Missing:
-   `get_design_context` on the style guide node, or per part (colours, type,
-   buttons) when the whole guide is sparse or too large; save each with
-   `npm run figma-save -- get_design_context <node> <sources...>`. Read the saved
+   `get_design_context` with `excludeScreenshot: true` on the style guide node,
+   or per part (colours, type, buttons) when the whole guide is sparse or too
+   large; save each from the file Claude Code wrote with
+   `npm run figma-save -- get_design_context <node> <source>` (an inline result
+   is never saved: read a smaller part). Read the saved
    blocks by Grep (`#[0-9A-Fa-f]{6}`, `font-family`, `font-size`, `font-weight`,
    `line-height`, `letter-spacing`, `uppercase`, `italic`, `rounded`), never whole.
 3. **Full tier only:** `get_variable_defs` on the style guide node. When it
@@ -125,6 +127,12 @@ letter-spacing to `em`).
   which `/design` shows.
 - `headingColor`, `accentColor`: which slot drives `--heading-color` (normally
   `dark`) and `--accent-color` (default `secondary`).
+- `siteTheme`: `"light"` (default) or `"dark"`: **dark when the guide's pages
+  sit on its dark colour** (the page frames' background is the `dark` slot, or
+  the guide says so). A dark site normally has `headingColor: "light"`; the
+  script flags a heading colour under 4.5:1 on the page background. It gives the
+  site the dark nav on every page, the dark mobile panel and dark form, modal
+  and `/design` surfaces. Not sure? Ask Jordan; don't guess.
 - `fonts.heading` / `fonts.body` (`null` for a single typeface): `{ "family",
   "source", "fallback": "sans"|"serif"|"mono" }`. **Source:**
   - `google`: on Google Fonts (next/font/google).
@@ -167,7 +175,8 @@ screenshots), the slot mapping, single vs split font and each font's source,
 which styles map to which classes, added spacing keys and aspect ratios, the
 one-off sizes that snap, aliases, and Figma calls used. Colour wording: from
 Figma, say the hexes are exact and only the mapping needs checking; from
-screenshots, ask Jordan to check the hexes. **Stop and wait** for Jordan.
+screenshots, ask Jordan to check the hexes. Say whether the site is light or
+dark and why. **Stop and wait** for Jordan.
 
 ## Step 3: Run the script
 
@@ -180,9 +189,10 @@ After approval:
    is missing (a rerun with the files present downloads nothing), regenerates
    the `/* @gen:* */` regions of `tailwind.config.js` (colours, fonts, radius,
    added spacing, aspect ratios), `app/globals.css` (headings with their own
-   style and case, the `.text-*` classes, `.text-h1`…`.text-h6`), `app/layout.js`
-   (`next/font/google` or `next/font/local`) and `data/config/theme.js` (the
-   `/design` preview and the contact emails' `emailColors`), and prints flags.
+   style and case, the `.text-*` classes, `.text-h1`…`.text-h6`, the
+   `--site-bg` page background), `app/layout.js` (`next/font/google` or
+   `next/font/local`) and `data/config/theme.js` (the `/design` preview,
+   `siteTheme.mode` and the contact emails' `emailColors`), and prints flags.
    Read the flags back to Jordan. If it fails, fix `tokens.json` and re-run; it
    is deterministic and safe to re-run.
 

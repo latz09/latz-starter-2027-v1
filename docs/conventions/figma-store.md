@@ -10,8 +10,8 @@ original stays next to it. Layout of the folder: `docs/figma-cache/README.md`.
 1. **Store first.** Before a Figma call, look for the entry: `raw/<node>.xml`
    (metadata), `<node>/` (design context), `frames/<node>.md` (reading view).
    Call Figma only for what is missing.
-2. **Save every page-level `get_metadata` and every `get_design_context`**, once,
-   with `npm run figma-save` (below). Per page frame (`<Page>-Desktop`,
+2. **Save every page-level `get_metadata`, every `get_design_context` and every
+   `get_screenshot`**, once, with `npm run figma-save` (below). Per page frame (`<Page>-Desktop`,
    `<Page>-Mobile`), or a whole Figma page (canvas) when mapping pages.
 3. **Never edit or condense an entry.** Not the raw file, not a block, not
    `meta.json`. A wrong or stale entry is refreshed, never fixed by hand.
@@ -28,22 +28,37 @@ original stays next to it. Layout of the folder: `docs/figma-cache/README.md`.
 
 ## Saving exactly
 
-Use the most exact path available, and say which one in the STOP report:
+**Figma results are saved only by copying the file Claude Code wrote.** The
+starter's `.claude/settings.json` sets `MAX_MCP_OUTPUT_TOKENS` to `200`, so
+Claude Code writes almost every result to a file ("Output has been saved to
+...tool-results/...txt") instead of showing it inline. Pass that file to
+`figma-save` as it is: a JSON array of `{ type, text }` blocks, unwrapped by a
+fixed rule (below). Nothing is retyped.
 
-- **Claude Code wrote the result to a file** (a large result: "Output has been
-  saved to ...tool-results/...txt"). Pass that file to `figma-save` as it is.
-  The file is a JSON array of `{ type, text }` blocks; `figma-save` unwraps it
-  by a fixed rule (below). Nothing is retyped.
-- **The result came inline.** Save it with **one verbatim Write** to the
-  scratchpad (one Write per text block, in order), never edited afterwards,
-  then `figma-save --inline` copies it in. A screenshot Claude Code saved as a
-  PNG (`[Image: source: ...png]`) is passed as a file.
+- **`get_design_context` is always called with `excludeScreenshot: true`.** A
+  result that carries an inline image is not written to a file: Claude Code cuts
+  it at the cap and drops the image (tested Dec 10, 2026: the home section
+  `117:1299` came back cut at ~200 tokens). Without the image the same call came
+  back as a file, all 5 blocks.
+- **The screenshot is a separate `get_screenshot` call**, saved with
+  `figma-save -- get_screenshot` right after it (its URL is short-lived). Save
+  the node's design context first: the PNG joins that entry.
+- **An inline result is never saved.** If one still arrives inline (or cut), read
+  a smaller node (a section frame instead of the page) or report it. The old
+  path (a verbatim Write, then `--inline`) is retired; `--inline` stays in the
+  script only for results saved that way before 1.8.0.
+- **The 200 cap applies to every MCP server** in the project (Figma, the editor's
+  diagnostics...), not only Figma: Claude Code has one setting for all of them,
+  read at launch. Small results from other servers land as files too; that is
+  the price of never retyping a Figma result. Restart Claude Code after changing
+  it.
 
 ```
-npm run figma-save -- get_metadata <node> <source> [--inline] [--link <url>]
-npm run figma-save -- get_metadata file <source> --inline          (no node: the page list)
-npm run figma-save -- get_design_context <node> <src1> <src2>... <screenshot.png> [--inline]
-npm run figma-save -- get_variable_defs <node> <source> [--inline]   (Full tier, /theme)
+npm run figma-save -- get_metadata <node> <source> [--link <url>]
+npm run figma-save -- get_metadata file <source>                    (no node: the page list)
+npm run figma-save -- get_design_context <node> <source>            (called with excludeScreenshot)
+npm run figma-save -- get_screenshot <node> <source>                (right after; the entry above must exist)
+npm run figma-save -- get_variable_defs <node> <source>             (Full tier, /theme)
 ```
 
 Fixed rules in `figma-save`:
@@ -52,23 +67,32 @@ Fixed rules in `figma-save`:
   nothing between (how Claude Code shows them inline: the tool note follows
   `</frame>` directly). The page list (no node) → `raw/file.txt`: it is plain
   text, not XML.
-- `get_design_context`: each text block, in order → `01.txt`, `02.txt`...;
-  each image → `screenshot.png` (`screenshot-2.png`...).
+- `get_design_context`: each text block, in order → `01.txt`, `02.txt`...
+- `get_screenshot`: block 1 of the result file is JSON; its `image_url` is the
+  URL. It must be `https://www.figma.com/api/mcp/asset/...` (the host the real
+  results use; `ASSET_HOST` in `scripts/lib/figma-store.mjs`, shared with
+  `figma-asset`), and every redirect hop is checked the same way. The download
+  must start with the PNG signature or nothing is written (a content-type other
+  than `image/png` only warns). → `<node>/screenshot.png`; the node's
+  `meta.json` gets `screenshot: true` and `screenshotAt`, and the PNG is added to
+  `files`. Refused when the node has no `get_design_context` entry yet.
 - `get_variable_defs`: one source → `vars/<node>.txt` + `vars/<node>.meta.json`;
   text blocks joined with nothing between. `figma-refresh` removes it with the
   node's other entries.
 - `meta.json` (`raw/<node>.meta.json`, `<node>/meta.json`): tool, node, link,
-  `readAt`, `complete`, `savedFrom` (`file` / `inline` per source), files.
+  `readAt`, `complete`, `savedFrom` (`file` / `inline` per source), files;
+  design-context entries also `screenshot`, `screenshotAt`.
   Schema: `docs/schemas/figma-cache-meta.schema.json`; `check` validates it.
 - `--link` defaults to `docs/figma.json` `file` + `?node-id=`.
 - An existing entry is never overwritten without `--force`: refresh first.
 
 ## Truncation
 
-Claude Code caps MCP output (`MAX_MCP_OUTPUT_TOKENS`). Above the cap it usually
-saves the whole result to a file instead (tested Dec 9, 2026: a 168,732-character
-canvas came back whole, not cut). If a result **does** show a truncation notice,
-or stops mid-tree:
+Claude Code caps MCP output (`MAX_MCP_OUTPUT_TOKENS`, `200` here). Above the cap
+it saves a text-only result whole to a file (tested Dec 9, 2026: a
+168,732-character canvas came back whole, not cut); a result with an inline image
+is cut instead (hence `excludeScreenshot`). If a result **does** show a
+truncation notice, or stops mid-tree:
 
 - save it with `--incomplete` (`complete: false`); `figma-save` refuses to save
   metadata as complete when its XML root never closes;

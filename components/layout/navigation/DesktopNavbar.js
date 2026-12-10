@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { trackCtaClick } from '@/utils/insights/track';
 import Logo from '@/components/lib/Logo';
-import { DARK_NAV_ROUTES } from '@/data/config/navigation';
+import { isDarkNav } from '@/data/config/navigation';
 
 const DesktopNavbar = ({ navLinks, logoUrl, siteName }) => {
 	const pathname = usePathname();
-	const isDark = DARK_NAV_ROUTES.includes(pathname);
+	const isDark = isDarkNav(pathname);
 	const mainLinks = navLinks.filter((link) => !link.isButton);
 	const contactLink = navLinks.find((link) => link.isButton);
 

@@ -39,6 +39,14 @@
 			"minItems": 1,
 			"items": { "type": "string", "pattern": "^docs/figma-cache/" }
 		},
+		"screenshot": {
+			"description": "get_design_context entries only: true once npm run figma-save -- get_screenshot has saved the node's screenshot.png (get_design_context is called with excludeScreenshot; the screenshot is a separate call).",
+			"type": "boolean"
+		},
+		"screenshotAt": {
+			"description": "When the screenshot was saved.",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/dateTime" }]
+		},
 		"note": { "type": "string" }
 	},
 	"required": ["schemaVersion", "id", "tool", "node", "link", "readAt", "complete", "savedFrom", "files"],

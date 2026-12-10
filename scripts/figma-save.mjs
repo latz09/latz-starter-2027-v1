@@ -9,11 +9,22 @@
 //   get_metadata file <source>          -> raw/file.txt (the page list, no node)
 //   get_design_context 12:34 <src>...   -> 12-34/01.txt, 02.txt, ..., screenshot.png, meta.json
 //   get_variable_defs 87:594 <source>   -> vars/87-594.txt + vars/87-594.meta.json (Full tier, /theme)
+//   get_screenshot 12:34 <source>       -> 12-34/screenshot.png, added to 12-34/meta.json
+//
+// get_design_context is always called with excludeScreenshot (an inline image
+// makes Claude Code cut the result instead of writing it to a file); the
+// screenshot is a separate get_screenshot call, saved right after it (the URL
+// is short-lived). Fixed rule: block 1 of the result file is JSON, its
+// image_url is the URL; it must be https://www.figma.com/api/mcp/asset/... and
+// every redirect is checked the same way; the download must start with the PNG
+// signature (a content-type other than image/png only warns). The node's
+// get_design_context entry must be saved first.
 //
 // A source is either a file Claude Code wrote the result to (a JSON array of
 // { type, text } blocks: unwrapped by a fixed rule, see below) or a file holding
-// one verbatim Write of an inline result (pass --inline; a PNG is always taken as
-// a file Claude Code wrote). Fixed rules, no judgment:
+// one verbatim Write of an inline result (--inline: retired in 1.8.0, kept only
+// for entries saved that way before; a PNG is always taken as a file Claude Code
+// wrote). Fixed rules, no judgment:
 //   - get_metadata: one source; its text blocks are joined with nothing between
 //     (how Claude Code shows them inline). Refused as complete when the XML root
 //     never closes (a cut result): save it with --incomplete instead.
@@ -25,19 +36,36 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseArgs, ok, info, fail } from './lib/args.mjs';
-import { FILE_KEY, contextDir, figmaFileLink, isNodeId, nodeFileKey, rawMetaPath, rawPath, toNodeId, varsMetaPath, varsPath } from './lib/figma-store.mjs';
+import { parseArgs, ok, info, warn, fail } from './lib/args.mjs';
+import {
+	ASSET_HOST,
+	ASSET_PATH_PREFIX,
+	FILE_KEY,
+	contextDir,
+	figmaFileLink,
+	isFigmaAssetUrl,
+	isNodeId,
+	nodeFileKey,
+	rawMetaPath,
+	rawPath,
+	screenshotPath,
+	toNodeId,
+	varsMetaPath,
+	varsPath,
+} from './lib/figma-store.mjs';
 import { validateFile } from './lib/validate.mjs';
 import { parseMetadata } from './lib/figma-xml.mjs';
 
-const TOOLS = ['get_metadata', 'get_design_context', 'get_variable_defs'];
+const TOOLS = ['get_metadata', 'get_design_context', 'get_variable_defs', 'get_screenshot'];
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const MAX_REDIRECTS = 5;
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
 const [tool, nodeArg, ...sources] = args._;
 
 if (!TOOLS.includes(tool) || !nodeArg || sources.length === 0) {
 	fail(
-		'Usage: npm run figma-save -- <get_metadata | get_design_context | get_variable_defs> <node | file> <source>... [--link <url>] [--inline] [--incomplete] [--note <text>] [--force]',
+		'Usage: npm run figma-save -- <get_metadata | get_design_context | get_variable_defs | get_screenshot> <node | file> <source>... [--link <url>] [--inline] [--incomplete] [--note <text>] [--force]',
 	);
 }
 
@@ -46,6 +74,93 @@ if (isFile && tool !== 'get_metadata') fail('"file" (the page list) is only for 
 if (!isFile && !isNodeId(nodeArg)) fail(`Not a Figma node id: ${nodeArg} (e.g. 12:34, I12:34;5:6)`);
 const node = isFile ? null : toNodeId(nodeArg);
 const key = isFile ? FILE_KEY : nodeFileKey(node);
+
+// ── get_screenshot: download the PNG into the node's design-context entry ────
+async function saveScreenshot() {
+	if (sources.length !== 1) fail('get_screenshot takes one source.');
+	if (args.inline) fail('get_screenshot is saved only from the file Claude Code wrote (never --inline): the URL is taken out by a fixed rule.');
+	const [src] = sources;
+	if (!existsSync(src)) fail(`Source not found: ${src}`);
+
+	// Fixed rule: block 1 is text holding JSON; its image_url is the URL.
+	let parsed;
+	try {
+		parsed = JSON.parse(readFileSync(src, 'utf8'));
+	} catch {
+		fail(`${src} is not a Claude Code result file (a JSON array of { type, text }).`);
+	}
+	const first = Array.isArray(parsed) ? parsed[0] : null;
+	if (first?.type !== 'text' || typeof first.text !== 'string') fail(`${src}: block 1 is not text. Nothing saved.`);
+	let shot;
+	try {
+		shot = JSON.parse(first.text);
+	} catch {
+		fail(`${src}: block 1 is not JSON. Nothing saved.`);
+	}
+	const rawUrl = shot?.image_url;
+	if (typeof rawUrl !== 'string') fail(`${src}: block 1 has no image_url. Nothing saved.`);
+	if (!isFigmaAssetUrl(rawUrl)) fail(`Not a Figma asset URL: only https://${ASSET_HOST}${ASSET_PATH_PREFIX}... is accepted. Nothing saved.`);
+
+	// The node's get_design_context entry must exist; the PNG joins it.
+	const metaRel = `${contextDir(key)}/meta.json`;
+	const metaFile = path.join(root, metaRel);
+	if (!existsSync(metaFile)) {
+		fail(`No get_design_context entry for ${node} (${metaRel}). Save it first (called with excludeScreenshot), then call get_screenshot again.`);
+	}
+	const meta = JSON.parse(readFileSync(metaFile, 'utf8'));
+	if (meta.tool !== 'get_design_context') fail(`${metaRel} is not a get_design_context entry. Nothing saved.`);
+	const shotRel = screenshotPath(key);
+	const shotFile = path.join(root, shotRel);
+	if (existsSync(shotFile) && !args.force) fail(`Already in the store: ${shotRel}\n  Refresh first (npm run figma-refresh -- ${nodeArg}) or pass --force.`);
+
+	// Download now (the URL is short-lived). Every redirect hop is checked like the first URL.
+	let url = new URL(rawUrl);
+	let res;
+	for (let hop = 0; ; hop++) {
+		try {
+			res = await fetch(url, { redirect: 'manual' });
+		} catch (err) {
+			fail(`Download failed: ${err.message}`);
+		}
+		if (res.status < 300 || res.status >= 400) break;
+		const location = res.headers.get('location');
+		if (!location) fail(`Download failed: HTTP ${res.status} with no Location.`);
+		if (hop >= MAX_REDIRECTS) fail(`Download failed: more than ${MAX_REDIRECTS} redirects.`);
+		url = new URL(location, url);
+		if (!isFigmaAssetUrl(url)) fail(`Redirected off the Figma asset host (to ${url.hostname}). Nothing saved.`);
+	}
+	if (!res.ok) {
+		const hint = res.status === 404 || res.status === 403 ? ' The URL has probably expired: call get_screenshot again and save it right away.' : '';
+		fail(`Download failed: HTTP ${res.status}.${hint}`);
+	}
+	const bytes = Buffer.from(await res.arrayBuffer());
+	if (bytes.length < PNG_SIGNATURE.length || !bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
+		fail('The download is not a PNG (no PNG signature). Nothing saved.');
+	}
+	const type = res.headers.get('content-type') || 'none';
+	if (!type.toLowerCase().startsWith('image/png')) warn(`content-type is ${type}, not image/png (the PNG signature checks out, so it is saved).`);
+
+	writeFileSync(shotFile, bytes);
+	const already = meta.files.includes(shotRel);
+	const next = {
+		...meta,
+		savedFrom: already ? meta.savedFrom : [...meta.savedFrom, 'file'],
+		files: already ? meta.files : [...meta.files, shotRel],
+		screenshot: true,
+		screenshotAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+	};
+	writeFileSync(metaFile, `${JSON.stringify(next, null, '\t')}\n`);
+	const check = validateFile(root, metaRel, 'figma-cache-meta.schema.json');
+	if (!check.ok) fail(`${metaRel} fails its schema: ${check.errors.map((e) => `${e.path} ${e.message}`).join('; ')}`);
+	ok(`${shotRel}  ${bytes.length.toLocaleString('en-US')} bytes`);
+	ok(`${metaRel}  screenshot: true`);
+}
+
+if (tool === 'get_screenshot') {
+	if (isFile) fail('get_screenshot needs a node.');
+	await saveScreenshot();
+	process.exit(0);
+}
 
 // ── Link ─────────────────────────────────────────────────────────────────────
 let link = typeof args.link === 'string' ? args.link : null;
@@ -69,7 +184,7 @@ function readSource(src) {
 	try {
 		parsed = JSON.parse(text);
 	} catch {
-		fail(`${src} is not a Claude Code result file (a JSON array of { type, text }). For an inline result saved with Write, pass --inline.`);
+		fail(`${src} is not a Claude Code result file (a JSON array of { type, text }). Inline results are not saved: read a smaller node (docs/conventions/figma-store.md).`);
 	}
 	if (!Array.isArray(parsed) || parsed.length === 0) fail(`${src}: expected a JSON array of result blocks.`);
 	const blocks = parsed.map((b, i) => {

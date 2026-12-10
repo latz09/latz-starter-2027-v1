@@ -1,5 +1,15 @@
-// Per-project: routes that need light-on-dark nav styling
+import { IS_DARK_SITE } from './theme';
+
+// Per-project: routes that need light-on-dark nav styling (exact paths only:
+// a dynamic route like /blog/[slug] can't be listed, use DARK_NAV_EVERYWHERE).
 export const DARK_NAV_ROUTES = ['/about'];
+
+// Dark nav on every page, dynamic routes included. Follows the site's mode
+// (siteTheme in data/config/theme.js); set it to true by hand for a light site
+// whose nav is dark everywhere.
+export const DARK_NAV_EVERYWHERE = IS_DARK_SITE;
+
+export const isDarkNav = (pathname) => DARK_NAV_EVERYWHERE || DARK_NAV_ROUTES.includes(pathname);
 
 // Placeholder nav links for display/design purposes before this project is
 // wired to the CMS. isButton: true marks the CTA link.
