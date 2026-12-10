@@ -109,7 +109,7 @@ git push -u origin main
 6. **Sanity CORS:** nothing to do, `new-client` added the preview origin at A1. Studio works at `https://<slug>.latzwebdesign.com/latz-studio`.
 7. Optionally enable Web Analytics (page views only on Hobby).
 8. **Deployment Protection:** your choice during dev. If the client reviews the preview, set Vercel Authentication = **Standard Protection** so production (the preview subdomain) is viewable.
-9. **Node:** nothing to set. `package.json` pins `"engines": { "node": "24.x" }` (LTS) and Vercel follows it (Settings → Build and Deployment → Node.js Version shows 24.x). Locally, Node 24 system-wide too: `.npmrc` has `engine-strict=true`, so `npm ci` refuses any other major.
+9. **Node:** nothing to set. `package.json` pins `"engines": { "node": "26.x" }` (LTS, decision 0029) and Vercel follows it (Settings → Build and Deployment → Node.js Version shows 26.x). Locally, Node 26 system-wide too: `.npmrc` has `engine-strict=true`, so `npm ci` refuses any other major.
 10. **Check `/design` on the preview host** ⏳ (first test on a real host): open `https://<slug>.latzwebdesign.com/design`. It must load (colors, type, buttons) and the floating ✦ badge must show, because the preview is a design host (`data/config/designHosts.mjs`). A 404 here means the host gate is wrong: fix it before the client reviews. B5 checks the opposite on the live domain.
 
 The preview is noindexed (`proxy.js`). `npm run check` during dev shows warnings for `DATABASE_URL` / journey store and for the empty `email.fromDomain`. That's expected until A6 and launch.
@@ -302,4 +302,8 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
 - **Vercel Hobby can't show custom events** in the dashboard; they appear once the project is on Pro. Skip B5 step 4 on Hobby.
 - **Integrations don't move with a project transfer:** add Neon after moving to the client's team (B1 → B2).
 - **Vercel Cron Jobs are legacy** (Schedules is in beta). The monthly journey cleanup still runs on Cron Jobs (`vercel.json`); moving to Schedules is planned once it's out of beta.
+- **Node 26** (1.8.0, decision 0029): `npm ci` refuses any other major and `new-client` refuses to start. Install Node 26 LTS system-wide and check `node -v` in PowerShell *and* in Git Bash. On Node 26, HTTP/2 responses in Vercel Functions have an empty `statusText`: read `status`.
+  - **Git Bash shows an older Node than PowerShell:** nvm is loading in Git Bash. Run `nvm alias default system` and open a new terminal.
+  - **`npm -v` shows an old version after a Node install:** an old global npm in `%APPDATA%\npm\node_modules\npm` is taking over. Rename or remove that folder.
+  - **PowerShell says `npm.ps1` cannot be loaded** (Windows): run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 - **`git restore` on an untracked file** fails and cancels the whole command: restore tracked files and `rm` new ones separately.

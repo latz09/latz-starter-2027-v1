@@ -33,7 +33,7 @@ to the starter through `/promote`.
 | # | Decision |
 |---|---|
 | [0001](0001-one-repo-per-client-embedded-studio.md) | One repo per client, Sanity Studio embedded at `/latz-studio` |
-| [0002](0002-stack-and-exact-pins.md) | Stack and exact version pins; what is deliberately not bumped (Node line superseded by 0028) |
+| [0002](0002-stack-and-exact-pins.md) | Stack and exact version pins; what is deliberately not bumped (Node line superseded by 0028, then 0029) |
 | [0003](0003-javascript-only.md) | `.js` only, never `.ts` |
 | [0004](0004-provisioning-with-sanity-cli.md) | `new-client` provisions with the Sanity CLI's scriptable commands; one organization per client |
 | [0005](0005-sanity-tokens.md) | ~~Which code uses which Sanity token~~ Superseded by 0022 |
@@ -59,4 +59,5 @@ to the starter through `/promote`.
 | [0025](0025-client-insights-tracking.md) | Client Insights tracking: first-party, cookieless, journeys in the client's Neon from launch, new session per campaign, 13-month cleanup |
 | [0026](0026-button-styles-module.md) | Button styles live in `buttonStyles.js` (shared with server components), styled by `/theme` from the client's design; tertiary = text link + arrow by default; no kits |
 | [0027](0027-resend-account-on-a-plus-address.md) | One Resend account per client, signed up as the plus address `<user>+<slug>@latzwebdesign.com` (`LATZ_EMAIL_USER`; Resend login + dev test inbox only, no catch-all); test sender in dev; live forms go to the client's inbox |
-| [0028](0028-node-24-pinned.md) | Node pinned to `24.x` (LTS): `engine-strict`, same major locally and on Vercel |
+| [0028](0028-node-24-pinned.md) | ~~Node pinned to `24.x` (LTS)~~ Superseded by 0029 |
+| [0029](0029-node-26-pinned.md) | Node pinned to `26.x` (LTS): `engine-strict`, same major locally and on Vercel; read `status`, never `statusText` |

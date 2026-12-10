@@ -1,7 +1,7 @@
 # 0028. Node is pinned to 24.x
 
-**Status:** Accepted (starter 1.7.2). Supersedes the `engines.node` line of 0002
-(the rest of 0002 stands).
+**Status:** Superseded by 0029 (starter 1.8.0). Was: Accepted (starter 1.7.2).
+Supersedes the `engines.node` line of 0002 (the rest of 0002 stands).
 
 **Decision:** `package.json` has `"engines": { "node": "24.x" }` (Node 24 LTS).
 `.npmrc` keeps `engine-strict=true`, so `npm ci` refuses any other major.

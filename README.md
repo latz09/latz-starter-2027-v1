@@ -27,10 +27,10 @@ This README is the reference; [`START-HERE.html`](START-HERE.html) (`/start-here
 
 ## Requirements
 
-- **Node.js 24 (LTS)**, locally and on Vercel. `package.json` pins `"engines": { "node": "24.x" }`, and `.npmrc` has `engine-strict=true`, so `npm ci` refuses to run on any other major instead of half-installing (decision 0028).
+- **Node.js 26 (LTS)**, locally and on Vercel. `package.json` pins `"engines": { "node": "26.x" }`, and `.npmrc` has `engine-strict=true`, so `npm ci` refuses to run on any other major instead of half-installing (decision 0029). Install trouble (nvm in Git Bash, an old global npm, `npm.ps1`): runbook Gotchas.
   - Check yours: `node -v`
   - **Install it system-wide, not only through nvm.** Claude Code runs its hooks (the lint hook) with the Node on the Windows PATH, not the one nvm selects in Git Bash. On a system Node below 18.18 the hook only says "lint hook skipped"; with no usable Node on the PATH it can't run at all and you see nothing. Check in PowerShell or cmd: `node -v`.
-  - **Vercel note:** Vercel reads `engines.node`, so with `24.x` it builds on Node 24, the same major as your machine. Nothing to set in the Vercel project (runbook A4).
+  - **Vercel note:** Vercel reads `engines.node`, so with `26.x` it builds on Node 26, the same major as your machine. Nothing to set in the Vercel project (runbook A4).
 - **git**
 - **Windows:** works from Git Bash or PowerShell. If `npm ci` / `npm install` prints lots of "tarball data ... seems to be corrupted" or `TAR_ENTRY_ERROR` warnings, your npm cache is corrupted, not the project: run `npm cache clean --force`, delete `node_modules`, and run `npm ci` again.
 - **A Sanity account** (the new-client script logs you in if needed)
