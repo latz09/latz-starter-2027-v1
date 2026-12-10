@@ -71,6 +71,8 @@ npm run new-client -- --name "Client Name" --domain clientdomain.com
 
 The next steps it prints end with: **fill in `docs/build-plan.md`** from the A0 plan.
 
+**Figma (1.8.0):** the client folder has `.mcp.json` (Figma's MCP server, URL only). Open the folder in VS Code, trust it, start Claude Code: it asks to approve the project's `figma` server: **plain Allow** (never "Always allow"). Then `/mcp` → figma → **Authenticate** if it says so (browser sign-in; stored in your user profile, once per machine). Check: Figma's `whoami` runs without a prompt. Read tools are allowed, write tools denied, a few unrelated ones prompt on purpose (`docs/conventions/figma.md`).
+
 ## A2. Local env (`.env.local`) and the client's Resend account ✅
 
 `.env.local` is created by `new-client` in the client's root folder (hidden dot file; open the folder in VS Code). Gitignored. Never paste its values into chat. It already has the Sanity values, `FORM_TOKEN_SECRET`, `CRON_SECRET` and `NEXT_PUBLIC_SITE_URL`.
@@ -118,7 +120,7 @@ The preview is noindexed (`proxy.js`). `npm run check` during dev shows warnings
 
 START-HERE has the detail for each sub-step:
 
-- **A5.1** Put the source material in `docs/` (style guide screenshots in `docs/style-guide/`, the Figma section screenshots, optional overview/wireframe/content draft/brief). `npm run docs` shows what was found.
+- **A5.1** Put the source material in `docs/` (style guide screenshots in `docs/style-guide/`, the Figma section screenshots, optional overview/wireframe/content draft/brief). `npm run docs` shows what was found. Figma is connected from A1 (read-only); images and SVGs from it come down with `npm run figma-asset -- <url> public/<path>`, never curl.
 - **A5.2** `/theme`, then check `localhost:3000/design` (buttons, colors, type).
 - **A5.3** `/schema` (schemas, queries, page files, the seed copy in `docs/seed/`).
 - **A5.4** `npm run seed -- --dry-run`, then `npm run seed` (Jordan).
@@ -284,6 +286,7 @@ Then the off-machine list it prints (Vercel env vars, Deployment Protection, a r
 - The CMS guide (`public/cms-guide.html`) uses the labels the Studio shows (the **Edit Content** tool, the **Leads** list) and must include the **Leads** section: Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads/emails/flyers. Walk the client through it.
 - Resend: the account (login: the plus address `<you>+<slug>@latzwebdesign.com`) belongs to the client. Note it in the hand-off. Its login is not where forms go: they go to the client's inbox (`CLIENT_EMAIL`, B3). If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.
 - Remove the `app/(site)/design/checklist` folder if `check` hasn't made you already: the page and `ProjectChecklist.js` go together, and `/design`'s link to it disappears on the next build. `/design` itself stays: it 404s on the live domain and keeps working on localhost.
+- Optional: delete `.mcp.json` (the Figma server address). It holds no token and does nothing without a Figma sign-in, so leaving it is harmless.
 
 ---
 

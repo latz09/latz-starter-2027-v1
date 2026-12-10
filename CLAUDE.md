@@ -40,6 +40,7 @@ the real one): `npm run seed`, `npm run insights-db`, `npm run email-domain`; st
 - Never push, never deploy, never run `vercel`. Vercel deploys on push and Jordan
   pushes. Commit only when asked.
 - Never read `.env*` files (`.env.example` is fine). Never put tokens in code.
+- **Figma MCP is read-only:** read tools allowed, write tools denied; assets via `npm run figma-asset`, never curl. Split and setup: `docs/conventions/figma.md`.
 - **Seeding is Jordan's step.** Claude may run `npm run seed -- --dry-run ...` (always
   `--dry-run` first, so the one allow rule covers `--dry-run --offline` too) but
   never a real `npm run seed` or `--force`: those write to Sanity and prompt.
@@ -110,7 +111,7 @@ scripts/                  the build scripts (docs/conventions/scripts.md). scrip
 docs/build-plan.md        runbook A0: Standard vs Custom items, data ownership. /schema reads it.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
 docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B6), 10 the 1.7.0 fix list.
-docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form, client-insights, check, upgrades, output-formats.
+docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form, client-insights, check, upgrades, output-formats, figma.
 ```
 
 ## Tailwind guardrails

@@ -34,6 +34,7 @@ line to each):
 - `check.md`: what `npm run check` and `-- --launch` cover, the starter's expected result, dev pages by host
 - `upgrades.md`: what to re-check on a Sanity or next-sanity upgrade
 - `output-formats.md`: markdown for Claude, HTML for people, JSON as the source; schemas, the validator, render scripts
+- `figma.md`: the Figma MCP server's setup, which tools are allowed, denied or unlisted, asset downloads
 
 `schemas/` isn't source material either. It holds the JSON Schema (draft 2020-12)
 for every JSON file type the build writes (decision 0030), the registry

@@ -297,7 +297,7 @@ The starter ships a Claude Code layer. Open the client project in VS Code with C
 | | |
 |---|---|
 | `CLAUDE.md` | Rules Claude follows in every session (working rules, file layout, Tailwind guardrails, data conventions, gotchas), with one pointer line to each on-demand rule file. Add the client's notes to its "Client project" section. |
-| `docs/conventions/` | The rules Claude reads only when a task needs them: scripts, SEO and assets, contact form, Client Insights, `check`, upgrades (see `docs/README.md`). Schema and component rules sit with their skills: `.claude/skills/schema/conventions.md`, `.claude/skills/section/components.md`. New rules go here or in a skill, never as more CLAUDE.md text. |
+| `docs/conventions/` | The rules Claude reads only when a task needs them: scripts, SEO and assets, contact form, Client Insights, `check`, upgrades, output formats, Figma (see `docs/README.md`). Schema and component rules sit with their skills: `.claude/skills/schema/conventions.md`, `.claude/skills/section/components.md`. New rules go here or in a skill, never as more CLAUDE.md text. |
 | `docs/decisions/` | Why the build is the way it is: one short record per decision (`0001`–`0099` from the starter, `0100+` for this client). Read before changing anything structural; supersede a record instead of working around it. |
 | `docs/` | Put the Figma design here (page screenshots, one per section: the only required input). The overview, wireframe, content draft and design brief are optional background; Figma wins where they disagree. See `docs/README.md`. The style guide goes in `docs/style-guide/`. |
 | `/theme` | Reads the style guide in `docs/style-guide/`, writes `tokens.json`, pauses for review, runs `npm run theme` to build the colors and type, then styles the button variants in `components/ui/buttonStyles.js` from the guide's buttons and pauses again. Step one for every client. |
@@ -339,6 +339,7 @@ Daily loop: keep `npm run dev` running in your own terminal and review on localh
 | `npm run insights-db` | Create the Client Insights journey tables in the client's Neon database (reads `DATABASE_URL` from `.env.local`; safe to rerun). `-- --dry-run` prints the SQL |
 | `npm run email:dev` | React Email preview on :3001 |
 | `npm run bump -- <type> "<line>"` | Starter only: version bump + CHANGELOG (used by `/promote`; `--section Added`). Warns if `HANDBOOK.html` misses a skill or npm script |
+| `npm run figma-asset -- <url> <path>` | Download one Figma MCP asset URL into `public/` (Figma asset URLs only, never outside `public/`, `--force` to overwrite) |
 | `node scripts/check-icon.mjs <names>` | Check `@sanity/icons` names exist before importing them |
 | `npm run new-client -- --name "..."` | Starter only: create a client project |
 
