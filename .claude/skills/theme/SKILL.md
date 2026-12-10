@@ -149,10 +149,13 @@ letter-spacing to `em`).
   which `/design` shows.
 - `headingColor`, `accentColor`: which slot drives `--heading-color` (normally
   `dark`) and `--accent-color` (default `secondary`).
-- `bodyColor` (optional): the slot for body text (`--body-color`: text with no
-  heading or `.text-*` class). Leave it out when body text is the usual dark
-  (light on a dark site); set it when the guide's body text has its own colour.
-  The script flags it under 4.5:1 on the page background.
+- `bodyColor` (optional): the slot for body text (`--body-color`: unclassed
+  text and the `.text-paragraph*` / `.text-caption*` classes; headings and the
+  other `.text-*` classes take `--heading-color`). So name the guide's body
+  styles `text-paragraph-*` and its captions `text-caption`. Leave it out when
+  body text is the usual dark (light on a dark site); set it when the guide's
+  body text has its own colour. The script flags it under 4.5:1 on the page
+  background.
 - `siteTheme`: `"light"` (default) or `"dark"`: **dark when the guide's pages
   sit on its dark colour** (the page frames' background is the `dark` slot, or
   the guide says so). A dark site normally has `headingColor: "light"`; the

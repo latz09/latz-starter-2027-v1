@@ -320,7 +320,9 @@ function componentKeys(t) {
 
 function ruleBody(key, style, t, { heroFlow = false } = {}) {
 	const out = [];
-	out.push(`\t\tcolor: var(--heading-color);`);
+	// Paragraph and caption classes are body text (spec 16 B18); everything else
+	// follows the heading colour.
+	out.push(`\t\tcolor: var(${/^text-(paragraph|caption)(-|$)/.test(key) ? '--body-color' : '--heading-color'});`);
 	out.push(`\t\tfont-family: ${fontVarFor(key, t)};`);
 	out.push(`\t\tfont-size: ${clampFor(key, style)};`);
 	out.push(`\t\tfont-weight: ${style.weight};`);

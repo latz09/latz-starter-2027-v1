@@ -62,9 +62,39 @@ Studio.
 | Opening hours | `seoSettings.json` only: `{ "days": ["Monday", ...], "opens": "08:00", "closes": "17:00" }`, 24-hour HH:MM; a closed day is `{ "days": ["Sunday"], "closed": true }`. |
 | Slug | `{ "current": "our-story" }` (the seed adds `_type: "slug"`). |
 | Reference | `{ "_ref": "<document _id>" }` (the seed adds `_type: "reference"`). |
-| Rich text | Not used. Our conventions use paragraph arrays. The seed refuses any empty `{ "_type": "block" }` (no child with text), naming the file, document and field, and writes nothing. Full Portable Text seeding comes later (spec 16 B18). |
+| Rich text | Only for a `richTextField` field: an array of blocks and `bodyImage` objects ("Rich text" below). Everything else is paragraph arrays. |
 | Missing copy | **Omit the key.** Never `""`, never lorem ipsum. Add a `_todo` note so the gap shows up. |
 | Notes | Any other key starting with `_` (`_todo`, `_note`) is a note: ignored by the seed, listed in its output. Only `_todo` is open work (`check` and `report` count it); a `_note` is information, listed but never warned about. |
+
+## Rich text
+
+```json
+"body": [
+  { "_type": "block", "style": "h2", "children": [{ "text": "How we work" }] },
+  {
+    "_type": "block",
+    "markDefs": [{ "_key": "quote", "_type": "link", "href": "/contact" }],
+    "children": [
+      { "text": "Every job starts with a " },
+      { "text": "free quote", "marks": ["quote", "strong"] },
+      { "text": "." }
+    ]
+  },
+  { "_type": "block", "listItem": "bullet", "children": [{ "text": "No deposit" }] },
+  { "_type": "bodyImage", "$image": "docs/seed/images/crew.jpg", "alt": "Crew on a roof", "caption": "A spring tear-off" }
+]
+```
+
+- One block is one paragraph, heading, quote or list item. `_type: "block"` is
+  required; `style` is `normal` (default), `h2`, `h3`, `h4` or `blockquote`.
+- `listItem` is `bullet` or `number`; `level` (default 1) nests it.
+- `marks` is `strong`, `em`, or the `_key` of a link in that block's `markDefs`.
+- The seed adds span `_type` / `_key`, `marks: []` and `markDefs: []`. Anything
+  else on a block (an unknown style, mark or key) is a problem, never dropped.
+- An empty block (no child with text) is refused, naming the file, document and
+  field. Spacing between paragraphs needs no empty blocks.
+- Inline images are skipped like every image: `alt` and `caption` seed, and the
+  image is uploaded into that block in Studio. Until then the site shows nothing there.
 
 ## seoSettings.json: always, business facts only
 
@@ -115,7 +145,7 @@ file (Jordan's decision, never yours). Images are counted and skipped.
 
 **One bad file stops the whole run, by design.** Invalid JSON, a missing
 `_type`/`_id`, a lead, an unknown document type, a bad field name or an empty
-Portable Text block in any file is listed under "Problems in docs/seed/ (nothing
+or malformed Portable Text block in any file is listed under "Problems in docs/seed/ (nothing
 was written)" and nothing is written for any file, so a half-seeded dataset never
 happens. Fix the file, or seed the good ones by name (`npm run seed -- home about`).
 

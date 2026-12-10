@@ -99,7 +99,7 @@ Write or update, then stop for approval:
   (`landing-hero` → group `landingHero`). Singleton pages follow the `conventions.md`
   schema rules: numbered groups with one object field per section, `title` first
   with `initialValue`, `seoField` once at the end, `🔍 SEO` group declared.
-- Paragraph arrays, hotspot on images. A single image carries its alt inside it: `fields: [altField]` (`import { altField } from './partials/altField'`, a warning when the alt is empty). Image arrays stay `{ image, alt }` objects. `Rule.max`/`min` from the design.
+- Paragraph arrays, hotspot on images. A single image carries its alt inside it: `fields: [altField]` (`import { altField } from './partials/altField'`, a warning when the alt is empty). Image arrays stay `{ image, alt }` objects. `Rule.max`/`min` from the design. Long-form copy (subheadings, lists, links, inline images) uses `...richTextField` instead (patterns.md "Rich text").
 - `initialValue` from the final copy in the Figma design (content draft where Figma shows placeholder text).
 - `navigation.js`: `initialValue` listing every page, last link `isButton: true`. Add `children`, `buttonStyle`, `isExternal` only if the design needs them.
 - Collections: `name` camelCase singular, `order` field when order matters and is not a date, `orderings`, meaningful `preview`. File fields: `options: { accept: '.pdf' }`.

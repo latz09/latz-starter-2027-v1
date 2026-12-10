@@ -60,6 +60,26 @@ A page that previews content owned by a page not being built yet (Home previews 
 
 **Shared icon or badge collection.** When small graphics are reused across schemas (service icons, badges, partner logos), one document type named `icon` with `name`, optional `category` (radio list), and `image`. Reference it with `{ type: 'reference', to: [{ type: 'icon' }] }` and project `"iconUrl": icon->image.asset->url`. Keep the type name `icon` even when it holds badges.
 
+## Rich text (Portable Text)
+
+Long-form copy only (conventions.md). Three starter pieces, used together:
+
+```js
+// schema
+import { richTextField } from './partials/richTextField'
+{ name: 'body', title: 'Body', ...richTextField }   // literal name, or the seed skips it
+
+// query
+import { PORTABLE_TEXT_FRAGMENT } from '@/data/queries/fragments/PORTABLE_TEXT_FRAGMENT';
+`body[]{ ${PORTABLE_TEXT_FRAGMENT} }`
+
+// component
+import PortableText from '@/components/ui/PortableText';
+<PortableText value={body} />
+```
+
+Styles are normal, h2, h3, h4 and quote (no h1); marks are bold, italic and link; the one block type besides text is `bodyImage` (alt and caption). A client who needs another block type adds it to the partial, the fragment, the renderer and `scripts/lib/seed.mjs` (starter-wide: `/promote`). Seed shape: seed.md.
+
 ## siteSettings (footer extras `seoSettings` lacks)
 
 Read the real `seoSettings.js` first and do not duplicate what it has (`siteName`, `phone`, `email`, address, `openingHours`). Footer hours come from `FETCH_SEO_SETTINGS_QUERY` (`openingHours[]{ _key, days, closed, opens, closes }`); the component formats them (group the rows as the design shows, "Closed" for `closed`). Singleton with only the gaps: `fax`, `socialLinks[{platform, url}]`, `footerColumnHeadings`, fixed-destination link labels, `copyrightName`, `legalLinks[{label, url}]`. Add it to `singletonTypes`, the sidebar (settings section), `index.js`, `GLOBAL_TYPES` in `sanity/presentation.js`, and give it `FETCH_SITE_SETTINGS_QUERY.js`.

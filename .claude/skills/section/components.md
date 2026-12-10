@@ -40,6 +40,15 @@ Moved from `CLAUDE.md` in 1.8.0 (B0). Read it before building or changing a sect
   defines the box (`relative` + height), fixed width/height otherwise. Never
   override `objectPosition` (hotspot is automatic). Write real `alt` text, or use
   the schema's `alt` field for image arrays.
+- **`<PortableText>`** (`components/ui/PortableText.js`, starter shared
+  component): every rich-text field. Props: `value` (the array from the query),
+  `className` (wrapper: width, spacing from the section). Headings render as
+  `h2`-`h4`, body as `.text-paragraph`, captions as `.text-caption`; quotes,
+  lists, links (internal ones through `next/link`, outside ones in a new tab)
+  and inline images with alt and caption are handled. Don't write a second
+  renderer or `.map()` over blocks. An inline image shows once it has been
+  uploaded in Studio. Project the field with the fragment:
+  `body[]{ ${PORTABLE_TEXT_FRAGMENT} }` (`data/queries/fragments/`).
 - One `h1` per page (the hero). Everything after starts at `h2`.
 - Carousels and marquees: marquees need a `prefers-reduced-motion` override and
   hover-to-pause. Use `bg-primary`-style real tokens, not invented color names.

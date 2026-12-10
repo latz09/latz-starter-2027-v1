@@ -64,6 +64,12 @@ The one copy of this rule (`/schema` SKILL.md points here).
 - **Multi-paragraph copy is an array of paragraphs**: `type: 'array', of: [{ type:
   'text', rows: 4 }]`, `Rule.max(N)` matching the design. Never one `text` field
   with `\n\n`. A single paragraph stays a plain `text` field.
+- **Rich text only for long-form copy** (an article, a policy, a story with
+  subheadings, lists, links or inline images). Section copy stays paragraph
+  arrays. Use the partial, with a literal field name so the seed sees it:
+  `{ name: 'body', title: 'Body', ...richTextField }` (`import { richTextField }
+  from './partials/richTextField'`). Query and renderer:
+  `.claude/skills/schema/patterns.md` "Rich text".
 - **`docs/seed/`** holds the copy `npm run seed` writes into Sanity: one JSON file
   per page (`home.json` → `homePage`), keys exactly the schema's field names.
   Paragraph arrays are JSON arrays, missing copy is left out with a `_todo` note.

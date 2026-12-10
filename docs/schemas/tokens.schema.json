@@ -27,7 +27,7 @@
 		"headingColor": { "$ref": "#/$defs/slot" },
 		"accentColor": { "$ref": "#/$defs/slot" },
 		"bodyColor": {
-			"description": "The colour of body text (the body rule's --body-color: text outside headings and .text-* classes). Absent = from siteTheme: dark text on a light site, light text on a dark one.",
+			"description": "The colour of body text (--body-color: unclassed text and the .text-paragraph* / .text-caption* classes). Absent = from siteTheme: dark text on a light site, light text on a dark one.",
 			"$ref": "#/$defs/slot"
 		},
 		"siteTheme": {

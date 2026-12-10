@@ -108,6 +108,7 @@ components/sections/<Page>/   section components (new-section scaffolds them).
 components/ui/            also this client's shared components (cards, section headings...): the
                           list approved in /schema is under "Client project" below; /section builds each once.
                           Starter shared components already there: PhoneButton (call button).
+                          Rich text (PortableText.js, schema partial, query fragment): .claude/skills/section/components.md.
 scripts/                  the build scripts (docs/conventions/scripts.md). scripts/lib/ = shared helpers.
 docs/build-plan.md        runbook A0: Standard vs Custom items, data ownership. /schema reads it.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
@@ -132,8 +133,8 @@ docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form
 - **Radius:** after `/theme`, only `rounded-none`, `rounded` (DEFAULT),
   `rounded-full`. If `sm`/`lg`/`2xl` still exist the theme step was skipped: flag it.
 - **Shadows:** `shadow-soft`, `shadow-card`, `shadow-lifted`, `shadow-none`.
-- **Text color is one variable:** `--heading-color` drives every heading and
-  `.text-*` class. Never put a literal color in a type rule (`/theme` enforces this).
+- **Text color is two variables:** `--body-color` drives body text and `.text-paragraph*` / `.text-caption*`,
+  `--heading-color` headings and the other `.text-*` classes. Never put a literal color in a type rule (`/theme` enforces this).
 - **Light or dark site:** `siteTheme` from `/theme`; shared surfaces read `siteTone` (`data/config/theme.js`), not a literal `bg-white`/`bg-light`: `.claude/skills/theme/SKILL.md`.
 - Class names must be written out literally. Never build them at runtime
   (`` `py-${n}` ``).

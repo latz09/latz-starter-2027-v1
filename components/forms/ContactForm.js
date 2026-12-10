@@ -6,7 +6,7 @@
 // Starter styling is deliberately plain. Restyle per client against the
 // actual design, keeping the structure (grid, success/reset button) intact.
 // Field surfaces and borders come from siteTone (data/config/theme.js), so typed
-// text (.text-paragraph, the heading color) stays visible on a dark site.
+// text (.text-paragraph, the body color) stays visible on a dark site.
 
 import { siteTone } from '@/data/config/theme';
 

@@ -11,8 +11,9 @@
 	/* --hero-pt: var(--nav-h); */
 	--hero-pt: var(--nav-h);
 
-	/* Per-project: pick which config color drives headings and .text-* classes
-	   (--heading-color), body text (--body-color), and the page background
+	/* Per-project: pick which config color drives headings and the heading-like
+	   .text-* classes (--heading-color), body text including the .text-paragraph*
+	   and .text-caption classes (--body-color), and the page background
 	   (--site-bg: light for a light site, dark for a dark one; matches siteTheme
 	   in data/config/theme.js). Change a line and every heading/utility below
 	   updates. `npm run theme` regenerates the lines between the markers. */
@@ -82,7 +83,8 @@ body {
 /* Typography. `npm run theme` regenerates everything between the markers in
    both @layer blocks below from docs/style-guide/tokens.json: one rule per
    guide style, all sizes fluid via clamp(). Keep the markers. Do not add a
-   literal color to any rule here, the --heading-color var drives them all. */
+   literal color to any rule here: --heading-color drives them, --body-color
+   the paragraph and caption classes. */
 @layer base {
 	/* @gen:headings start */
 	h1,
@@ -171,7 +173,7 @@ body {
 	}
 
 	.text-paragraph {
-		color: var(--heading-color);
+		color: var(--body-color);
 		font-family: var(--font-heading);
 		font-size: clamp(1.25rem, 2vw, 1.5rem);
 		font-weight: 400;
@@ -179,7 +181,7 @@ body {
 	}
 
 	.text-caption {
-		color: var(--heading-color);
+		color: var(--body-color);
 		font-family: var(--font-heading);
 		font-size: clamp(0.875rem, 1.25vw, 1rem);
 		font-weight: 400;

@@ -151,11 +151,19 @@ export function normalizeDoc(raw, { type, id, knownNames }) {
 		}
 		if (!isPlainObject(value)) return value;
 
-		// Portable Text (spec 16 F22): an empty { _type: 'block' } would be written
-		// as a blank paragraph Studio can't remove cleanly. Refuse it, naming the
-		// document and field; full Portable Text support comes later (B18).
-		if (value._type === 'block' && !blockHasText(value)) {
-			errors.push(`${p || '(document)'}: empty Portable Text block ({ "_type": "block" } with no text) in document "${id}" (${type}). Remove it or give it text; the seed never writes an empty block`);
+		// Portable Text (spec 16 B18). A block's keys are Sanity's own, not schema
+		// field names, so it is normalized on its own.
+		if (value._type === 'block') {
+			// F22: an empty block would be written as a blank paragraph. Refuse it.
+			if (!blockHasText(value)) {
+				errors.push(`${p || '(document)'}: empty Portable Text block ({ "_type": "block" } with no text) in document "${id}" (${type}). Remove it or give it text; the seed never writes an empty block`);
+				return undefined;
+			}
+			return normalizeBlock(value, p, { notes, errors });
+		}
+		// Without _type the block would be stripped down to an empty object.
+		if (!value._type && Array.isArray(value.children) && ('style' in value || 'markDefs' in value || 'listItem' in value)) {
+			errors.push(`${p || '(document)'}: looks like a Portable Text block but has no "_type": "block"`);
 			return undefined;
 		}
 
@@ -205,6 +213,79 @@ export function normalizeDoc(raw, { type, id, knownNames }) {
 function blockHasText(block) {
 	const children = Array.isArray(block.children) ? block.children : [];
 	return children.some((ch) => isPlainObject(ch) && typeof ch.text === 'string' && ch.text.trim() !== '');
+}
+
+// ── Portable Text blocks ────────────────────────────────────────────────────
+// Matches sanity/schemaTypes/partials/richTextField.js. Anything outside it is a
+// problem, not a silent strip: dropping part of a block would lose copy.
+const BLOCK_STYLES = ['normal', 'h2', 'h3', 'h4', 'blockquote'];
+const LIST_ITEMS = ['bullet', 'number'];
+const DECORATORS = ['strong', 'em'];
+const BLOCK_FIELDS = ['style', 'children', 'markDefs', 'listItem', 'level'];
+const SPAN_FIELDS = ['text', 'marks'];
+const LINK_FIELDS = ['href'];
+
+// Returns the block as Sanity stores it: span and markDef _types and _keys
+// filled in, `marks` / `markDefs` / `style` defaulted. The array walk adds the
+// block's own _key.
+function normalizeBlock(block, p, { notes, errors }) {
+	const bad = (where, why) => errors.push(`${where}: ${why}`);
+	// Keep Sanity keys and the allowed fields; `_todo` style keys become notes.
+	const pick = (obj, allowed, where) => {
+		const out = {};
+		for (const [k, v] of Object.entries(obj)) {
+			if (k === '_type' || k === '_key' || allowed.includes(k)) out[k] = v;
+			else if (k.startsWith('_')) {
+				if (typeof v === 'string' && v.trim()) notes.push({ path: where, text: `${k.slice(1)}: ${v}` });
+			} else bad(`${where}.${k}`, `not part of a Portable Text ${allowed === SPAN_FIELDS ? 'span' : allowed === LINK_FIELDS ? 'link' : 'block'}`);
+		}
+		return out;
+	};
+	const list = (value, where) => {
+		if (value === undefined) return [];
+		if (Array.isArray(value)) return value;
+		bad(where, 'must be an array');
+		return [];
+	};
+
+	const out = pick(block, BLOCK_FIELDS, p);
+	out.style = out.style ?? 'normal';
+	if (!BLOCK_STYLES.includes(out.style)) bad(`${p}.style`, `"${out.style}" is not one of ${BLOCK_STYLES.join(', ')}`);
+
+	if (out.listItem !== undefined) {
+		if (!LIST_ITEMS.includes(out.listItem)) bad(`${p}.listItem`, `"${out.listItem}" is not one of ${LIST_ITEMS.join(', ')}`);
+		out.level = out.level ?? 1;
+		if (!Number.isInteger(out.level) || out.level < 1) bad(`${p}.level`, 'must be a whole number from 1');
+	} else if (out.level !== undefined) bad(`${p}.level`, 'only list items have a level (add "listItem")');
+
+	const linkKeys = new Set();
+	out.markDefs = list(out.markDefs, `${p}.markDefs`).map((def, i) => {
+		const where = `${p}.markDefs[${i}]`;
+		if (!isPlainObject(def)) return bad(where, 'expected an object');
+		const d = { _type: 'link', ...pick(def, LINK_FIELDS, where) };
+		if (d._type !== 'link') bad(`${where}._type`, `"${d._type}" is not a known mark (only "link")`);
+		if (typeof d._key !== 'string' || !d._key) bad(where, 'needs a "_key" that a span lists in its "marks"');
+		else if (linkKeys.has(d._key)) bad(`${where}._key`, `"${d._key}" is used twice`);
+		else linkKeys.add(d._key);
+		if (typeof d.href !== 'string' || !d.href.trim()) bad(`${where}.href`, 'a link needs an "href"');
+		return d;
+	});
+
+	out.children = list(out.children, `${p}.children`).map((child, i) => {
+		const where = `${p}.children[${i}]`;
+		if (!isPlainObject(child)) return bad(where, 'expected an object');
+		const span = { _type: 'span', _key: keyFor(`${p}.children`, i), ...pick(child, SPAN_FIELDS, where) };
+		if (span._type !== 'span') bad(`${where}._type`, `"${span._type}" is not supported inside a block (only "span")`);
+		if (typeof span.text !== 'string') bad(`${where}.text`, 'must be a string');
+		span.marks = list(span.marks, `${where}.marks`);
+		for (const mark of span.marks) {
+			if (!DECORATORS.includes(mark) && !linkKeys.has(mark)) {
+				bad(`${where}.marks`, `"${mark}" is neither ${DECORATORS.join('/')} nor the "_key" of a markDef`);
+			}
+		}
+		return span;
+	});
+	return out;
 }
 
 function keyFor(arrayPath, i) {
