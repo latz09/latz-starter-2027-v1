@@ -93,6 +93,12 @@ Write or update, then stop for approval:
   `presentation.js` `PAGES`. It is idempotent and skips what exists, so it is
   safe to run for every page. Pick an icon per page (verify with
   `node scripts/check-icon.mjs <name>`; it defaults to `Document`).
+- **Dynamic routes** use the same script, quoted:
+  `npm run new-page -- "<parent>/[slug]" --type <collectionType> [--title "..."]`.
+  It creates the page file, detail and slugs queries and the `mainDocuments`
+  entry, plus a collection stub in the schemas and sidebar when no schema defines
+  the type yet. Replace the stub's fields and delete its `@stub new-page` line;
+  an existing collection needs a `slug` field.
 - Then fill in the real section fields in each `sanity/schemaTypes/<type>.js`,
   replacing the stub. **One numbered group per section in the Figma design, in design order**
   (the order `npm run docs` shows), the group named after the section
@@ -107,8 +113,9 @@ Write or update, then stop for approval:
 - Pages the design **drops** (a starter page not in the design): confirm with
   Jordan, then `npm run remove-page -- <slug>` (deletes the files and
   de-registers; it does not touch navigation content).
-- **Collections** are manual (not scaffolded): add the schema file, and register
-  it in `sanity/structure.js` and `schemaTypes/index.js` yourself.
+- **Collections** without their own route are manual (not scaffolded): add the
+  schema file, and register it in `sanity/structure.js` and `schemaTypes/index.js`
+  yourself.
 - `sanity/structure.js`: `new-page` placed each page's sidebar item and
   `singletonTypes` entry. Adjust the icon or order if needed, and add collections,
   Leads (title "Leads", never "Form Submissions") and settings in the existing style with `S.divider()`s. Keep
@@ -162,12 +169,12 @@ page files to match the real queries:
   silently fall back to the placeholder title with no error. Check every page
   file against its final query.
 - If a section component already exists in `components/`, wire it with spread props.
-- Dynamic routes use the pattern in `patterns.md` (guarded `generateStaticParams`
-  with `sanityClient?.fetch`, `notFound()` on a missing document, params to `BPM`,
-  which falls back to the item's own `title` when it has no SEO title).
-- **`sanity/presentation.js`:** `new-page` added each page to `PAGES`. You still
-  add dynamic routes to `mainDocuments` with a `$slug` filter, and `siteSettings`
-  to `GLOBAL_TYPES` if it exists.
+- Dynamic routes already follow the pattern in `patterns.md` (`new-page` wrote
+  them): complete the detail query, and add `itemImage` to `BPM` when the type has
+  a main image.
+- **`sanity/presentation.js`:** `new-page` added each page to `PAGES` and each
+  dynamic route to `mainDocuments`. You still add `siteSettings` to
+  `GLOBAL_TYPES` if it exists.
 - The project setup checklist already ships at `/design/checklist` (starter code:
   the page and `ProjectChecklist.js` together in `app/(site)/design/checklist/`).
   Do not recreate it on Home or link to it from anywhere else: `/design`'s own

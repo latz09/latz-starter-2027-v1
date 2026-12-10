@@ -44,14 +44,20 @@ Do all of this first, silently:
   section of `CLAUDE.md` (approved in `/schema`'s analysis). If this section uses
   one, reuse it from `components/ui/` when it exists; if it doesn't exist yet,
   build it there now (generic props, no section-specific copy) and use it. Don't
-  make a section-local copy of a listed pattern.
+  make a section-local copy of a listed pattern. When `docs/figma.json` `shared`
+  lists it, scaffold it with `npm run new-section -- --shared <Name>`: one stub in
+  `components/ui/`, placed on every page that uses it. A whole band (a CTA strip)
+  stays where it was placed; a part (a card) moves out of the page file into the
+  section that holds it.
 - Other existing components in `components/` worth reusing (headings, cards, graphics). Reuse before creating.
 
 ## 2. Build
 
 - **Scaffold first:** `npm run new-section -- <slug> <section>` creates
   `components/sections/<Page>/<Comp>.js` (Section wrapper stub), imports it into
-  the page file and places `<Comp />` in screenshot order. Idempotent. Then build
+  the page file and places `<Comp />` in screenshot order. Idempotent. A dynamic
+  route works by its screenshot slug (`blog-slug`) or route key (`"blog/[slug]"`):
+  folder `BlogSlug`, and the page's data is the one item. Then build
   the real component in that file. `.js` only, default export. **Delete the
   `// @stub new-section` first line** once it is real: `npm run report` reads it
   to tell a stub from a built section.
@@ -77,7 +83,8 @@ Do all of this first, silently:
 
 Run `npm run build` and `npm run lint`. Fix what breaks. Never run `npm run dev`.
 
-Then run `npm run report -- <slug>` and show its output for this page as-is.
+Then run `npm run report -- <slug>` and show its output for this page as-is
+(a dynamic route is not covered by the report yet: say so and skip this).
 This section should read `done`. If it doesn't, or the page shows a trap, fix
 it or say why not. The report, not your own summary, is what says what got built.
 

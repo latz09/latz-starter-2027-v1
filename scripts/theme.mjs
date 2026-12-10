@@ -763,7 +763,8 @@ function guardStarter() {
 // ── Validate, fetch fonts, generate ─────────────────────────────────────────
 const schemaResult = validateFile(ROOT, TOKENS_REL, 'tokens.schema.json');
 if (!schemaResult.ok) {
-	fail(`tokens.json does not match docs/schemas/tokens.schema.json:\n${schemaResult.errors.map((x) => `  - ${x}`).join('\n')}`);
+	// The same lines npm run validate prints: file, field path, problem.
+	fail(`tokens.json does not match docs/schemas/tokens.schema.json:\n${schemaResult.errors.map((e) => `  ${TOKENS_REL}: ${c.bold(e.path)} ${e.message}`).join('\n')}`);
 }
 const problems = [];
 validate(tokens, problems);

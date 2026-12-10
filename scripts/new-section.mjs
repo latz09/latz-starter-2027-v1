@@ -8,119 +8,179 @@
 //
 //   npm run new-section -- home landing-hero
 //   npm run new-section -- home hero          (loose: matches landing-hero)
+//   npm run new-section -- "blog/[slug]" hero (any page file, by route key;
+//                                              blog-slug, as in screenshot names,
+//                                              finds the same page)
+//   npm run new-section -- --shared ServiceCard
+//
+// --shared takes a component name listed under "shared" in docs/figma.json: one
+// stub in components/ui/, imported and placed (before </PageContainer>) on every
+// page that list names. A page that already uses it, in its page file or one of
+// its section components, is left alone.
 //
 // /section calls this for the boilerplate, then builds the real component and
 // wires the real spread props + data destructuring (see CLAUDE.md).
 
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, c, step, ok, warn, info, fail } from './lib/args.mjs';
 import { readText, writeText, insertAfterLast, insertBeforeFirst } from './lib/text.mjs';
-import { slugify, toPascal, sectionGroup, sectionComponent, RESERVED_SECTIONS } from './lib/names.mjs';
-import { readDocs, findSection } from './lib/docs.mjs';
+import { slugify, pageFileKey, sectionGroup, sectionComponent, RESERVED_SECTIONS } from './lib/names.mjs';
+import { findPage, pageFolderName } from './lib/routes.mjs';
+import { readDocs, readFigma, findSection } from './lib/docs.mjs';
 import { STUB_MARKER } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
+const USAGE = 'Usage: npm run new-section -- <page> <section-name>\n  npm run new-section -- --shared <ComponentName>';
 
 const args = parseArgs(process.argv.slice(2));
 const DRY = !!args['dry-run'];
-const slug = slugify(args._[0] || '');
-const sectionArg = args._[1] || '';
-if (!slug || !sectionArg) fail('Usage: npm run new-section -- <page-slug> <section-name>');
+const pending = []; // [label, fn] applied at the end unless --dry-run
 
 guardStarter();
 
-// Resolve the section name against docs/ (loose), falling back to the raw name.
-let section = slugify(sectionArg);
-const { pages } = readDocs(P('docs'));
-const found = findSection(pages, slug, sectionArg);
-if (found.section) {
-	section = found.section.section;
-} else if (found.candidates && pages.find((p) => p.slug === slug)) {
-	fail(`${found.error}.\n  Sections on ${slug}: ${found.candidates.join(', ')}`);
+if (args.shared) shared();
+else section();
+
+// ── One page section ────────────────────────────────────────────────────────
+function section() {
+	const [pageArg, sectionArg] = args._;
+	if (!pageArg || !sectionArg) fail(USAGE);
+
+	const page = findPage(ROOT, pageArg);
+	if (!page) fail(`no page file for "${pageArg}" under app/(site)/. Run /schema (or npm run new-page -- ${pageArg}) first.`);
+	const slug = pageFileKey(page.key);
+
+	// Resolve the section name against docs/ (loose), falling back to the raw name.
+	let name = slugify(sectionArg);
+	const { pages } = readDocs(P('docs'));
+	const found = findSection(pages, slug, sectionArg);
+	if (found.section) {
+		name = found.section.section;
+	} else if (found.candidates && pages.find((p) => p.slug === slug)) {
+		fail(`${found.error}.\n  Sections on ${slug}: ${found.candidates.join(', ')}`);
+	}
+	if (RESERVED_SECTIONS.has(name)) fail(`section "${name}" is reserved (title/seo).`);
+	const pagesDoc = pages.find((p) => p.slug === slug);
+
+	const group = sectionGroup(name);
+	const Comp = sectionComponent(name);
+	const folder = pageFolderName(page.key);
+	const compRel = `components/sections/${folder}/${Comp}.js`;
+
+	step('new-section', `${c.bold(`${page.key} / ${name}`)}  ${c.dim(`<${Comp}/> · group ${group}`)}`);
+	if (!found.section) {
+		warn(`no screenshot in docs/ for ${slug} / ${name} (NN-${slug}-page-${name}.png): npm run report won't see this section, and it goes at the end of the page.`);
+	}
+
+	createComponent(compRel, sectionStub(name, group, Comp));
+
+	// Screenshot order: go before the first section already on the page whose
+	// screenshot number is higher, so building out of order still gives the right
+	// page order. Otherwise before </PageContainer>.
+	const later = found.section ? (pagesDoc?.sections || []).filter((s) => s.num > found.section.num) : [];
+	wire(page.file, Comp, `@/components/sections/${folder}/${Comp}`, later.map((s) => s.component), group);
+
+	apply('Nothing to do; already wired.');
+	console.log(
+		`\n${c.dim('Next (/section builds it):')} destructure ${c.bold(group)} from the page's query data and\n` +
+			`spread it (<${Comp} {...${group}} />), then build ${compRel} against the real fields.\n`,
+	);
 }
-if (RESERVED_SECTIONS.has(section)) fail(`section "${section}" is reserved (title/seo).`);
-const pagesDoc = pages.find((p) => p.slug === slug);
-if (!found.section) {
-	warn(`no screenshot in docs/ for ${slug} / ${section} (NN-${slug}-page-${section}.png): npm run report won't see this section, and it goes at the end of the page.`);
+
+// ── One shared component, on every page that uses it ────────────────────────
+function shared() {
+	const Comp = args.shared === true ? '' : String(args.shared);
+	if (!/^[A-Z][A-Za-z0-9]*$/.test(Comp)) fail(`${USAGE}\n  The name is PascalCase, as docs/figma.json "shared" writes it.`);
+	const figma = readFigma(ROOT);
+	if (figma.status !== 'filled') {
+		fail(`docs/figma.json is ${figma.status}; fill it in first (npm run validate).${figma.errors.length ? `\n  ${figma.errors.join('\n  ')}` : ''}`);
+	}
+	const uses = figma.shared[Comp];
+	if (!uses) fail(`"${Comp}" is not in docs/figma.json "shared". Listed: ${Object.keys(figma.shared).join(', ') || 'none'}.`);
+
+	const compRel = `components/ui/${Comp}.js`;
+	const importPath = `@/components/ui/${Comp}`;
+	const keys = [...new Set(uses.map((u) => u.page))];
+
+	step('new-section', `${c.bold(Comp)}  ${c.dim(`shared · ${keys.join(', ')}`)}`);
+	createComponent(compRel, sharedStub(Comp));
+
+	for (const key of keys) {
+		const page = findPage(ROOT, key);
+		if (!page) {
+			warn(`no page file for "${key}": run npm run new-page for it, then run this again.`);
+			continue;
+		}
+		const sections = globSync(`components/sections/${pageFolderName(page.key)}/*.js`, { cwd: ROOT });
+		const used = [page.file, ...sections].find((f) => readFileSync(P(f), 'utf8').includes(`'${importPath}'`));
+		if (used) {
+			info(`${key}: already used in ${used.split(path.sep).join('/')}`);
+			continue;
+		}
+		wire(page.file, Comp, importPath, [], null);
+	}
+
+	apply('Nothing to do; already wired.');
+	console.log(`\n${c.dim('Next (/section builds it):')} build ${compRel}, and move <${Comp} /> into the section that holds it if it isn't a whole band.\n`);
 }
 
-const group = sectionGroup(section);
-const Comp = sectionComponent(section);
-const pageDir = slug === 'home' ? 'app/(site)' : `app/(site)/${slug}`;
-const pageFile = `${pageDir}/page.js`;
-const pageFolder = slug === 'home' ? 'Home' : toPascal(slug);
-const compRel = `components/sections/${pageFolder}/${Comp}.js`;
-
-if (!existsSync(P(pageFile))) fail(`${pageFile} not found. Run /schema (or npm run new-page -- ${slug}) first.`);
-
-step('new-section', `${c.bold(`${slug} / ${section}`)}  ${c.dim(`<${Comp}/> · group ${group}`)}`);
-const pending = [];
-
-// ── Component stub ──────────────────────────────────────────────────────────
-if (existsSync(P(compRel))) {
-	info(`${compRel} exists, leaving it`);
-} else {
-	pending.push([`create ${compRel}`, () => {
-		mkdirSync(path.dirname(P(compRel)), { recursive: true });
-		writeFileSync(P(compRel), componentStub());
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function createComponent(rel, contents) {
+	if (existsSync(P(rel))) {
+		info(`${rel} exists, leaving it`);
+		return;
+	}
+	pending.push([`create ${rel}`, () => {
+		mkdirSync(path.dirname(P(rel)), { recursive: true });
+		writeFileSync(P(rel), contents);
 	}]);
 }
 
-// ── Wire into the page ──────────────────────────────────────────────────────
-const { text: pageText, eol } = readText(P(pageFile));
-let next = pageText;
-const importLine = `import ${Comp} from '@/components/sections/${pageFolder}/${Comp}';`;
-if (!next.includes(importLine)) {
-	next = insertAfterLast(next, /^import .* from '.*';?$/, importLine);
+// Import into the page file and place a plain element (no spread yet) so the
+// page builds before the group exists in scope; /section swaps in the real props.
+function wire(pageFile, Comp, importPath, laterComps, group) {
+	const { text: pageText, eol } = readText(P(pageFile));
+	let next = pageText;
+	const importLine = `import ${Comp} from '${importPath}';`;
+	if (!next.includes(importLine)) {
+		next = insertAfterLast(next, /^import .* from '.*';?$/, importLine);
+	}
+	if (!new RegExp(`<${Comp}\\b`).test(next)) {
+		const lines = next.split('\n');
+		const at = lines.findIndex((l) => laterComps.some((s) => new RegExp(`^\\s*<${s}\\b`).test(l)));
+		if (at !== -1) {
+			const indent = lines[at].match(/^\s*/)[0];
+			lines.splice(at, 0, `${indent}<${Comp} />`);
+			next = lines.join('\n');
+		} else if (next.includes('</PageContainer>')) {
+			next = insertBeforeFirst(next, '</PageContainer>', `\t\t\t<${Comp} />`);
+		} else {
+			warn(`couldn't find </PageContainer> in ${pageFile}; add <${Comp}${group ? ` {...${group}}` : ''} /> by hand.`);
+		}
+	}
+	if (next !== pageText) {
+		pending.push([`wire <${Comp}/> into ${pageFile}`, () => writeText(P(pageFile), next, eol)]);
+	}
 }
-// Plain element (no spread yet) so the page builds before the group exists in
-// scope; /section swaps in <Comp {...group} /> when it wires the real data.
-// Screenshot order: go before the first section already on the page whose
-// screenshot number is higher, so building out of order still gives the right
-// page order. Otherwise before </PageContainer>.
-if (!new RegExp(`<${Comp}\\b`).test(next)) {
-	const lines = next.split('\n');
-	const later = found.section ? (pagesDoc?.sections || []).filter((s) => s.num > found.section.num) : [];
-	const at = lines.findIndex((l) => later.some((s) => new RegExp(`^\\s*<${s.component}\\b`).test(l)));
-	if (at !== -1) {
-		const indent = lines[at].match(/^\s*/)[0];
-		lines.splice(at, 0, `${indent}<${Comp} />`);
-		next = lines.join('\n');
-	} else if (next.includes('</PageContainer>')) {
-		next = insertBeforeFirst(next, '</PageContainer>', `\t\t\t<${Comp} />`);
+
+function apply(nothing) {
+	if (!pending.length) {
+		info(nothing);
+	} else if (DRY) {
+		for (const [label] of pending) info(`would ${label}`);
 	} else {
-		warn(`couldn't find </PageContainer> in ${pageFile}; add <${Comp} {...${group}} /> by hand.`);
-	}
-}
-if (next !== pageText) {
-	pending.push([`wire <${Comp}/> into ${pageFile}`, () => writeText(P(pageFile), next, eol)]);
-}
-
-// ── Apply ────────────────────────────────────────────────────────────────
-if (!pending.length) {
-	info('Nothing to do; already wired.');
-} else if (DRY) {
-	for (const [label] of pending) info(`would ${label}`);
-} else {
-	for (const [label, fn] of pending) {
-		fn();
-		ok(label);
+		for (const [label, fn] of pending) {
+			fn();
+			ok(label);
+		}
 	}
 }
 
-console.log(
-	`\n${c.dim('Next (/section builds it):')} destructure ${c.bold(group)} from the page's query data and\n` +
-		`spread it (<${Comp} {...${group}} />), then build ${compRel} against the real fields.`,
-);
-console.log('');
-
-// ════════════════════════════════════════════════════════════════════════════
-
-function componentStub() {
-	const isHero = /hero/.test(section);
+function sectionStub(name, group, Comp) {
+	const isHero = /hero/.test(name);
 	return `${STUB_MARKER}
 import Section from '@/components/layout/Section';
 
@@ -129,11 +189,24 @@ import Section from '@/components/layout/Section';
 // "${group}" schema group in as props (<${Comp} {...${group}} />) and this
 // destructures the real named props (never one \`data\` object).
 const ${Comp} = () => {
-\treturn (
-\t\t<Section${isHero ? " as='header'" : ''}>
-\t\t\t{/* TODO (/section): build the ${section} section */}
-\t\t</Section>
-\t);
+	return (
+		<Section${isHero ? " as='header'" : ''}>
+			{/* TODO (/section): build the ${name} section */}
+		</Section>
+	);
+};
+
+export default ${Comp};
+`;
+}
+
+function sharedStub(Comp) {
+	return `// @stub new-section: delete this line once the component is built
+// Shared component (docs/figma.json "shared"). /section builds it once, with
+// generic named props and no section-specific copy; every page that uses it
+// imports this file.
+const ${Comp} = () => {
+	return null; // TODO (/section): build ${Comp}
 };
 
 export default ${Comp};

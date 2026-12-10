@@ -97,6 +97,8 @@ Form fields are configured in `data/config/contact.js`, not in the page schema. 
 
 ## Dynamic route (`app/(site)/<parent>/[slug]/page.js`)
 
+`npm run new-page -- "<parent>/[slug]" --type <type>` writes this page, both queries and the `mainDocuments` entry; the shape, for reading and completing it:
+
 ```js
 import { notFound } from 'next/navigation';
 import { buildPageMetadata as BPM } from '@/utils/seo/buildPageMetadata';

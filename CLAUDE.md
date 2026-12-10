@@ -224,7 +224,7 @@ rule: `docs/conventions/check.md`. Launch order: runbook B1–B4.
 - **`stegaClean()`** (from `next-sanity`) on any CMS string used in a comparison or
   as a class/key (`if (style === 'dark')`). Draft mode adds invisible characters.
 - **Every new page goes into `PAGES` in `sanity/presentation.js`.** `new-page`
-  does this; dynamic routes also go in `mainDocuments` with a `$slug` filter.
+  does this; its dynamic routes (`"blog/[slug]" --type …`) go in `mainDocuments` with a `$slug` filter.
 - Builds and runs with no Sanity project ID (placeholders). Keep it that way:
   guard anything that touches `sanityClient`.
 - Full-bleed hero padding: `.claude/skills/section/components.md`. Studio wrappers and next-sanity upgrade
