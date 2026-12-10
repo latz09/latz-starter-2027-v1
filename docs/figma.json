@@ -1,0 +1,10 @@
+{
+	"_template": "figma: template. Fill in file, styleGuide, tier and pages (runbook A5.1), then delete this line. Shape: docs/schemas/figma.schema.json.",
+	"$schema": "./schemas/figma.schema.json",
+	"schemaVersion": 1,
+	"file": null,
+	"styleGuide": null,
+	"tier": null,
+	"pages": {},
+	"shared": {}
+}

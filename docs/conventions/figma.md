@@ -13,6 +13,52 @@ Sign-in is per machine and lives in the user profile, never in the repo.
 At hand-off (B6) `.mcp.json` may be deleted. It is harmless to leave: it holds no
 token, and without a Figma sign-in the server does nothing.
 
+## Our skills, not Figma's
+
+- The server's instructions call loading its design-to-code skill mandatory. In
+  this starter the rules that apply are folded into our skills (`/theme` step 7,
+  `/section` step 15): follow those, don't load Figma's.
+- `send_feedback` is denied on purpose. When the server asks for it, skip it and
+  note the correction in the STOP report or `docs/build-notes.md` instead.
+
+## `docs/figma.json` (spec 16 B2)
+
+The one place a project keeps its Figma links. Shape: `docs/schemas/figma.schema.json`
+(internal type: no status / approval / audience); `check` validates it.
+
+```json
+{
+  "schemaVersion": 1,
+  "file": "https://www.figma.com/design/<fileKey>/<name>",
+  "styleGuide": "<link with ?node-id=>",
+  "tier": "essentials",
+  "pages": {
+    "home": { "desktop": "<link>", "mobile": "<link>", "sections": [
+      { "key": "01-home-page-landing-hero", "figmaName": "Hero", "node": "12:34", "mobileNode": "12:90" }
+    ] },
+    "about": "<link: desktop only>",
+    "blog/[slug]": { "desktop": "<link>" }
+  },
+  "shared": { "ServiceCard": [{ "page": "home", "node": "I12:40;5:3" }] }
+}
+```
+
+- **Page key** = the route as written (`blog/[slug]`); its filename-safe form
+  (`blog-slug`) comes from `pageFileKey()` in `scripts/lib/names.mjs`, the only
+  place that conversion lives.
+- **Page value:** a link (desktop only) or `{ desktop, mobile?, sections? }`.
+  Every page and style-guide link carries a `node-id`; no node is used twice.
+- **`sections`** (key `NN-<page file key>-page-<section>`, the screenshot name
+  without extension) and **`shared`** are filled by `/schema`'s analysis; empty
+  in the template. `figmaName` and node ids exactly as the MCP returns them.
+- **`tier`:** `essentials` | `full`, the same as the build plan's design tier (A0).
+- **Template:** the starter's copy has a `_template` line and null values;
+  `npm run docs` reports it as unfilled (not an error). Fill it in at A5.1 and
+  delete the line.
+- `npm run docs` shows per page the desktop / mobile frames and node ids, each
+  section's link and / or screenshot, and compares the pages and tier with the
+  build plan.
+
 ## Permissions (`.claude/settings.json`)
 
 Read tools are allowed, write tools denied (spec 16 B1). Checked against the

@@ -43,6 +43,16 @@ export const pageTitle = (slug) => (slug === 'home' ? 'Home' : toTitle(slug));
 export const pageQueryName = (slug) =>
 	`FETCH_${slugify(slug).replace(/-/g, '_').toUpperCase()}_PAGE_QUERY`;
 
+// A page key as written in docs/figma.json (a route: 'home', 'blog/[slug]')
+// -> its filename-safe form, used in screenshot and section names:
+//   'blog/[slug]' -> 'blog-slug'   'services/plumbing' -> 'services-plumbing'
+// Slashes become hyphens, brackets are dropped. The one place this is done.
+export const pageFileKey = (key) =>
+	String(key)
+		.replace(/[[\]]/g, '')
+		.replace(/\/+/g, '-')
+		.replace(/^-+|-+$/g, '');
+
 // ── Section names ────────────────────────────────────────────────────────
 // A section name drives: the schema group, the component, the file, the
 // /section argument.

@@ -7,11 +7,18 @@ summary in `CLAUDE.md`. Client-specific: never copy it into the starter.
 
 **Written:** <date> · **Proposal sent:** <date or "not yet">
 
+**Design tier:** <Essentials / Full>
+(spec 16 S17. Essentials, every client: final designs on one page, frames
+`<Page>-Desktop` / `<Page>-Mobile`, sections named, Ready for dev, buttons from
+the style guide. Full, larger sites or when the client pays for it: also
+variables, auto layout, components with variants, named layers. Same value goes
+in `docs/figma.json` `tier`.)
+
 ## Standard
 
 What the starter already covers. Tick what this site uses, add the pages.
 
-- [ ] Pages and Sanity content: <list the pages>
+- [ ] Pages and Sanity content: <list the pages, comma-separated, keyed as in docs/figma.json: home, about, blog/[slug]>
 - [ ] Contact form and leads (private `leads.*` IDs, attribution, `lead_submitted`)
 - [ ] Client Insights (first-party tracking, journeys in Neon at launch)
 - [ ] SEO (SEO Settings, per-page SEO, sitemap)

@@ -2,14 +2,23 @@
 
 Per-client source material. Claude Code commands read from here, so nothing
 gets pasted into chat. In the starter it holds only this file, the
-`build-plan.md` template, `style-guide/`, `decisions/`, `specs/`, `conventions/`
-and `schemas/`. Fill in
-`build-plan.md` at runbook step A0 and the rest at the start of the build (A5.1).
+`build-plan.md` and `figma.json` templates, `style-guide/`, `decisions/`,
+`specs/`, `conventions/` and `schemas/`. Fill in `build-plan.md` at runbook step
+A0 and the rest at the start of the build (A5.1).
+
+`figma.json` is the one place the project keeps its Figma links (spec 16 B2):
+the file, the style guide frame, the design tier, one entry per page (a link, or
+desktop + mobile frames; dynamic routes keyed as written, `blog/[slug]`), each
+page's sections and the shared components (both filled in by `/schema`). The
+starter's copy has a `_template` line: `npm run docs` reports it as unfilled
+until A5.1 fills it in and deletes the line. Shape and rules:
+`conventions/figma.md`.
 
 `build-plan.md` is the build plan (runbook A0): every page and feature marked
 Standard (the starter covers it) or Custom (extra forms, payments, e-commerce,
 booking, embeds, member areas), with data ownership, accounts and fees, env vars,
-lead and tracking impact, and the checks to do by hand before launch. Its first
+lead and tracking impact, the checks to do by hand before launch, and the design
+tier (Essentials or Full, spec 16 S17). Its first
 line is a `build-plan: template` marker: delete it once the plan is filled in.
 `npm run docs` reports it as filled, still the template, or missing, and `/schema`
 designs around its Custom items (or asks about custom pieces when it isn't filled in).
@@ -40,21 +49,25 @@ line to each):
 for every JSON file type the build writes (decision 0030), the registry
 `index.json` that maps file globs to schemas, and a valid and a broken example
 per type. `npm run validate` and `npm run check` test the project's JSON files
-against them; the Portal imports them unchanged. See `schemas/README.md`. The
-first type is the change plan (`changes/<date>-<slug>.json`, the `/change` skill).
+against them; the Portal imports them unchanged. See `schemas/README.md`. Types
+so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill) and
+the Figma links (`figma.json`).
 
 `npm run docs` ignores all of these folders.
 
 Run `npm run docs` any time to see exactly what `/schema` and `/section` will
-read: the Figma design, the optional background docs found, the build plan,
-every page and section in order, and any screenshot whose name is wrong.
+read: the Figma links in `figma.json` (per page the desktop and mobile frames,
+link or screenshot per section), the optional background docs found, the build
+plan (its pages and tier compared with `figma.json`), every screenshot page and
+section in order, and any screenshot whose name is wrong.
 
 ## The Figma design is the source of truth
 
-**The Figma design is the only required input.** Today that means the page
-screenshots, one per section (naming below). When the Figma MCP replaces
-screenshots, this is the one definition that changes; every rule in here and in
-the skills stays the same.
+**The Figma design is the only required input.** It is read through the
+`figma.json` links first (the Figma MCP, read-only); the page screenshots, one
+per section (naming below), are the fallback for anything without a link. A
+`figma.json` section `key` is the screenshot name without its extension, so the
+two line up. The full rule: `.claude/skills/schema/conventions.md`.
 
 Everything else is optional background: the overview, wireframe, content draft
 and design brief. They give context and suggest answers, and they are often out
@@ -75,7 +88,8 @@ after the wireframe sells the job). So:
 
 | File | Required? | What it is | From |
 |---|---|---|---|
-| `NN-<slug>-page-<section>.png` | **Yes** | The Figma design: one screenshot per section (see below) | Figma export |
+| `figma.json` | **Yes** (or screenshots) | The Figma links: file, style guide, tier, pages, sections, shared components | Claude at A5.1 (from the file link), `/schema` for sections |
+| `NN-<slug>-page-<section>.png` | fallback | The Figma design as screenshots: one per section (see below), for anything without a link | Figma export |
 | `build-plan.md` | expected (A0) | Standard vs Custom items, data ownership. Not a design doc: Figma still decides layout and copy | Jordan, from the starter's template |
 | `overview.html` | optional | Scope, pages, collections, client context | Overview generator (chat) |
 | `wireframe.html` | optional | Page structure, suggested CMS vs hardcoded | Wireframe generator (chat) |

@@ -14,11 +14,14 @@
 // seed writes into Sanity). Used by docs-index.mjs, /schema, /section, seed.
 // Also reports docs/build-plan.md (runbook A0): filled, still the starter's
 // template (first line is the build-plan: template marker), marker gone but
-// <...> placeholders left, or missing.
+// <...> placeholders left, or missing. And docs/figma.json (spec 16 B2): the
+// project's Figma links, checked against figma.schema.json (readFigma below).
 
 import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { sectionGroup, sectionComponent, toPascal, RESERVED_SECTIONS } from './names.mjs';
+import { sectionGroup, sectionComponent, toPascal, pageFileKey, RESERVED_SECTIONS } from './names.mjs';
+import { validateFile } from './validate.mjs';
+import { nodeIdFromLink, pageParts } from './figma.mjs';
 
 const IMAGE_RE = /\.(png|jpe?g|webp)$/i;
 // NN-<slug>-page-<section>.ext  — slug and section are lowercase, hyphenated.
@@ -43,18 +46,80 @@ function findPlaceholders(text) {
 	return [...new Set([...prose.matchAll(/<[^<>\n]{1,200}>/g)].map((m) => m[0]))];
 }
 
-// docs/build-plan.md (runbook A0): { file, status, placeholders } with status
-// 'filled', 'template' (the starter's marker is still in its first lines),
-// 'placeholders' (marker gone, but <...> slots left unfilled) or 'missing'.
-// placeholders lists the unfilled slots (also for 'template').
+// The build plan's page list: the "Pages and Sanity content:" line, split on
+// commas, backticks dropped, lowercased (home, about, blog/[slug]). [] while it
+// is still a <...> slot.
+function planPages(text) {
+	const m = text.match(/Pages and Sanity content:\s*(.+)/i);
+	if (!m || /^</.test(m[1].trim())) return [];
+	return m[1]
+		.replace(/`/g, '')
+		.replace(/\.\s*$/, '')
+		.split(/\s*,\s*|\s+and\s+/)
+		.map((s) => s.trim().toLowerCase())
+		.filter((s) => s && !/[<>]/.test(s));
+}
+
+// The build plan's design tier (spec 16 S17): "**Design tier:** Essentials".
+// 'essentials' | 'full' | null (still the <Essentials / Full> slot, or absent).
+function planTier(text) {
+	const m = text.match(/Design tier:\**\s*([A-Za-z]+)/i);
+	const tier = m?.[1].toLowerCase();
+	return tier === 'essentials' || tier === 'full' ? tier : null;
+}
+
+// docs/build-plan.md (runbook A0): { file, status, placeholders, pages, tier }
+// with status 'filled', 'template' (the starter's marker is still in its first
+// lines), 'placeholders' (marker gone, but <...> slots left unfilled) or
+// 'missing'. placeholders lists the unfilled slots (also for 'template').
+// pages and tier are read from the plan's text ([] / null when not filled in).
 export function readBuildPlan(docsDir) {
 	const file = path.join(docsDir, BUILD_PLAN);
-	if (!existsSync(file)) return { file: null, status: 'missing', placeholders: [] };
+	if (!existsSync(file)) return { file: null, status: 'missing', placeholders: [], pages: [], tier: null };
 	const text = readFileSync(file, 'utf8');
 	const head = text.split(/\r?\n/).slice(0, 3).join('\n');
 	const placeholders = findPlaceholders(text);
 	const status = BUILD_PLAN_MARKER.test(head) ? 'template' : placeholders.length ? 'placeholders' : 'filled';
-	return { file, status, placeholders };
+	return { file, status, placeholders, pages: planPages(text), tier: planTier(text) };
+}
+
+// docs/figma.json (spec 16 B2). Returns
+//   { file, status, errors, tier, fileLink, styleGuide, pages, shared }
+//   status: 'filled' | 'template' (the _template marker is there) | 'invalid'
+//           (fails figma.schema.json: errors lists each as "<field> <problem>")
+//           | 'missing'
+//   pages:  [{ key, fileKey, desktop: { link, node }, mobile: { link, node } | null,
+//              sections: [{ key, figmaName, node, mobileNode }] }]  in file order
+//   shared: { <component>: [{ page, node }] }
+// root is the repo root (the validator reads docs/schemas/ from it).
+export function readFigma(root) {
+	const rel = 'docs/figma.json';
+	const file = path.join(root, rel);
+	const empty = { file: null, status: 'missing', errors: [], tier: null, fileLink: null, styleGuide: null, pages: [], shared: {} };
+	if (!existsSync(file)) return empty;
+	const { ok, errors } = validateFile(root, rel, 'figma.schema.json');
+	let data = null;
+	try {
+		data = JSON.parse(readFileSync(file, 'utf8'));
+	} catch {
+		return { ...empty, file, status: 'invalid', errors: errors.map((e) => `${e.path} ${e.message}`) };
+	}
+	const link = (l) => (l ? { link: l, node: nodeIdFromLink(l) } : null);
+	const pages = Object.entries(data?.pages && typeof data.pages === 'object' ? data.pages : {}).map(([key, value]) => {
+		const { desktop, mobile, sections } = pageParts(value);
+		return { key, fileKey: pageFileKey(key), desktop: link(desktop), mobile: link(mobile), sections };
+	});
+	const status = !ok ? 'invalid' : typeof data._template === 'string' ? 'template' : 'filled';
+	return {
+		file,
+		status,
+		errors: errors.map((e) => `${e.path} ${e.message}`),
+		tier: data.tier ?? null,
+		fileLink: data.file ?? null,
+		styleGuide: link(data.styleGuide),
+		pages,
+		shared: data.shared && typeof data.shared === 'object' ? data.shared : {},
+	};
 }
 
 // Read docs/ and return { sources, pages, seed, buildPlan, problems, notes }.
@@ -65,14 +130,16 @@ export function readBuildPlan(docsDir) {
 //   seed:    [{ file, name, slug|null }] the *.json files in docs/seed/
 //            (slug is set when the file name is a page slug in `pages`)
 //   buildPlan: readBuildPlan() above
+//   figma:   readFigma() above (docsDir's parent is the repo root)
 export function readDocs(docsDir) {
 	const problems = [];
 	const notes = [];
 	const emptySources = { overview: null, wireframe: null, brief: null, content: [] };
 	if (!existsSync(docsDir)) {
-		return { sources: emptySources, pages: [], seed: [], buildPlan: { file: null, status: 'missing', placeholders: [] }, problems: ['docs/ folder not found'], notes };
+		return { sources: emptySources, pages: [], seed: [], buildPlan: { file: null, status: 'missing', placeholders: [], pages: [], tier: null }, figma: readFigma(path.dirname(docsDir)), problems: ['docs/ folder not found'], notes };
 	}
 	const buildPlan = readBuildPlan(docsDir);
+	const figma = readFigma(path.dirname(docsDir));
 
 	const entries = readdirSync(docsDir, { withFileTypes: true })
 		.filter((e) => e.isFile())
@@ -154,7 +221,7 @@ export function readDocs(docsDir) {
 		seed.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	return { sources, pages, seed, buildPlan, problems, notes };
+	return { sources, pages, seed, buildPlan, figma, problems, notes };
 }
 
 // Find a section on a page, loosely: exact slug, else the only section whose

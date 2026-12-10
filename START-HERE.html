@@ -406,7 +406,8 @@
 	<div>
 		<h3>A0. Plan the build (before A1) <span class="tag you">You</span></h3>
 		<p>Before the proposal and before anything is created: list the site's pages and features and mark each one <strong>Standard</strong> (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages) or <strong>Custom</strong> (extra forms, payments such as Square, e-commerce such as Shopify, booking, embeds or APIs, member areas). For each Custom item: who owns the data, the client's accounts and third-party fees (for the proposal), env vars, lead and tracking impact, and what to check by hand before launch.</p>
-		<p>After A1, save it as <code>docs/build-plan.md</code> in the client folder (the template is already there: fill it in and delete its marker line) and add a short summary under "Client project" in <code>CLAUDE.md</code>. <code>/schema</code> reads both. Full step: runbook A0.</p>
+		<p>Choose the <strong>design tier</strong> with Alyssa: <strong>Essentials</strong> (every client: final frames <code>&lt;Page&gt;-Desktop</code> / <code>&lt;Page&gt;-Mobile</code>, sections named, Ready for dev, buttons from the style guide) or <strong>Full</strong> (larger sites: also variables, auto layout, components with variants, named layers). The build assumes Essentials and uses Full features when present.</p>
+		<p>After A1, save it as <code>docs/build-plan.md</code> in the client folder (the template is already there: fill it in, including the design tier and the page list keyed like <code>home, about, blog/[slug]</code>, and delete its marker line) and add a short summary under "Client project" in <code>CLAUDE.md</code>. <code>/schema</code> reads both. Full step: runbook A0.</p>
 	</div>
 </div>
 
@@ -486,13 +487,13 @@
 	<div>
 		<h3>A5.1. Drop the source material in <code>docs/</code> <span class="tag you">You</span></h3>
 		<ul>
-			<li><strong>Figma screenshots</strong> go straight in <code>docs/</code>. Name them <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code>, for example <code>01-home-page-landing-hero.png</code>. The number keeps top-to-bottom order.</li>
-			<li><strong>Style guide</strong> goes in <code>docs/style-guide/</code>.</li>
+			<li><strong>Figma link:</strong> give Claude the file link (or the style guide link). Claude reads the file and fills in <code>docs/figma.json</code>: style guide, one entry per page with its desktop frame and mobile frame (dynamic routes as written, <code>blog/[slug]</code>), the tier from the build plan. <strong>You confirm the page map.</strong> <code>/schema</code> adds the sections later.</li>
+			<li><strong>Screenshots are the fallback</strong> for anything without a link: in <code>docs/</code>, named <code>NN-&lt;page-slug&gt;-page-&lt;section&gt;.png</code> (for example <code>01-home-page-landing-hero.png</code>; the number keeps top-to-bottom order), style guide screenshots in <code>docs/style-guide/</code>.</li>
 			<li><strong>Optional:</strong> overview, wireframe, content draft, design brief in <code>docs/</code>.</li>
 			<li><strong>Build plan</strong> from A0 in <code>docs/build-plan.md</code> (marker line deleted).</li>
 		</ul>
 		<div class="cmd"><span>npm run docs</span><button type="button">Copy</button></div>
-		<p>That shows exactly what <code>/schema</code> and <code>/section</code> will read. Fix anything it flags before moving on.</p>
+		<p>That shows exactly what <code>/schema</code> and <code>/section</code> will read: each page's frames, link or screenshot per section, and any page the build plan lists that <code>figma.json</code> doesn't (or the reverse). Fix anything it flags before moving on.</p>
 	</div>
 </div>
 

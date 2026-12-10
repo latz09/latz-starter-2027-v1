@@ -1,12 +1,20 @@
 {
-	"_about": "Registry: which JSON files in the project are checked against which schema in docs/schemas/. Globs are repo-relative (node:fs globSync). npm run validate and npm run check validate every existing match; docs/schemas/examples/ is never matched here (npm run validate -- --examples tests those). Add a row with every new type (docs/conventions/output-formats.md).",
+	"_about": "Registry: which JSON files in the project are checked against which schema in docs/schemas/. Globs are repo-relative (node:fs globSync). npm run validate and npm run check validate every existing match; docs/schemas/examples/ is never matched here (npm run validate -- --examples tests those). idMatchesFilename: true makes the file's top-level id equal its file name without .json. Add a row with every new type (docs/conventions/output-formats.md).",
 	"types": [
 		{
 			"type": "change-plan",
 			"glob": "docs/changes/*.json",
 			"schema": "change-plan.schema.json",
 			"audience": "client",
-			"spec": "C10"
+			"spec": "C10",
+			"idMatchesFilename": true
+		},
+		{
+			"type": "figma",
+			"glob": "docs/figma.json",
+			"schema": "figma.schema.json",
+			"audience": "internal",
+			"spec": "B2"
 		}
 	]
 }

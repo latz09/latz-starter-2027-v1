@@ -1,0 +1,32 @@
+{
+	"$schema": "../change-plan.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-example-bakery-updates",
+	"title": "Example Bakery: Saturday hours",
+	"createdAt": "2026-01-15T16:00:00Z",
+	"phase": "post-launch",
+	"source": {
+		"kind": "email",
+		"text": "Hi! Can we change our Saturday hours to 7 to 2?"
+	},
+	"status": "proposed",
+	"approval": {},
+	"items": [
+		{
+			"id": "item-1",
+			"request": "Can we change our Saturday hours to 7 to 2?",
+			"type": "content",
+			"files": [],
+			"skills": [],
+			"order": 1,
+			"size": "small",
+			"scope": "in-scope",
+			"noRisk": true,
+			"status": "proposed",
+			"approval": {},
+			"audience": "client"
+		}
+	],
+	"questions": [],
+	"risks": []
+}

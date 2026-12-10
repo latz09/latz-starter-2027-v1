@@ -5,13 +5,16 @@
 // Used by scripts/validate-json.mjs (npm run validate) and scripts/check.mjs.
 //
 // Every error names the file and the field path (`items[1].type`). Besides the
-// schema, two checks JSON Schema can't express: ids unique within a file, and
-// per-type cross-references (TYPE_CHECKS below).
+// schema, checks JSON Schema can't express: ids unique within a file, the
+// top-level id equal to the file name (registry rows with idMatchesFilename),
+// and per-type cross-references (TYPE_CHECKS below).
 
 import { readFileSync, readdirSync, existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
+import { pageFileKey, RESERVED_SECTIONS } from './names.mjs';
+import { nodeIdFromLink, pageParts } from './figma.mjs';
 
 export const SCHEMAS_DIR = 'docs/schemas';
 export const EXAMPLES_DIR = 'docs/schemas/examples';
@@ -69,8 +72,31 @@ export function validateFile(root, rel, schemaName) {
 	const validate = ajvFor(root).getSchema(schemaName);
 	if (!validate) return { ok: false, errors: [{ path: '', message: `no schema ${schemaName} in ${SCHEMAS_DIR}/` }] };
 	validate(data);
-	const errors = [...formatAjvErrors(validate.errors || []), ...duplicateIds(data), ...(TYPE_CHECKS[schemaName]?.(data) || [])];
+	const errors = [
+		...formatAjvErrors(validate.errors || []),
+		...duplicateIds(data),
+		...idMatchesFilename(root, rel, schemaName, data),
+		...(TYPE_CHECKS[schemaName]?.(data) || []),
+	];
 	return { ok: errors.length === 0, errors };
+}
+
+// The id a file must carry when its registry row has idMatchesFilename: the
+// file name without .json. For an example (docs/schemas/examples/<type>.<label>.<name>.json)
+// it is <name>; an example without one (<type>.valid.json) isn't checked.
+export function expectedIdFor(rel) {
+	const file = posix(rel);
+	const base = path.posix.basename(file, '.json');
+	if (!file.startsWith(`${EXAMPLES_DIR}/`)) return base;
+	const m = base.match(/^[a-z0-9-]+\.[a-z0-9-]+\.(.+)$/);
+	return m ? m[1] : null;
+}
+
+function idMatchesFilename(root, rel, schemaName, data) {
+	if (!readRegistry(root).some((t) => t.schema === schemaName && t.idMatchesFilename)) return [];
+	const expected = expectedIdFor(rel);
+	if (!expected || typeof data?.id !== 'string' || data.id === expected) return []; // a missing id is the schema's error
+	return [{ path: 'id', message: `is "${data.id}" but the file is ${path.posix.basename(posix(rel))}: expected "${expected}" (the id is the file name without .json)` }];
 }
 
 // Compile every schema once, so a broken schema fails loudly. Returns error strings.
@@ -102,18 +128,22 @@ function formatAjvErrors(errors) {
 	const out = [];
 	const seen = new Set();
 	for (const e of errors) {
-		if (e.keyword === 'if' || e.keyword === 'allOf') continue; // the real error is reported on its own
+		if (e.keyword === 'if' || e.keyword === 'allOf' || e.keyword === 'propertyNames') continue; // the real error is reported on its own
 		let where = e.instancePath;
 		let extra;
 		let message = e.message;
-		if (e.keyword === 'required') {
+		if (e.propertyName !== undefined) {
+			// Inside propertyNames: the error is about a key, not a value.
+			extra = e.propertyName;
+			message = `is not an allowed key (${e.message})`;
+		} else if (e.keyword === 'required') {
 			extra = e.params.missingProperty;
 			message = 'is missing';
 		} else if (e.keyword === 'additionalProperties' || e.keyword === 'unevaluatedProperties') {
 			extra = e.params.additionalProperty ?? e.params.unevaluatedProperty;
 			message = 'is not allowed here';
 		} else if (e.keyword === 'enum') {
-			message = `must be one of: ${e.params.allowedValues.join(', ')}`;
+			message = `must be one of: ${e.params.allowedValues.map((v) => (v === null ? 'null' : v)).join(', ')}`;
 		} else if (e.keyword === 'const') {
 			message = `must be ${JSON.stringify(e.params.allowedValue)}`;
 		}
@@ -168,6 +198,46 @@ const TYPE_CHECKS = {
 			if (item.noRisk && named) out.push({ path: `items[${i}].noRisk`, message: `is true but a risk names ${item.id}` });
 			if (!item.noRisk && !named) out.push({ path: `items[${i}].noRisk`, message: `is false but no risk names ${item.id} (add a risk, or set noRisk: true)` });
 		});
+		return out;
+	},
+
+	// docs/figma.json (B2): section keys belong to their page and are unique,
+	// no node is used twice (page frames and sections), shared names real pages.
+	'figma.schema.json': (fig) => {
+		const out = [];
+		const pages = fig?.pages && typeof fig.pages === 'object' ? fig.pages : {};
+		const nodes = new Map(); // node id -> first field path
+		const seeNode = (id, where) => {
+			if (!id) return;
+			if (nodes.has(id)) out.push({ path: where, message: `points at ${id}, already used at ${nodes.get(id)} (each frame and section has its own node)` });
+			else nodes.set(id, where);
+		};
+		const keys = new Map();
+		for (const [key, value] of Object.entries(pages)) {
+			const { desktop, mobile, sections } = pageParts(value);
+			const base = typeof value === 'string' ? `pages.${key}` : `pages.${key}.desktop`;
+			seeNode(nodeIdFromLink(desktop), base);
+			seeNode(nodeIdFromLink(mobile), `pages.${key}.mobile`);
+			const prefix = `-${pageFileKey(key)}-page-`;
+			sections.forEach((s, i) => {
+				const where = `pages.${key}.sections[${i}]`;
+				if (typeof s?.key === 'string') {
+					const m = s.key.match(new RegExp(`^[0-9]{2,}${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(.+)$`));
+					if (!m) out.push({ path: `${where}.key`, message: `"${s.key}" doesn't belong to page ${key}: expected NN${prefix}<section>` });
+					else if (RESERVED_SECTIONS.has(m[1])) out.push({ path: `${where}.key`, message: `section "${m[1]}" is reserved (collides with the schema's ${m[1]} field)` });
+					if (keys.has(s.key)) out.push({ path: `${where}.key`, message: `"${s.key}" is already used at ${keys.get(s.key)}` });
+					else keys.set(s.key, `${where}.key`);
+				}
+				seeNode(typeof s?.node === 'string' ? s.node : null, `${where}.node`);
+				seeNode(typeof s?.mobileNode === 'string' ? s.mobileNode : null, `${where}.mobileNode`);
+			});
+		}
+		const shared = fig?.shared && typeof fig.shared === 'object' ? fig.shared : {};
+		for (const [name, list] of Object.entries(shared)) {
+			(Array.isArray(list) ? list : []).forEach((ref, i) => {
+				if (typeof ref?.page === 'string' && !(ref.page in pages)) out.push({ path: `shared.${name}[${i}].page`, message: `"${ref.page}" names no page in pages` });
+			});
+		}
 		return out;
 	},
 };

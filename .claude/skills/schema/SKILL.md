@@ -7,7 +7,7 @@ argument-hint: "[optional: page slugs to limit the run, e.g. home about]"
 
 # /schema
 
-Turns the Figma design (today: the screenshots in `docs/`) into schemas, queries and page files. Follow `CLAUDE.md` and `conventions.md` (next to this file) for every convention. Code patterns (CTA, nav, testimonials, collections, dynamic routes, footer settings) are in `patterns.md` next to this file: read it before Phase 1.
+Turns the Figma design (`docs/figma.json` links, screenshots in `docs/` as the fallback) into schemas, queries and page files. Follow `CLAUDE.md` and `conventions.md` (next to this file) for every convention. Code patterns (CTA, nav, testimonials, collections, dynamic routes, footer settings) are in `patterns.md` next to this file: read it before Phase 1.
 
 ## Guard
 
@@ -15,14 +15,7 @@ Read `package.json`. If `name` is `latz-starter`, stop and say: "/schema is for 
 
 ## The Figma design is the source of truth
 
-"The Figma design" means the screenshots in `docs/` today (`NN-<slug>-page-<section>.ext`, one per section). When the Figma MCP replaces screenshots, only this definition and the reading in Step 1 change; every rule below still says "the Figma design".
-
-- **Required:** the Figma design. Nothing else.
-- **Optional background:** overview, wireframe, content draft(s), design brief. They give context and suggest answers. They never override the Figma design.
-- **Where an optional doc disagrees with Figma, Figma wins, and you list the difference in the analysis.** Never follow the doc silently, and never leave the difference out.
-- **Behavior Figma can't show** (CMS vs hardcoded, what is a collection, filtering, who edits what, fixed vs variable counts) is asked in Step 2 against the final design. A doc can suggest an answer (offer it as the default), but Jordan decides.
-- **Copy priority** for every piece of text: final copy visible in the Figma design, then the content draft where Figma shows placeholder text (lorem ipsum, "Heading goes here"), otherwise leave it empty and flag it. Figma comment pins are annotations, not copy.
-- **The build plan** (`docs/build-plan.md`, runbook A0, and its summary in the "Client project" section of `CLAUDE.md`) is not a design doc: it says which pieces are Custom (extra forms, payments, e-commerce, booking, embeds, member areas) and who owns their data. Figma still decides layout and copy; the build plan decides what Sanity holds for a Custom item. Where they conflict (Figma shows a feature the plan doesn't list, or the plan lists one Figma doesn't show), list it in the analysis.
+The rule (`docs/figma.json` links first, screenshots as the fallback, design tier, background docs, copy priority, build plan) is in `conventions.md` next to this file, "The Figma design is the source of truth": read it before Step 1.
 
 ## Step 1: Read, don't ask
 
@@ -30,8 +23,9 @@ Run `npm run docs -- --json` first: it lists the optional background docs it fou
 (overview, wireframe, brief, and every content draft), every page and its sections
 in order, the schema group + component name each screenshot maps to, and any seed
 file already in `docs/seed/`. Fix any naming problems it reports (or tell Jordan)
-before continuing. Then read the rest yourself. **If there are no page screenshots,
-stop** and say: "/schema needs the Figma design: add screenshots named
+before continuing. Then read the rest yourself. **If `figma.status` isn't `filled`
+and there are no page screenshots, stop** and say: "/schema needs the Figma design:
+fill in `docs/figma.json` (runbook A5.1), or add screenshots named
 `NN-<slug>-page-<section>.png` to `docs/`." A missing overview, wireframe, content
 draft or brief is fine: say which you found and carry on.
 

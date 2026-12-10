@@ -1,0 +1,37 @@
+{
+	"$schema": "../figma.schema.json",
+	"schemaVersion": 1,
+	"file": "https://www.figma.com/design/AbCdEf123456/Example-Bakery",
+	"styleGuide": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=10-1",
+	"tier": "essentials",
+	"pages": {
+		"home": {
+			"desktop": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=20-1",
+			"mobile": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=20-2",
+			"sections": [
+				{ "key": "01-home-page-landing-hero", "figmaName": "Hero", "node": "20:11", "mobileNode": "20:51" },
+				{ "key": "02-home-page-menu-feature", "figmaName": "Menu Feature", "node": "20:12", "mobileNode": "20:52" }
+			]
+		},
+		"about": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=30-1",
+		"menu": {
+			"desktop": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=40-1",
+			"sections": [
+				{ "key": "01-menu-page-intro", "figmaName": "Intro", "node": "40:11" }
+			]
+		},
+		"blog/[slug]": {
+			"desktop": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=50-1",
+			"mobile": "https://www.figma.com/design/AbCdEf123456/Example-Bakery?node-id=50-2",
+			"sections": [
+				{ "key": "01-blog-slug-page-article", "figmaName": "Article Body", "node": "50:11", "mobileNode": "50:51" }
+			]
+		}
+	},
+	"shared": {
+		"ProductCard": [
+			{ "page": "home", "node": "I20:12;5:3" },
+			{ "page": "menu", "node": "I40:11;5:3" }
+		]
+	}
+}

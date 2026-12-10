@@ -29,6 +29,12 @@ and how to add a type.
   2020-12, `$id` = the file name, shared parts from `common.schema.json` by `$ref`.
 - **A registry row** in `docs/schemas/index.json`: `type`, the file `glob`
   (repo-relative), `schema`, `audience` (`internal` / `client`), the spec row.
+  Optional `"idMatchesFilename": true`: the file's top-level `id` must equal its
+  file name without `.json` (change plans: `<yyyy-mm-dd>-<slug>.json` ↔ `id`).
+  The error names the file, the `id` and the expected value. For an example the
+  name to match is the part after `<type>.<label>.`
+  (`change-plan.broken-id.2026-01-15-x.json` → `2026-01-15-x`); an example
+  without one (`<type>.valid.json`) isn't checked.
 - **Portal-ready fields (S16):**
   - every type: `schemaVersion` (pinned with `const`; a breaking change bumps it)
     and a stable `id` on every item, decision, question and risk (`common` `id`
@@ -55,8 +61,9 @@ and how to add a type.
   doesn't cover it).
 - `npm run validate -- --examples`: the schema self-test (valid pass, broken fail).
 - `npm run check` runs the same validation on every registered file (a blocker
-  per bad file, id `json-shape:<file>`). No registered file, no line: the
-  starter's expected result doesn't change.
+  per bad file, id `json-shape:<file>`). No registered file, no line. A
+  template the starter ships (`docs/figma.json`) must pass its own schema, so
+  the starter's expected result doesn't change.
 - Errors read `<file>: <field path> <problem>`, e.g.
   `docs/changes/2026-01-15-x.json: items[1].type must be one of: content, ...`.
 
@@ -87,4 +94,5 @@ and how to add a type.
 
 | Type | Files | Schema | Audience | Spec |
 |---|---|---|---|---|
-| change-plan | `docs/changes/<date>-<slug>.json` | `change-plan.schema.json` | client | C10 |
+| change-plan | `docs/changes/<date>-<slug>.json` (`id` = file name) | `change-plan.schema.json` | client | C10 |
+| figma | `docs/figma.json` (ships as a template, `_template` marker) | `figma.schema.json` | internal | B2 |

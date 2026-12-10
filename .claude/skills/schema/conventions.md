@@ -2,20 +2,45 @@
 
 Moved from `CLAUDE.md` in 1.8.0 (B0). Read it before writing or changing anything in `sanity/schemaTypes/`, and in `/schema` before Phase 1.
 
-## The Figma design
+## The Figma design is the source of truth
 
-**The Figma design is the source of truth** (screenshots today, the Figma MCP
-later). It is the only required input. The overview, wireframe, content draft and
-design brief are optional background: where one disagrees with Figma, Figma wins
-and `/schema` lists the difference. Behavior Figma can't show (CMS vs hardcoded,
-collections, filtering, who edits what) is asked in `/schema`'s analysis and
-Jordan decides. Copy priority: final copy in Figma, then the content draft where
-Figma shows placeholder text, otherwise empty and flagged.
+The one copy of this rule (`/schema` SKILL.md points here).
 
-Screenshots follow one convention: **one per section**,
-`NN-<page-slug>-page-<section-name>.ext`, NN restarting per page. The slug picks
-the page, the section name becomes the schema group (`landingHero`) and component
-(`<LandingHero/>`), NN sets the order. See `docs/README.md`.
+- **Required:** the Figma design. Nothing else. Read it in this order:
+  1. **`docs/figma.json` links first** (spec 16 B2): the file, the style guide,
+     each page's desktop frame (and mobile frame when there is one), read through
+     the Figma MCP. `npm run docs` shows what it holds and whether it's filled in.
+     `/schema`'s analysis fills in each page's `sections` (`key`, `figmaName`
+     exactly as the MCP returns it, `node`, `mobileNode`) and `shared`; Jordan
+     confirms the page map.
+  2. **Screenshots as the fallback**, where a page or section has no link:
+     **one per section**, `NN-<page-slug>-page-<section-name>.ext`, NN restarting
+     per page. The slug picks the page (a dynamic route uses its filename-safe
+     form: `blog/[slug]` → `blog-slug`), the section name becomes the schema group
+     (`landingHero`) and component (`<LandingHero/>`), NN sets the order. A
+     `figma.json` section `key` is the same name without the extension, so a
+     link and a screenshot of one section line up. See `docs/README.md`.
+- **Design tier** (S17, `docs/build-plan.md` and `figma.json` `tier`):
+  Essentials is what every rule assumes; Full features (variables, components,
+  named layers) are used when present, never required.
+- **Optional background:** overview, wireframe, content draft(s), design brief.
+  They give context and suggest answers; they never override the Figma design.
+  **Where one disagrees with Figma, Figma wins, and the analysis lists the
+  difference.** Never follow the doc silently, never leave the difference out.
+- **Behavior Figma can't show** (CMS vs hardcoded, what is a collection,
+  filtering, who edits what, fixed vs variable counts) is asked in `/schema`'s
+  analysis against the final design. A doc can suggest the default; Jordan decides.
+- **Copy priority** for every piece of text: final copy visible in the Figma
+  design, then the content draft where Figma shows placeholder text (lorem ipsum,
+  "Heading goes here"), otherwise empty and flagged. Figma comment pins are
+  annotations, not copy.
+- **The build plan** (`docs/build-plan.md`, runbook A0, and its summary in the
+  "Client project" section of `CLAUDE.md`) is not a design doc: it says which
+  pieces are Custom (extra forms, payments, e-commerce, booking, embeds, member
+  areas) and who owns their data. Figma decides layout and copy; the build plan
+  decides what Sanity holds for a Custom item. Where they conflict (Figma shows a
+  feature the plan doesn't list, or the reverse), the analysis lists it.
+  `npm run docs` also compares the plan's page list with `figma.json`.
 
 ## Schemas
 
