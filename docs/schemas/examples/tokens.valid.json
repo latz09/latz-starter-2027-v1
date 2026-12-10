@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"readFrom": "figma",
+	"colors": {
+		"primary": { "name": "Harbor Blue", "hex": "#1D4E89" },
+		"secondary": { "name": "Sunrise", "hex": "#F2A541" },
+		"accent": { "name": "Mist", "hex": "#DCE8F2" },
+		"tertiary": { "name": "Moss", "hex": "#5B7F3A" },
+		"dark": { "name": "Ink", "hex": "#101820" },
+		"light": { "name": "Paper", "hex": "#FAF8F4" }
+	},
+	"headingColor": "dark",
+	"accentColor": "secondary",
+	"fonts": {
+		"heading": { "family": "Example Grotesk", "source": "fontshare", "slug": "example-grotesk", "fallback": "sans", "extraFaces": ["600 italic"] },
+		"body": { "family": "Example Serif", "source": "google", "fallback": "serif", "weights": ["400", "700"] }
+	},
+	"radius": "8px",
+	"spacing": { "section": "120px", "14": "14rem" },
+	"aspectRatios": { "card": "4 / 3" },
+	"styles": {
+		"h1": { "guideName": "Heading 1", "size": "72px", "weight": 700, "lineHeight": "110%", "letterSpacing": "-2%" },
+		"h2": { "guideName": "Heading 2", "size": "48px", "weight": 700, "lineHeight": "120%", "textTransform": "uppercase" },
+		"text-paragraph-lg": { "guideName": "Body Large", "size": "20px", "weight": 400, "lineHeight": 1.5 },
+		"text-caption": { "guideName": "Caption", "size": "14px", "weight": 400, "lineHeight": "20px", "fontStyle": "italic", "letterSpacing": "0.5px" }
+	},
+	"aliases": { "text-paragraph": "text-paragraph-lg" }
+}

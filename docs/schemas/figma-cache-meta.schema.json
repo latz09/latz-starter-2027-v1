@@ -11,7 +11,7 @@
 			"description": "The entry's store name: the node id as a file name (12:34 -> 12-34, I12:34;5:6 -> i12-34-5-6), or file for the page list.",
 			"allOf": [{ "$ref": "common.schema.json#/$defs/id" }]
 		},
-		"tool": { "description": "The MCP tool that returned the result.", "enum": ["get_metadata", "get_design_context"] },
+		"tool": { "description": "The MCP tool that returned the result.", "enum": ["get_metadata", "get_design_context", "get_variable_defs"] },
 		"node": {
 			"description": "The node id as passed to the tool (12:34), or null for get_metadata with no node (the page list).",
 			"type": ["string", "null"],

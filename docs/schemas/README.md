@@ -14,6 +14,7 @@ imports them unchanged. Decision 0030; how to add a type:
 | `figma.schema.json` | The project's Figma links (`docs/figma.json`, spec 16 B2): file, style guide, design tier, pages (desktop / mobile, sections), shared components. Internal |
 | `figma-cache-meta.schema.json` | The `meta.json` beside every saved Figma MCP result in `docs/figma-cache/` (spec 16 B3, B19): tool, node, link, `readAt`, `complete`, how it was saved, files. Written by `npm run figma-save`. Internal |
 | `design-readiness.schema.json` | The design readiness check (`docs/reviews/<date>-design-readiness.json`, spec 16 B24): tier, pages checked, items (check, node, link, problem, fix), manual checks. Written by `npm run design-check`, rendered by `npm run render-design-readiness`. Its `id` must equal the file name. Internal |
+| `tokens.schema.json` | The design tokens (`docs/style-guide/tokens.json`, spec 16 B4, P13): six colour slots, fonts with their source (google, fontshare + slug, local + files, other), radius, added spacing keys, named aspect ratios, one entry per guide type style (size, weight, line height, letter-spacing, `fontStyle`, `textTransform`), aliases. Lengths as Figma gives them (px) or rem. Written by `/theme`, read by `npm run theme`. Internal |
 | `examples/` | One valid and one broken example per type, made-up data. `npm run validate -- --examples` checks the valid ones pass and the broken ones fail. Never matched by the registry, so `check` skips them |
 
 `$id` is the bare file name, so `$ref`s between schemas resolve inside this

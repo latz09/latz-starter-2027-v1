@@ -156,7 +156,7 @@ the project.
 ### A5. Build the site
 
 - A5.1: the Figma screenshots and style guide in `docs/`; `npm run docs` shows what was found.
-- A5.2: `/theme`: the style guide → colors, type and buttons (`tailwind.config.js`, `globals.css`, fonts in `app/layout.js` through `npm run theme`, then the button variants in `components/ui/buttonStyles.js` styled from the guide's buttons). Check `/design`.
+- A5.2: `/theme`: the Figma style guide (through the store; screenshots without a link) → colors, type, spacing and buttons (`tailwind.config.js`, `globals.css`, fonts in `app/layout.js` and Fontshare downloads in `app/fonts/` through `npm run theme`, then the button variants in `components/ui/buttonStyles.js` styled from the guide's buttons). Check `/design`.
 - A5.3: `/schema`: schemas, queries and page files from the Figma design, plus the page copy in `docs/seed/`.
 - A5.4: `npm run seed -- --dry-run` and `npm run seed`: the copy into Sanity as published content.
 - A5.5: each section: `/section <page> <section>` → check it on localhost → `/review` → fix what matters. At the end of the session, `/retro`. `npm run report` shows what is built at any point.

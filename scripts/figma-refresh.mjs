@@ -20,7 +20,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs, ok, info, warn, fail } from './lib/args.mjs';
-import { FILE_KEY, FRAMES, contextDir, framesPath, isNodeId, nodeFileKey, nodeFromFileKey, pageNodes, rawMetaPath, rawPath } from './lib/figma-store.mjs';
+import { FILE_KEY, FRAMES, contextDir, framesPath, isNodeId, nodeFileKey, nodeFromFileKey, pageNodes, rawMetaPath, rawPath, varsMetaPath, varsPath } from './lib/figma-store.mjs';
 import { savedCanvases, treeHasNode } from './lib/figma-map.mjs';
 
 const root = process.cwd();
@@ -44,7 +44,7 @@ for (const arg of args._) {
 const targets = new Set();
 const removedRaw = [];
 for (const key of new Set(keys)) {
-	for (const rel of [rawPath(key), rawMetaPath(key), framesPath(key), contextDir(key)]) {
+	for (const rel of [rawPath(key), rawMetaPath(key), framesPath(key), contextDir(key), varsPath(key), varsMetaPath(key)]) {
 		if (existsSync(path.join(root, rel))) targets.add(rel);
 	}
 	if (key !== FILE_KEY && existsSync(path.join(root, rawPath(key)))) removedRaw.push(rawPath(key));

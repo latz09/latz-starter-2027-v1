@@ -43,6 +43,7 @@ Use the most exact path available, and say which one in the STOP report:
 npm run figma-save -- get_metadata <node> <source> [--inline] [--link <url>]
 npm run figma-save -- get_metadata file <source> --inline          (no node: the page list)
 npm run figma-save -- get_design_context <node> <src1> <src2>... <screenshot.png> [--inline]
+npm run figma-save -- get_variable_defs <node> <source> [--inline]   (Full tier, /theme)
 ```
 
 Fixed rules in `figma-save`:
@@ -53,6 +54,9 @@ Fixed rules in `figma-save`:
   text, not XML.
 - `get_design_context`: each text block, in order → `01.txt`, `02.txt`...;
   each image → `screenshot.png` (`screenshot-2.png`...).
+- `get_variable_defs`: one source → `vars/<node>.txt` + `vars/<node>.meta.json`;
+  text blocks joined with nothing between. `figma-refresh` removes it with the
+  node's other entries.
 - `meta.json` (`raw/<node>.meta.json`, `<node>/meta.json`): tool, node, link,
   `readAt`, `complete`, `savedFrom` (`file` / `inline` per source), files.
   Schema: `docs/schemas/figma-cache-meta.schema.json`; `check` validates it.

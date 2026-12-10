@@ -503,7 +503,7 @@
 	<input type="checkbox" aria-label="Done">
 	<div>
 		<h3>A5.2. Build the design system <span class="tag claude">Claude</span> <span class="tag you">You review</span></h3>
-		<p>In Claude Code run <code>/theme</code>. It covers colors, type and buttons. It reads the style guide, writes <code>docs/style-guide/tokens.json</code>, and <strong>pauses for your review</strong>. Approve it and it runs the theme script (Tailwind config, <code>globals.css</code>, fonts, theme config). Then it styles the button variants in <code>components/ui/buttonStyles.js</code> from the guide's buttons (and swaps in the guide's arrow, if any) and <strong>pauses again</strong>.</p>
+		<p>In Claude Code run <code>/theme</code>. It covers colors, type and buttons. It reads the Figma style guide through the Figma store (or the screenshots in <code>docs/style-guide/</code> when there is no link), writes <code>docs/style-guide/tokens.json</code>, and <strong>pauses for your review</strong> (from Figma, the hexes are exact: check the slot mapping). Approve it and it runs the theme script (Tailwind config with any added spacing keys and aspect ratios, <code>globals.css</code> with <code>.text-h1</code>…<code>.text-h6</code>, fonts, theme config). A Fontshare font is downloaded once into <code>app/fonts/</code> with its licence; you see the download in a dry run first. Then it styles the button variants in <code>components/ui/buttonStyles.js</code> from the guide's buttons (and swaps in the guide's arrow, if any) and <strong>pauses again</strong>.</p>
 		<p>Start <code>npm run dev</code> in your terminal and open <code>/design</code> to check buttons, colors and typography.</p>
 		<p>Manual version without Claude (colors and type; the buttons you style by hand in <code>components/ui/buttonStyles.js</code>, deleting its first-line marker):</p>
 		<div class="cmd"><span>npm run theme</span><button type="button">Copy</button></div>
@@ -731,6 +731,7 @@
 			<li>Walk them through the CMS guide's <strong>Leads</strong> section (Studio → Edit Content → Leads): Lead Status (New → Contacted → Won/Lost), job value, notes, the Source tab, and UTM links for ads, emails and flyers. Leads appear only from the form; Studio can't create them.</li>
 			<li><strong>At handover:</strong> transfer the Sanity organization's billing and ownership to the client.</li>
 			<li><strong>Resend:</strong> the account (login: the plus address <code>&lt;you&gt;+&lt;slug&gt;@latzwebdesign.com</code>) belongs to the client. Note it in the hand-off. Forms don't go to that login: they go to the client's inbox (<code>CLIENT_EMAIL</code>, B3). If the client wants their own login, invite them to the account; otherwise Jordan keeps the login.</li>
+			<li><strong>Font licence:</strong> name every self-hosted font in <code>app/fonts/</code> in the hand-off with its licence (Fontshare: <code>app/fonts/FFL.txt</code>, free for commercial use; a client-supplied font: their licence).</li>
 			<li><strong>Optional:</strong> delete <code>.mcp.json</code> (the Figma server address). Harmless to leave: no token in it.</li>
 		</ul>
 	</div>

@@ -223,7 +223,7 @@ to check whether the copy is in Sanity.
 
 | Command | Reads |
 |---|---|
-| `/theme` | `docs/style-guide/` screenshots → `docs/style-guide/tokens.json`, and the guide's buttons → `components/ui/buttonStyles.js` (decision 0026) |
+| `/theme` | The Figma style guide (`styleGuide` in `docs/figma.json`, through `docs/figma-cache/`), or `docs/style-guide/` screenshots without a link → `docs/style-guide/tokens.json` (`docs/schemas/tokens.schema.json`), and the guide's buttons → `components/ui/buttonStyles.js` (decision 0026) |
 | `/schema` | **the Figma design** (every page screenshot, one schema group per screenshot, in order); `build-plan.md` (asks about custom pieces when it's missing or still the template); optional: overview, wireframe, content drafts, design brief. Writes `docs/seed/`. |
 | `npm run seed` | `docs/seed/*.json` (and `.env.local`) |
 | `/section` | the one screenshot for the section; optional: the design brief |

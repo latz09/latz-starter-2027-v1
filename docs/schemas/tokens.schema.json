@@ -1,0 +1,150 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "tokens.schema.json",
+	"title": "Design tokens",
+	"description": "docs/style-guide/tokens.json (spec 16 B4, P13): the client's design system as data. /theme writes it from the Figma style guide (or screenshots); npm run theme reads it and regenerates tailwind.config.js, app/globals.css, app/layout.js and data/config/theme.js. Lengths are written as Figma gives them (px) or in rem; the script converts by fixed rules (px / 16 = rem; letter-spacing to em). Internal: no status, approval or audience.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"readFrom": {
+			"description": "Where the values came from. figma: read from the style guide through the MCP (hexes exact, only the slot mapping is judgment). screenshots: read off images (hexes to confirm). hand: typed by Jordan.",
+			"enum": ["figma", "screenshots", "hand"]
+		},
+		"colors": {
+			"type": "object",
+			"properties": {
+				"primary": { "$ref": "#/$defs/color" },
+				"secondary": { "$ref": "#/$defs/color" },
+				"accent": { "$ref": "#/$defs/color" },
+				"tertiary": { "$ref": "#/$defs/color" },
+				"dark": { "$ref": "#/$defs/color" },
+				"light": { "$ref": "#/$defs/color" }
+			},
+			"required": ["primary", "secondary", "accent", "tertiary", "dark", "light"],
+			"additionalProperties": false
+		},
+		"headingColor": { "$ref": "#/$defs/slot" },
+		"accentColor": { "$ref": "#/$defs/slot" },
+		"fonts": {
+			"type": "object",
+			"properties": {
+				"heading": { "$ref": "#/$defs/font" },
+				"body": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/font" }] }
+			},
+			"required": ["heading"],
+			"additionalProperties": false
+		},
+		"radius": { "$ref": "#/$defs/length" },
+		"spacing": {
+			"description": "Added spacing keys for sizes that repeat in the design and are not already a quarter-rem step (0-12). A numeric key means exactly that many rem (14 = 14rem), like the starter's scale; anything else gets a name (section, gutter). Never a numeric key with another value: in this project w-10 is 160px, not Tailwind's 40px.",
+			"type": "object",
+			"propertyNames": { "pattern": "^([0-9]+(\\.[0-9]+)?|[a-z][a-z0-9]*(-[a-z0-9]+)*)$" },
+			"additionalProperties": { "$ref": "#/$defs/length" }
+		},
+		"aspectRatios": {
+			"description": "Named aspect ratios for image and media shapes that repeat in the design (card: 4 / 3). Becomes aspect-<name>.",
+			"type": "object",
+			"propertyNames": { "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "not": { "enum": ["auto", "square", "video"] } },
+			"additionalProperties": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)? / [0-9]+(\\.[0-9]+)?$" }
+		},
+		"styles": {
+			"description": "One key per guide type style: h1-h6, hero-title, and .text-* classes written without the dot.",
+			"type": "object",
+			"minProperties": 1,
+			"propertyNames": { "pattern": "^(h[1-6]|hero-title|text-[a-z0-9]+(-[a-z0-9]+)*)$", "not": { "pattern": "^text-h[1-6]$" } },
+			"additionalProperties": { "$ref": "#/$defs/style" }
+		},
+		"aliases": {
+			"description": "Starter class the guide doesn't define -> the guide style it copies.",
+			"type": "object",
+			"propertyNames": { "pattern": "^(hero-title|text-[a-z0-9]+(-[a-z0-9]+)*)$" },
+			"additionalProperties": { "type": "string", "pattern": "^(h[1-6]|hero-title|text-[a-z0-9]+(-[a-z0-9]+)*)$" }
+		}
+	},
+	"required": ["schemaVersion", "colors", "headingColor", "accentColor", "fonts", "radius", "styles"],
+	"additionalProperties": false,
+	"$defs": {
+		"slot": { "enum": ["primary", "secondary", "accent", "tertiary", "dark", "light"] },
+		"color": {
+			"type": "object",
+			"properties": {
+				"name": { "description": "The colour's name in the guide, as written there.", "type": "string" },
+				"hex": { "type": "string", "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$" }
+			},
+			"required": ["name", "hex"],
+			"additionalProperties": false
+		},
+		"length": {
+			"description": "A length in px (as Figma gives it) or rem.",
+			"type": "string",
+			"pattern": "^-?[0-9]+(\\.[0-9]+)?(px|rem)$"
+		},
+		"weight": { "type": "string", "pattern": "^[1-9]00$" },
+		"font": {
+			"type": "object",
+			"properties": {
+				"family": { "type": "string", "minLength": 1 },
+				"source": {
+					"description": "google: next/font/google. fontshare: npm run theme downloads the WOFF2 files by slug into app/fonts/. local: the files are already in app/fonts/ (list them in files). other: npm run theme stops and lists the files it needs.",
+					"enum": ["google", "fontshare", "local", "other"]
+				},
+				"slug": { "description": "fontshare only: the font's slug on fontshare.com (fontshare.com/fonts/<slug>).", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+				"fallback": { "enum": ["sans", "serif", "mono"] },
+				"italic": { "description": "google only: load the italic styles too (otherwise taken from the styles' fontStyle).", "type": "boolean" },
+				"weights": { "description": "Pin the loaded weights; otherwise the script collects them from the styles.", "type": "array", "items": { "$ref": "#/$defs/weight" }, "minItems": 1 },
+				"extraFaces": {
+					"description": "Weight + style pairs used outside the type styles (a button's hover in 600 italic), so they load too: \"600 italic\".",
+					"type": "array",
+					"items": { "type": "string", "pattern": "^[1-9]00 (normal|italic)$" },
+					"uniqueItems": true
+				},
+				"files": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"properties": {
+							"file": { "type": "string", "pattern": "^[^/\\\\]+\\.woff2$" },
+							"weight": { "$ref": "#/$defs/weight" },
+							"style": { "enum": ["normal", "italic"] }
+						},
+						"required": ["file", "weight"],
+						"additionalProperties": false
+					}
+				},
+				"note": { "description": "other only: where the font comes from (Adobe Fonts, the client's files).", "type": "string" }
+			},
+			"required": ["family", "source", "fallback"],
+			"additionalProperties": false,
+			"allOf": [
+				{ "if": { "properties": { "source": { "const": "fontshare" } } }, "then": { "properties": { "slug": true }, "required": ["slug"] } },
+				{ "if": { "properties": { "source": { "const": "local" } } }, "then": { "properties": { "files": true }, "required": ["files"] } }
+			]
+		},
+		"style": {
+			"type": "object",
+			"properties": {
+				"guideName": { "description": "The style's label in the guide, as written there.", "type": "string" },
+				"size": { "description": "The desktop size (the clamp max).", "$ref": "#/$defs/length" },
+				"min": { "description": "Override the derived fluid floor.", "$ref": "#/$defs/length" },
+				"weight": { "type": "integer", "minimum": 100, "maximum": 900, "multipleOf": 100 },
+				"lineHeight": {
+					"description": "As the guide gives it: 120%, 1.35, 48px, normal.",
+					"oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "string", "pattern": "^(normal|[0-9]+(\\.[0-9]+)?(%|px|rem)?)$" }]
+				},
+				"letterSpacing": {
+					"description": "As the guide gives it: -2% (Figma), -0.5px, 0.02em, -0.025rem. Written as em.",
+					"type": "string",
+					"pattern": "^-?[0-9]+(\\.[0-9]+)?(%|px|em|rem)$"
+				},
+				"fontStyle": { "enum": ["normal", "italic"] },
+				"textTransform": { "enum": ["none", "uppercase", "lowercase", "capitalize"] },
+				"uppercase": { "description": "Older form of textTransform: uppercase.", "type": "boolean" },
+				"font": { "description": "Split mode only: override which face the style uses.", "enum": ["heading", "body"] }
+			},
+			"required": ["size", "weight", "lineHeight"],
+			"additionalProperties": false
+		}
+	}
+}

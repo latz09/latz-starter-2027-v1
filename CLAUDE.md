@@ -128,6 +128,7 @@ docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form
   applies nothing. `npm run docs` and `/design` show the real set.
 - **Spacing is literal rem, not Tailwind's /4 scale.** `p-4` is 4rem. Quarter-rem
   steps from `0` to `12`. Check `tailwind.config.js` for the exact keys.
+- **A client's scale may carry added steps** (spacing keys, `aspect-<name>`, `.text-h1`…`.text-h6`) from `/theme`: `.claude/skills/theme/SKILL.md`.
 - **Radius:** after `/theme`, only `rounded-none`, `rounded` (DEFAULT),
   `rounded-full`. If `sm`/`lg`/`2xl` still exist the theme step was skipped: flag it.
 - **Shadows:** `shadow-soft`, `shadow-card`, `shadow-lifted`, `shadow-none`.

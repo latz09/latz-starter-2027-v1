@@ -6,6 +6,10 @@ module.exports = {
 		'./pages/**/*.{js,ts,jsx,tsx,mdx}',
 		'./components/**/*.{js,ts,jsx,tsx,mdx}',
 		'./app/**/*.{js,ts,jsx,tsx,mdx}',
+		// The /design preview names every guide style here (themePreview). Without
+		// it, a .text-* class no component uses yet (text-paragraph-lg) is dropped
+		// from the CSS and renders at the inherited size.
+		'./data/config/theme.js',
 	],
 	theme: {
 		// `npm run theme` regenerates this block from docs/style-guide/tokens.json.
@@ -142,6 +146,20 @@ module.exports = {
 			},
 			transitionDuration: {
 				DEFAULT: '300ms',
+			},
+			// `npm run theme` writes this client's added spacing keys here: sizes
+			// that repeat in the design and are not a quarter-rem step above. A
+			// numeric key always means that many rem (14 = 14rem); anything else
+			// gets a name (section, gutter). Never a numeric key with another value.
+			spacing: {
+				/* @gen:spacingExtra start */
+				/* @gen:spacingExtra end */
+			},
+			// Named aspect ratios for image shapes that repeat in the design
+			// (aspect-card). aspect-auto / -square / -video stay. Written by `npm run theme`.
+			aspectRatio: {
+				/* @gen:aspectRatio start */
+				/* @gen:aspectRatio end */
 			},
 		},
 	},

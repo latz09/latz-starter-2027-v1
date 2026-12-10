@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"readFrom": "photo",
+	"colors": {
+		"primary": { "name": "Harbor Blue", "hex": "1D4E89" },
+		"secondary": { "name": "Sunrise", "hex": "#F2A541" },
+		"accent": { "name": "Mist", "hex": "#DCE8F2" },
+		"tertiary": { "name": "Moss", "hex": "#5B7F3A" },
+		"dark": { "name": "Ink", "hex": "#101820" }
+	},
+	"headingColor": "navy",
+	"accentColor": "secondary",
+	"fonts": {
+		"heading": { "family": "Example Grotesk", "source": "fontshare", "fallback": "sans" },
+		"body": { "family": "Example Serif", "source": "local", "fallback": "serif" }
+	},
+	"radius": "0.5",
+	"spacing": { "Section": "120px", "gap": "2vw" },
+	"aspectRatios": { "video": "16 / 9", "card": "4:3" },
+	"styles": {
+		"h1": { "size": "72px", "weight": 750, "lineHeight": "110%", "letterSpacing": "-2" },
+		"text-h2": { "size": "48px", "weight": 700, "lineHeight": "120%" },
+		"text-caption": { "size": "14px", "weight": 400, "fontStyle": "oblique", "textTransform": "upper" }
+	}
+}

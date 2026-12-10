@@ -30,6 +30,13 @@
 			"audience": "internal",
 			"spec": "B24",
 			"idMatchesFilename": true
+		},
+		{
+			"type": "tokens",
+			"glob": "docs/style-guide/tokens.json",
+			"schema": "tokens.schema.json",
+			"audience": "internal",
+			"spec": "B4, P13"
 		}
 	]
 }

@@ -54,6 +54,10 @@ export const rawPath = (key) => `${RAW}/${key}.${key === FILE_KEY ? 'txt' : 'xml
 export const rawMetaPath = (key) => `${RAW}/${key}.meta.json`;
 export const contextDir = (key) => `${STORE}/${key}`;
 export const framesPath = (key) => `${FRAMES}/${key}.md`;
+// get_variable_defs (Full tier, /theme): the variables as received.
+export const VARS = `${STORE}/vars`;
+export const varsPath = (key) => `${VARS}/${key}.txt`;
+export const varsMetaPath = (key) => `${VARS}/${key}.meta.json`;
 
 export function readJson(root, rel) {
 	const file = path.join(root, rel);

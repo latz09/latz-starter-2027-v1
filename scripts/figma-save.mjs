@@ -8,6 +8,7 @@
 //   get_metadata 65:89 <source>         -> raw/65-89.xml + raw/65-89.meta.json
 //   get_metadata file <source>          -> raw/file.txt (the page list, no node)
 //   get_design_context 12:34 <src>...   -> 12-34/01.txt, 02.txt, ..., screenshot.png, meta.json
+//   get_variable_defs 87:594 <source>   -> vars/87-594.txt + vars/87-594.meta.json (Full tier, /theme)
 //
 // A source is either a file Claude Code wrote the result to (a JSON array of
 // { type, text } blocks: unwrapped by a fixed rule, see below) or a file holding
@@ -18,24 +19,25 @@
 //     never closes (a cut result): save it with --incomplete instead.
 //   - get_design_context: each text block or text source -> NN.txt in order;
 //     an image source or base64 image block -> screenshot.png (screenshot-2.png...).
+//   - get_variable_defs: one source; text blocks joined with nothing between.
 // --link defaults to the file link in docs/figma.json + ?node-id=. Overwrites an
 // existing entry only with --force (refresh first: npm run figma-refresh).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs, ok, info, fail } from './lib/args.mjs';
-import { FILE_KEY, contextDir, figmaFileLink, isNodeId, nodeFileKey, rawMetaPath, rawPath, toNodeId } from './lib/figma-store.mjs';
+import { FILE_KEY, contextDir, figmaFileLink, isNodeId, nodeFileKey, rawMetaPath, rawPath, toNodeId, varsMetaPath, varsPath } from './lib/figma-store.mjs';
 import { validateFile } from './lib/validate.mjs';
 import { parseMetadata } from './lib/figma-xml.mjs';
 
-const TOOLS = ['get_metadata', 'get_design_context'];
+const TOOLS = ['get_metadata', 'get_design_context', 'get_variable_defs'];
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
 const [tool, nodeArg, ...sources] = args._;
 
 if (!TOOLS.includes(tool) || !nodeArg || sources.length === 0) {
 	fail(
-		'Usage: npm run figma-save -- <get_metadata | get_design_context> <node | file> <source>... [--link <url>] [--inline] [--incomplete] [--note <text>] [--force]',
+		'Usage: npm run figma-save -- <get_metadata | get_design_context | get_variable_defs> <node | file> <source>... [--link <url>] [--inline] [--incomplete] [--note <text>] [--force]',
 	);
 }
 
@@ -97,6 +99,10 @@ if (tool === 'get_metadata') {
 		fail('The XML root never closes: the result looks cut. Save it with --incomplete and read the page per section frame instead.');
 	}
 	outputs.push({ rel: rawPath(key), data: text });
+} else if (tool === 'get_variable_defs') {
+	if (sources.length !== 1) fail('get_variable_defs takes one source.');
+	if (blocks.some((b) => b.kind !== 'text')) fail('get_variable_defs returned an image? Nothing saved.');
+	outputs.push({ rel: varsPath(key), data: blocks.map((b) => b.text).join('') });
 } else {
 	let n = 0;
 	let shots = 0;
@@ -105,7 +111,7 @@ if (tool === 'get_metadata') {
 		else outputs.push({ rel: `${contextDir(key)}/screenshot${++shots > 1 ? `-${shots}` : ''}${b.ext}`, data: b.bytes });
 	}
 }
-const metaRel = tool === 'get_metadata' ? rawMetaPath(key) : `${contextDir(key)}/meta.json`;
+const metaRel = { get_metadata: rawMetaPath(key), get_variable_defs: varsMetaPath(key) }[tool] || `${contextDir(key)}/meta.json`;
 
 const existing = [...outputs.map((o) => o.rel), metaRel].filter((rel) => existsSync(path.join(root, rel)));
 if (existing.length && !args.force) {

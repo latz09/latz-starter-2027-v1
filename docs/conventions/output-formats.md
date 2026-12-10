@@ -96,5 +96,6 @@ and how to add a type.
 |---|---|---|---|---|
 | change-plan | `docs/changes/<date>-<slug>.json` (`id` = file name) | `change-plan.schema.json` | client | C10 |
 | figma | `docs/figma.json` (ships as a template, `_template` marker) | `figma.schema.json` | internal | B2 |
-| figma-cache-meta | `docs/figma-cache/raw/<node>.meta.json`, `docs/figma-cache/<node>/meta.json` (written by `figma-save`) | `figma-cache-meta.schema.json` | internal | B3, B19 |
+| figma-cache-meta | `docs/figma-cache/raw/<node>.meta.json`, `docs/figma-cache/<node>/meta.json`, `docs/figma-cache/vars/<node>.meta.json` (written by `figma-save`) | `figma-cache-meta.schema.json` | internal | B3, B19 |
+| tokens | `docs/style-guide/tokens.json` (written by `/theme`, read by `npm run theme`, which validates it first) | `tokens.schema.json` | internal | B4, P13 |
 | design-readiness | `docs/reviews/<date>-design-readiness.json` (`id` = file name; written by `design-check`, view by `render-design-readiness`) | `design-readiness.schema.json` | internal | B24 |

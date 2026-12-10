@@ -44,7 +44,8 @@ export function replaceRegion(text, name, body) {
 	// Preserve whatever indentation precedes the end marker on its own line.
 	const lineStart = text.lastIndexOf('\n', ei) + 1;
 	const endIndent = text.slice(lineStart, ei);
-	return text.slice(0, afterStart) + '\n' + body + '\n' + endIndent + text.slice(ei);
+	// An empty body leaves the two markers on adjacent lines, no blank line.
+	return text.slice(0, afterStart) + (body ? '\n' + body : '') + '\n' + endIndent + text.slice(ei);
 }
 
 // Read the current body between a region's markers (no markers, trimmed ends).

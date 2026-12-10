@@ -10,6 +10,7 @@ here first and call Figma only for what isn't here. Rules:
 | `raw/file.txt` + `raw/file.meta.json` | `get_metadata` with no node: the file's page list | `npm run figma-save` |
 | `<node>/` (`01.txt`, `02.txt`..., `screenshot.png`, `meta.json`) | `get_design_context` for one node | `npm run figma-save` |
 | `frames/<node>.md` | reading view of a raw file (generated) | `npm run figma-frames` |
+| `vars/<node>.txt` + `vars/<node>.meta.json` | `get_variable_defs` for the style guide (Full tier, `/theme`) | `npm run figma-save` |
 
 `<node>` is the node id as a file name: `12:34` → `12-34`, `I12:34;5:6` →
 `i12-34-5-6`. Never edit or condense anything here. When a frame changes in
