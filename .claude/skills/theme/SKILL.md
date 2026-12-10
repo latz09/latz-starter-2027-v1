@@ -1,8 +1,8 @@
 ---
 name: theme
-description: Client projects only. Read the Figma style guide (through the Figma store; screenshots in docs/style-guide/ as the fallback) into tokens.json, pause for review, run the theme script (fonts, spacing, heading classes), then style the button variants in buttonStyles.js from the guide's buttons and pause again.
+description: Client projects only. Read the Figma style guide (through the Figma store; screenshots in docs/style-guide/ as the fallback) into tokens.json, pause for review, run the theme script (fonts, spacing, heading classes), then style the button variants in buttonStyles.js from the guide's buttons and pause again. --check (Full tier) compares the style guide's Figma variables with tokens.json and applies only the drift Jordan approves.
 disable-model-invocation: true
-argument-hint: "(no arguments)"
+argument-hint: "[--check]"
 ---
 
 # /theme
@@ -69,6 +69,28 @@ session with the file key and pass its `sessionId` on) and `send_feedback`
 (denied: put the correction in the STOP report or `docs/build-notes.md`
 instead). No motion rules here: motion is built per project (Jordan, Dec 9, 2026).
 
+## /theme --check: token drift (Full tier only)
+
+With `--check`, do only this, then stop (spec 16 B23). Runbook A5: run it before
+`/section` on a page marked Changed in Figma.
+
+1. **Tier:** `tier` in `docs/figma.json`. Not `full`: say "Token drift check is
+   Full tier only; this project is Essentials." and stop.
+2. **Read the variables fresh:** `get_variable_defs` on the `styleGuide` node,
+   saved from the file Claude Code wrote (`npm run figma-save -- get_variable_defs
+   <node> <source> --force` when an older entry is there). Never retype a value.
+3. **Compare:** `npm run tokens-check`. It prints one line and stops when the
+   guide has no variables; otherwise it writes
+   `docs/reviews/<date>-tokens-drift.json` (shape:
+   `docs/schemas/tokens-drift.schema.json`) and lists each drift by id.
+4. **Show Jordan the list** (id, what differs, the suggested value) and say
+   `new` and `missing` items need his call (which slot or style). **Nothing
+   changes until he approves items by id.**
+5. **Apply only the approved items:** write each one's `suggested` value at its
+   `tokensPath` in `docs/style-guide/tokens.json` (for `new` / `missing`, what
+   Jordan decided), then Step 3 below (`npm run theme`, build, lint). Rejected
+   items stay as they are; the report is never edited by hand.
+
 ## Step 1: Read the style guide
 
 **Figma first (`styleGuide` in `docs/figma.json`).** Store first
@@ -127,6 +149,10 @@ letter-spacing to `em`).
   which `/design` shows.
 - `headingColor`, `accentColor`: which slot drives `--heading-color` (normally
   `dark`) and `--accent-color` (default `secondary`).
+- `bodyColor` (optional): the slot for body text (`--body-color`: text with no
+  heading or `.text-*` class). Leave it out when body text is the usual dark
+  (light on a dark site); set it when the guide's body text has its own colour.
+  The script flags it under 4.5:1 on the page background.
 - `siteTheme`: `"light"` (default) or `"dark"`: **dark when the guide's pages
   sit on its dark colour** (the page frames' background is the `dark` slot, or
   the guide says so). A dark site normally has `headingColor: "light"`; the
@@ -190,7 +216,7 @@ After approval:
    the `/* @gen:* */` regions of `tailwind.config.js` (colours, fonts, radius,
    added spacing, aspect ratios), `app/globals.css` (headings with their own
    style and case, the `.text-*` classes, `.text-h1`…`.text-h6`, the
-   `--site-bg` page background), `app/layout.js` (`next/font/google` or
+   `--site-bg` page background and `--body-color` body text), `app/layout.js` (`next/font/google` or
    `next/font/local`) and `data/config/theme.js` (the `/design` preview,
    `siteTheme.mode` and the contact emails' `emailColors`), and prints flags.
    Read the flags back to Jordan. If it fails, fix `tokens.json` and re-run; it

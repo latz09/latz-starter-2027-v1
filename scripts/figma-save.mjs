@@ -21,7 +21,9 @@
 // get_design_context entry must be saved first.
 //
 // A source is either a file Claude Code wrote the result to (a JSON array of
-// { type, text } blocks: unwrapped by a fixed rule, see below) or a file holding
+// { type, text } blocks: unwrapped by a fixed rule, see below; a result of one
+// text block is written as the bare text, accepted only under Claude Code's own
+// name mcp-figma-<tool>-<id>.txt) or a file holding
 // one verbatim Write of an inline result (--inline: retired in 1.8.0, kept only
 // for entries saved that way before; a PNG is always taken as a file Claude Code
 // wrote). Fixed rules, no judgment:
@@ -172,6 +174,9 @@ if (!link) {
 if (!/^https:\/\/(www\.)?figma\.com\/(design|file)\//.test(link)) fail(`Not a Figma file link: ${link}`);
 
 // ── Read the sources ─────────────────────────────────────────────────────────
+// Claude Code's file name for a result of this tool: mcp-figma-<tool>-<id>.txt.
+const plainResultName = (src) => new RegExp(`^mcp-figma-${tool}-[\\w-]+\\.txt$`).test(path.basename(src));
+
 // Each source -> { blocks: [{ kind: 'text', text } | { kind: 'image', bytes, ext }], from }
 function readSource(src) {
 	if (!existsSync(src)) fail(`Source not found: ${src}`);
@@ -184,9 +189,15 @@ function readSource(src) {
 	try {
 		parsed = JSON.parse(text);
 	} catch {
-		fail(`${src} is not a Claude Code result file (a JSON array of { type, text }). Inline results are not saved: read a smaller node (docs/conventions/figma-store.md).`);
+		parsed = null;
 	}
-	if (!Array.isArray(parsed) || parsed.length === 0) fail(`${src}: expected a JSON array of result blocks.`);
+	if (!Array.isArray(parsed) || parsed.length === 0) {
+		// A single-text-block result: Claude Code writes the text itself, no
+		// [{ type, text }] wrapper (get_variable_defs, Dec 10, 2026). Accepted only
+		// under Claude Code's own name for this tool's result file.
+		if (plainResultName(src)) return { blocks: [{ kind: 'text', text }], from: 'file' };
+		fail(`${src} is not a Claude Code result file (a JSON array of { type, text }, or a mcp-figma-${tool}-*.txt plain-text result). Inline results are not saved: read a smaller node (docs/conventions/figma-store.md).`);
+	}
 	const blocks = parsed.map((b, i) => {
 		if (b?.type === 'text' && typeof b.text === 'string') return { kind: 'text', text: b.text };
 		if (b?.type === 'image' && typeof b.data === 'string') {

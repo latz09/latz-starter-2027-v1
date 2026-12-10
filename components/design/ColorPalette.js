@@ -6,6 +6,15 @@ import { siteTone, themePreview } from '@/data/config/theme';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
+// The colour roles npm run theme sets in app/globals.css (@gen:themeColors).
+// Drawn from the CSS variables themselves, so they show what the site uses.
+const ROLES = [
+	{ label: 'Headings and .text-* classes', cssVar: '--heading-color' },
+	{ label: 'Body text', cssVar: '--body-color' },
+	{ label: 'Accent', cssVar: '--accent-color' },
+	{ label: 'Page background', cssVar: '--site-bg' },
+];
+
 const ColorPalette = () => {
 	const colors = fullConfig.theme.colors;
 
@@ -39,6 +48,20 @@ const ColorPalette = () => {
 						</div>
 					))}
 				</div>
+
+				<h3 className='mt-3 mb-1.5'>Text and background</h3>
+				<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1.5'>
+					{ROLES.map((role) => (
+						<div key={role.cssVar} className={`overflow-hidden rounded border ${siteTone.border}`}>
+							<div className={`h-4 w-full border-b ${siteTone.border}`} style={{ backgroundColor: `var(${role.cssVar})` }} />
+							<div className='p-1 space-y-0.25'>
+								<p className='text-subheading font-semibold'>{role.label}</p>
+								<p className={`text-caption font-mono ${siteTone.muted}`}>var({role.cssVar})</p>
+							</div>
+						</div>
+					))}
+				</div>
+				<p className='mt-1.5'>Body text sample: this line has no class, so it takes --body-color.</p>
 			</div>
 		</Section>
 	);

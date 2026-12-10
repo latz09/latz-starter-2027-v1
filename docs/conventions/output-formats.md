@@ -99,3 +99,4 @@ and how to add a type.
 | figma-cache-meta | `docs/figma-cache/raw/<node>.meta.json`, `docs/figma-cache/<node>/meta.json`, `docs/figma-cache/vars/<node>.meta.json` (written by `figma-save`) | `figma-cache-meta.schema.json` | internal | B3, B19 |
 | tokens | `docs/style-guide/tokens.json` (written by `/theme`, read by `npm run theme`, which validates it first) | `tokens.schema.json` | internal | B4, P13 |
 | design-readiness | `docs/reviews/<date>-design-readiness.json` (`id` = file name; written by `design-check`, view by `render-design-readiness`) | `design-readiness.schema.json` | internal | B24 |
+| tokens-drift | `docs/reviews/<date>-tokens-drift.json` (`id` = file name; written by `tokens-check`, no HTML view: `/theme --check` shows it to Jordan) | `tokens-drift.schema.json` | internal | B23 |

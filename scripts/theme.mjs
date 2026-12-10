@@ -253,18 +253,27 @@ function genAspectRatio(t) {
 // Light or dark site (spec 16 B5): tokens.siteTheme, 'light' when absent.
 const siteMode = (t) => (t.siteTheme === 'dark' ? 'dark' : 'light');
 
+// Body text colour: tokens.bodyColor, else dark text on a light site, light on a dark one.
+const bodySlot = (t) => t.bodyColor || (siteMode(t) === 'dark' ? 'light' : 'dark');
+
 function genThemeColors(t) {
 	const bg = siteMode(t); // the page background slot: light or dark
-	flags.push(`--heading-color = ${t.headingColor}, --accent-color = ${t.accentColor}, --site-bg = ${bg} (siteTheme ${siteMode(t)}).`);
-	const ratio = contrast(normHex(t.colors[t.headingColor].hex), normHex(t.colors[bg].hex));
-	if (ratio < 4.5) {
-		flags.push(
-			`${c.red('Heading color')} ${t.headingColor} on the ${bg} page background is ${ratio.toFixed(2)}:1, below 4.5:1. ` +
-				`Check headingColor and siteTheme in tokens.json.`,
-		);
+	const body = bodySlot(t);
+	flags.push(
+		`--heading-color = ${t.headingColor}, --body-color = ${body}${t.bodyColor ? '' : ' (from siteTheme)'}, --accent-color = ${t.accentColor}, --site-bg = ${bg} (siteTheme ${siteMode(t)}).`,
+	);
+	for (const [what, slot, field] of [
+		['Heading color', t.headingColor, 'headingColor'],
+		['Body color', body, 'bodyColor'],
+	]) {
+		const ratio = contrast(normHex(t.colors[slot].hex), normHex(t.colors[bg].hex));
+		if (ratio < 4.5) {
+			flags.push(`${c.red(what)} ${slot} on the ${bg} page background is ${ratio.toFixed(2)}:1, below 4.5:1. Check ${field} and siteTheme in tokens.json.`);
+		}
 	}
 	return (
 		`\t--heading-color: theme('colors.${t.headingColor}');\n` +
+		`\t--body-color: theme('colors.${body}');\n` +
 		`\t--accent-color: theme('colors.${t.accentColor}');\n` +
 		`\t--site-bg: theme('colors.${bg}');`
 	);
@@ -654,6 +663,7 @@ function initTokens() {
 		readFrom: 'hand',
 		colors: Object.fromEntries(SLOTS.map((s) => [s, { name: '', hex: '#000000' }])),
 		headingColor: 'dark',
+		bodyColor: 'dark',
 		accentColor: 'secondary',
 		siteTheme: 'light',
 		fonts: {
@@ -717,6 +727,9 @@ function apply() {
 	// Projects made before 1.8.0 paint the body with @apply bg-light, not --site-bg.
 	if (siteMode(tokens) === 'dark' && !/background-color:\s*var\(--site-bg\)/.test(byFile.get('app/globals.css').text)) {
 		warn(`app/globals.css: the body rule doesn't use var(--site-bg), so the dark page background is NOT applied. Copy the starter's body rule.`);
+	}
+	if (!/color:\s*var\(--body-color\)/.test(byFile.get('app/globals.css').text)) {
+		warn(`app/globals.css: the body rule doesn't use var(--body-color), so body text doesn't take the body colour. Copy the starter's body rule.`);
 	}
 
 	for (const [file, { text, eol }] of byFile) {

@@ -1,0 +1,93 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "tokens-drift.schema.json",
+	"title": "Token drift report",
+	"description": "docs/reviews/<date>-tokens-drift.json (spec 16 B23, runbook A5 Changed step): what npm run tokens-check found between the style guide's Figma variables (get_variable_defs, saved in docs/figma-cache/vars/) and docs/style-guide/tokens.json. Full tier only. Written by the script, never by hand. Nothing changes until Jordan approves items by id; /theme then writes each approved item's suggested value at its tokensPath and runs npm run theme. Internal: no status, approval or audience. Item ids are stable per token and field, so a rerun names the same drift the same way.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"id": {
+			"description": "<date>-tokens-drift, the file name without .json.",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/id" }],
+			"pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-tokens-drift$"
+		},
+		"date": { "$ref": "common.schema.json#/$defs/date" },
+		"createdAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"tier": { "description": "Always full: on Essentials the check stops before writing a report.", "const": "full" },
+		"styleGuide": {
+			"type": "object",
+			"properties": {
+				"node": { "type": "string", "pattern": "^[0-9]+:[0-9]+$" },
+				"link": { "type": "string", "pattern": "^https://(www\\.)?figma\\.com/" }
+			},
+			"required": ["node", "link"],
+			"additionalProperties": false
+		},
+		"source": {
+			"description": "The saved variables the check read, with when they were read from Figma.",
+			"type": "object",
+			"properties": {
+				"path": { "type": "string", "pattern": "^docs/figma-cache/vars/" },
+				"readAt": { "anyOf": [{ "$ref": "common.schema.json#/$defs/dateTime" }, { "type": "null" }] }
+			},
+			"required": ["path", "readAt"],
+			"additionalProperties": false
+		},
+		"tokens": { "description": "The tokens file compared.", "const": "docs/style-guide/tokens.json" },
+		"compared": {
+			"description": "How many Figma variables of each kind were compared.",
+			"type": "object",
+			"properties": {
+				"colors": { "type": "integer", "minimum": 0 },
+				"styles": { "type": "integer", "minimum": 0 }
+			},
+			"required": ["colors", "styles"],
+			"additionalProperties": false
+		},
+		"items": {
+			"description": "One drift each. Empty when Figma and tokens.json agree.",
+			"type": "array",
+			"items": { "$ref": "#/$defs/item" }
+		},
+		"notCompared": {
+			"description": "Variables that are neither a colour nor a text style (numbers, strings): listed as received, never judged.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string" },
+					"value": { "type": ["string", "number", "boolean"] }
+				},
+				"required": ["name", "value"],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": ["schemaVersion", "id", "date", "createdAt", "tier", "styleGuide", "source", "tokens", "compared", "items", "notCompared"],
+	"additionalProperties": false,
+	"$defs": {
+		"value": { "type": ["string", "number", "null"] },
+		"item": {
+			"type": "object",
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"kind": { "enum": ["color", "style"] },
+				"change": {
+					"description": "changed: same name, another value (suggested is the value to write). renamed: a colour's hex matches, its name doesn't. missing: in tokens.json, no Figma variable by that name. new: a Figma variable tokens.json doesn't have (which slot or style is Jordan's call, so no suggested value).",
+					"enum": ["changed", "renamed", "missing", "new"]
+				},
+				"token": { "description": "The colour slot or style key in tokens.json, or null for new.", "type": ["string", "null"] },
+				"figmaName": { "description": "The variable's name exactly as received, or null for missing.", "type": ["string", "null"] },
+				"field": { "description": "changed only: the field that differs.", "enum": ["hex", "name", "family", "size", "weight", "lineHeight", "letterSpacing", "fontStyle", null] },
+				"tokensPath": { "description": "Where an approved change is written in tokens.json (colors.primary.hex, styles.h1.size), or null.", "type": ["string", "null"] },
+				"tokensValue": { "$ref": "#/$defs/value" },
+				"figmaValue": { "$ref": "#/$defs/value" },
+				"suggested": { "description": "The value written at tokensPath when approved, in tokens.json's own form, or null when it takes judgment.", "$ref": "#/$defs/value" },
+				"problem": { "type": "string", "minLength": 1 }
+			},
+			"required": ["id", "kind", "change", "token", "figmaName", "field", "tokensPath", "tokensValue", "figmaValue", "suggested", "problem"],
+			"additionalProperties": false
+		}
+	}
+}

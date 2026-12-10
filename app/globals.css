@@ -11,13 +11,14 @@
 	/* --hero-pt: var(--nav-h); */
 	--hero-pt: var(--nav-h);
 
-	/* Per-project: pick which config color drives typography, and the page
-	   background (--site-bg: light for a light site, dark for a dark one;
-	   matches siteTheme in data/config/theme.js). Change a line and every
-	   heading/utility below updates. `npm run theme` regenerates the lines
-	   between the markers. */
+	/* Per-project: pick which config color drives headings and .text-* classes
+	   (--heading-color), body text (--body-color), and the page background
+	   (--site-bg: light for a light site, dark for a dark one; matches siteTheme
+	   in data/config/theme.js). Change a line and every heading/utility below
+	   updates. `npm run theme` regenerates the lines between the markers. */
 	/* @gen:themeColors start */
 	--heading-color: theme('colors.dark');
+	--body-color: theme('colors.dark');
 	--accent-color: theme('colors.secondary');
 	--site-bg: theme('colors.light');
 	/* @gen:themeColors end */
@@ -31,13 +32,13 @@ html {
 	@apply scroll-smooth;
 }
 
-/* Page background and default text follow the site's mode (--site-bg) and the
-   heading color, so unstyled text stays readable on a dark site. */
+/* Page background follows the site's mode (--site-bg); body text has its own
+   colour (--body-color), so unstyled text stays readable on a dark site. */
 body {
 	@apply font-default;
 	@apply antialiased;
 	background-color: var(--site-bg);
-	color: var(--heading-color);
+	color: var(--body-color);
 	-moz-osx-font-smoothing: grayscale;
 }
 

@@ -1,0 +1,54 @@
+{
+	"$schema": "../tokens-drift.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-tokens-drift",
+	"date": "2026-01-15",
+	"createdAt": "2026-01-15T10:00:00Z",
+	"tier": "full",
+	"styleGuide": { "node": "12:34", "link": "https://www.figma.com/design/AbCdEf123456/Sample?node-id=12-34" },
+	"source": { "path": "docs/figma-cache/vars/12-34.txt", "readAt": "2026-01-15T09:58:00Z" },
+	"tokens": "docs/style-guide/tokens.json",
+	"compared": { "colors": 6, "styles": 8 },
+	"items": [
+		{
+			"id": "color-primary-hex",
+			"kind": "color",
+			"change": "changed",
+			"token": "primary",
+			"figmaName": "Ocean",
+			"field": "hex",
+			"tokensPath": "colors.primary.hex",
+			"tokensValue": "#123456",
+			"figmaValue": "#123499",
+			"suggested": "#123499",
+			"problem": "\"Ocean\" is #123499 in Figma, #123456 in tokens.json (primary)."
+		},
+		{
+			"id": "style-h2-size",
+			"kind": "style",
+			"change": "changed",
+			"token": "h2",
+			"figmaName": "H2",
+			"field": "size",
+			"tokensPath": "styles.h2.size",
+			"tokensValue": "48px",
+			"figmaValue": 52,
+			"suggested": "52px",
+			"problem": "\"H2\" size is 52px in Figma, 48px in tokens.json."
+		},
+		{
+			"id": "new-color-sand",
+			"kind": "color",
+			"change": "new",
+			"token": null,
+			"figmaName": "Sand",
+			"field": null,
+			"tokensPath": null,
+			"tokensValue": null,
+			"figmaValue": "#EEDDCC",
+			"suggested": null,
+			"problem": "\"Sand\" (#EEDDCC) is a Figma colour variable tokens.json doesn't have. Which slot, if any, is Jordan's call."
+		}
+	],
+	"notCompared": [{ "name": "Spacing/Section", "value": "96" }]
+}

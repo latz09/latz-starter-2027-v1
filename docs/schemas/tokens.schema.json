@@ -26,6 +26,10 @@
 		},
 		"headingColor": { "$ref": "#/$defs/slot" },
 		"accentColor": { "$ref": "#/$defs/slot" },
+		"bodyColor": {
+			"description": "The colour of body text (the body rule's --body-color: text outside headings and .text-* classes). Absent = from siteTheme: dark text on a light site, light text on a dark one.",
+			"$ref": "#/$defs/slot"
+		},
 		"siteTheme": {
 			"description": "Light or dark site (spec 16 B5): dark when the design's pages sit on the dark color. npm run theme writes --site-bg (the page background: the light or dark slot) and data/config/theme.js siteTheme.mode, which gives a dark site the dark nav everywhere, the dark mobile panel and dark form, modal and /design surfaces. Absent = light.",
 			"enum": ["light", "dark"]

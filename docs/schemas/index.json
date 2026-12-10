@@ -32,6 +32,14 @@
 			"idMatchesFilename": true
 		},
 		{
+			"type": "tokens-drift",
+			"glob": "docs/reviews/*-tokens-drift.json",
+			"schema": "tokens-drift.schema.json",
+			"audience": "internal",
+			"spec": "B23",
+			"idMatchesFilename": true
+		},
+		{
 			"type": "tokens",
 			"glob": "docs/style-guide/tokens.json",
 			"schema": "tokens.schema.json",

@@ -19,7 +19,8 @@ original stays next to it. Layout of the folder: `docs/figma-cache/README.md`.
    `npm run figma-frames -- <node | page>` makes `frames/<node>.md`.
 5. **Refresh after Changed.** When Alyssa moves a frame from Ready for dev to
    Changed (runbook A5), `npm run figma-refresh -- <page | node>` before anything
-   reads it; the next read goes to Figma and is saved again. A saved canvas whose
+   reads it; the next read goes to Figma and is saved again. On Full, run
+   `/theme --check` too (token drift, `npm run tokens-check`). A saved canvas whose
    metadata lists one of the refreshed nodes holds a stale copy, so it goes too
    (its raw file, meta and reading view; printed as a stale canvas).
 6. **Missing is not a reason to guess.** If the store lacks something (a symbol's
@@ -33,7 +34,10 @@ starter's `.claude/settings.json` sets `MAX_MCP_OUTPUT_TOKENS` to `200`, so
 Claude Code writes almost every result to a file ("Output has been saved to
 ...tool-results/...txt") instead of showing it inline. Pass that file to
 `figma-save` as it is: a JSON array of `{ type, text }` blocks, unwrapped by a
-fixed rule (below). Nothing is retyped.
+fixed rule (below). A result of one text block is written as the bare text
+instead (`get_variable_defs`, seen Dec 10, 2026); `figma-save` takes it whole,
+but only under Claude Code's own file name for that tool
+(`mcp-figma-<tool>-<id>.txt`). Nothing is retyped.
 
 - **`get_design_context` is always called with `excludeScreenshot: true`.** A
   result that carries an inline image is not written to a file: Claude Code cuts
@@ -58,7 +62,7 @@ npm run figma-save -- get_metadata <node> <source> [--link <url>]
 npm run figma-save -- get_metadata file <source>                    (no node: the page list)
 npm run figma-save -- get_design_context <node> <source>            (called with excludeScreenshot)
 npm run figma-save -- get_screenshot <node> <source>                (right after; the entry above must exist)
-npm run figma-save -- get_variable_defs <node> <source>             (Full tier, /theme)
+npm run figma-save -- get_variable_defs <node> <source>             (Full tier, /theme and /theme --check)
 ```
 
 Fixed rules in `figma-save`:
@@ -77,8 +81,10 @@ Fixed rules in `figma-save`:
   `meta.json` gets `screenshot: true` and `screenshotAt`, and the PNG is added to
   `files`. Refused when the node has no `get_design_context` entry yet.
 - `get_variable_defs`: one source → `vars/<node>.txt` + `vars/<node>.meta.json`;
-  text blocks joined with nothing between. `figma-refresh` removes it with the
-  node's other entries.
+  text blocks joined with nothing between. The text is a JSON object, name →
+  `#RRGGBB` or `Font(family, style, size, weight, lineHeight, letterSpacing)`;
+  `npm run tokens-check` compares it with `tokens.json`. `figma-refresh` removes
+  it with the node's other entries.
 - `meta.json` (`raw/<node>.meta.json`, `<node>/meta.json`): tool, node, link,
   `readAt`, `complete`, `savedFrom` (`file` / `inline` per source), files;
   design-context entries also `screenshot`, `screenshotAt`.
