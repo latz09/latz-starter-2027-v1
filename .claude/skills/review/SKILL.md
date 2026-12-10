@@ -17,6 +17,10 @@ Empty means the uncommitted working tree.
 
 Figma data for a design comparison comes from the store (`docs/figma-cache/`) first, Figma only for what's missing; rules in `docs/conventions/figma-store.md`.
 
+## Session start
+
+Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here** block of `docs/build-notes.md` (Read with `limit: 25`), plus `docs/build-plan.md`, `docs/figma.json` or `docs/schema-plan.md` only where the change touches them. This is your context, not evidence: never pass it to the reviewer (step 3 adds nothing else). In the starter the file is the template: skip it.
+
 ## 1. Run the commands
 
 Run each one and keep its **raw output**. Run each command **exactly as written,
@@ -76,3 +80,11 @@ Print the reviewer's answer **verbatim**, nothing trimmed or reworded. Don't
 argue with it, don't rank it differently, and don't fix anything.
 
 End with exactly: "Tell me which findings to fix."
+
+## Session end
+
+Once the findings Jordan picked are fixed (or he says stop), per `docs/conventions/session-handoff.md`:
+
+1. Update `docs/build-notes.md` (client projects only; the starter's stays the template): Pick up here (≤15 lines), Built (the fixes, with the commit hash or "uncommitted"), Open items by owner (findings Jordan deferred), Figma calls used, Next session kickoff.
+2. Say: "Check your context indicator: under 150k continue, over 150k start a new session." Never estimate your own context usage; ask Jordan to check the indicator.
+3. Print the next-session kickoff line.

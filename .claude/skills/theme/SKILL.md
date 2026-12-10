@@ -27,6 +27,13 @@ The buttons are judgment only (no script): you restyle the variants in
 Read `package.json`. If `name` is `latz-starter`, stop and say: "/theme is for
 client projects. This is the starter, and only /promote edits it." Do nothing else.
 
+## Session start
+
+Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here**
+block of `docs/build-notes.md` (Read with `limit: 25`), the `Design tier` line of
+`docs/build-plan.md`, and `styleGuide` in `docs/figma.json`. Missing or still a
+template: say so in one line and carry on.
+
 ## Step 1: Read
 
 - The style guide screenshots in `docs/style-guide/`. View every image. If the
@@ -132,3 +139,14 @@ flagged (inferred radius, mirrored hero, a starter class aliased, an inferred
 button variant), and: **"Check localhost:3000/design"**: the Buttons, Colors
 and Typography tabs now show this client's real system. Suggest `/schema` as the
 next step.
+
+## Session end
+
+When the run ends (or Jordan stops at a pause), per `docs/conventions/session-handoff.md`:
+
+1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Current step, Built,
+   Decisions (slot mapping, font, button calls Jordan made), Open items by owner,
+   Figma calls used, Next session kickoff (usually `/schema`).
+2. Say: "Check your context indicator: under 150k continue, over 150k start a new
+   session." Never estimate your own context usage; ask Jordan to check the indicator.
+3. Print the next-session kickoff line.

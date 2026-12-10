@@ -17,6 +17,10 @@ then Reload Window and reopen the panel. Use the starter's full path: clients do
 
 You are the only thing allowed to edit the starter. You never commit or push in either repo. You never touch any other client project.
 
+## Session start
+
+Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here** block of the **client's** `docs/build-notes.md` (Read with `limit: 25`), and its `### Jordan` open items for a "Run /promote for" line. The starter's `docs/build-notes.md` is the template: never fill it in, never port a client's notes to it.
+
 ## 1. Find both repos
 
 - The **client** is the current working directory. Its `package.json` has `latzStarter: { version, commit }`: the starter version it began from.
@@ -71,3 +75,11 @@ npm run bump -- patch "<generic one-line description>. Found in <client folder n
 ## 6. Report
 
 Say what changed in the starter (files), the new version, and anything in the client that should be updated too (that is a separate step, one project at a time: do not do it here). Tell Jordan to review with `git diff` in the starter, then commit and push it himself. Never run `git commit` or `git push`.
+
+## Session end
+
+Per `docs/conventions/session-handoff.md`, in the **client** only:
+
+1. Update the client's `docs/build-notes.md`: Pick up here (≤15 lines), Decisions ("promoted to the starter as <version>: <one line>"), remove the promoted item from Open items → Jordan, Next session kickoff.
+2. Say: "Check your context indicator: under 150k continue, over 150k start a new session." Never estimate your own context usage; ask Jordan to check the indicator.
+3. Print the next-session kickoff line.

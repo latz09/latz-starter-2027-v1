@@ -13,6 +13,10 @@ Turns the Figma design (`docs/figma.json` links, screenshots in `docs/` as the f
 
 Read `package.json`. If `name` is `latz-starter`, stop and say: "/schema is for client projects. This is the starter, and only /promote edits it." Do nothing else.
 
+## Session start
+
+Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here** block of `docs/build-notes.md` (Read with `limit: 25`; a later phase in a new session also reads `## Current step` and `## Decisions`), then `docs/build-plan.md`, `docs/figma.json` and `docs/schema-plan.md` when it exists, as Step 1 says. Missing or still a template: say so in one line and carry on.
+
 ## The Figma design is the source of truth
 
 The rule (`docs/figma.json` links first, screenshots as the fallback, design tier, background docs, copy priority, build plan) is in `conventions.md` next to this file, "The Figma design is the source of truth": read it before Step 1.
@@ -178,5 +182,13 @@ Run `npm run build` and `npm run lint`. Fix what breaks. Then finish with: what 
 3. Then `/section` for the first section, built against real data.
 
 Do not run a real seed or `npm run dev`.
+
+## Session end
+
+After Phase 3, or when the session ends at a phase pause (Jordan stops, or the indicator is over 150k), per `docs/conventions/session-handoff.md`:
+
+1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Current step (which phase, which pages), Built, Decisions (Jordan's answers to the analysis questions, in one line each), Open items by owner (copy questions for the client, design fixes for Alyssa), Figma calls used, Next session kickoff (the next phase, or the seed step and `/section <page> <section>`).
+2. Say: "Check your context indicator: under 150k continue, over 150k start a new session." Never estimate your own context usage; ask Jordan to check the indicator.
+3. Print the next-session kickoff line.
 
 Last line: "Run `/review` for a read-only check against your answers and the house rules." Don't run it yourself.

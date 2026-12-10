@@ -481,6 +481,7 @@
 
 <h3 style="margin-top:28px">A5. Build the site</h3>
 <p>A5.1 to A5.6, in this order.</p>
+<p><strong>One task per session</strong> (<code>/theme</code>, one <code>/schema</code> phase, a few sections). Every skill starts from the <strong>Pick up here</strong> block of <code>docs/build-notes.md</code> and ends by updating it, asking you to check the context indicator (under 150k continue, over 150k start a new session) and printing the line to paste into the next session. Rules: <code>docs/conventions/session-handoff.md</code>.</p>
 
 <div class="card step" id="a5-1" data-id="a5-1">
 	<input type="checkbox" aria-label="Done">
@@ -553,7 +554,7 @@
 			<li>Run <code>/review</code>: a read-only reviewer checks the change against what you asked and the house rules.</li>
 			<li>Tell Claude which findings to fix.</li>
 		</ol>
-		<p>At the end of the session run <code>/retro</code> to turn your corrections into lasting rules. <code>npm run report</code> shows what is built at any point. Start a fresh session every few sections.</p>
+		<p>At the end of the session run <code>/retro</code> to turn your corrections into lasting rules. <code>npm run report</code> shows what is built at any point. Start a fresh session when the indicator passes 150k, and paste the kickoff line the last skill printed.</p>
 	</div>
 </div>
 

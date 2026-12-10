@@ -2,7 +2,7 @@
 
 Per-client source material. Claude Code commands read from here, so nothing
 gets pasted into chat. In the starter it holds only this file, the
-`build-plan.md` and `figma.json` templates, `style-guide/`, `decisions/`,
+`build-plan.md`, `build-notes.md` and `figma.json` templates, `style-guide/`, `decisions/`,
 `specs/`, `conventions/`, `schemas/` and `figma-cache/` (its README only). Fill in `build-plan.md` at runbook step
 A0 and the rest at the start of the build (A5.1).
 
@@ -35,6 +35,14 @@ line is a `build-plan: template` marker: delete it once the plan is filled in.
 `npm run docs` reports it as filled, still the template, or missing, and `/schema`
 designs around its Custom items (or asks about custom pieces when it isn't filled in).
 
+`build-notes.md` is the session handoff (spec 16 B11): a **Pick up here** block
+(≤15 lines: current step, last commit, next action, what needs an answer) at the
+top, then the current step, what's built, decisions, open items by owner (Jordan /
+client / Alyssa), Figma calls used and the next session's kickoff line. Every
+build skill reads the Pick up here block first and updates the file last. No
+`<...>` slots, so the build-plan placeholder scan never applies. Rules:
+`conventions/session-handoff.md`.
+
 `decisions/` is not source material: it is the decision records (why the build
 is the way it is), shipped with the starter. Add this client's own records from
 `0100` up. See `decisions/README.md`.
@@ -56,7 +64,8 @@ line to each):
 - `upgrades.md`: what to re-check on a Sanity or next-sanity upgrade
 - `output-formats.md`: markdown for Claude, HTML for people, JSON as the source; schemas, the validator, render scripts
 - `figma.md`: the Figma MCP server's setup, which tools are allowed, denied or unlisted, asset downloads
-- `figma-store.md`: the Figma store: store first, saving exactly, truncation, refresh after Changed
+- `figma-store.md`: the Figma store: store first, saving exactly, truncation, refresh after Changed; the `figma-map` matching rules
+- `session-handoff.md`: `build-notes.md`, the start and end block every build skill runs, the context-indicator rule
 
 `schemas/` isn't source material either. It holds the JSON Schema (draft 2020-12)
 for every JSON file type the build writes (decision 0030), the registry
@@ -106,6 +115,7 @@ after the wireframe sells the job). So:
 | `figma.json` | **Yes** (or screenshots) | The Figma links: file, style guide, tier, pages, sections, shared components | `npm run figma-map -- --write` at A5.1 (after Jordan confirms the page map), `/schema` for sections |
 | `NN-<slug>-page-<section>.png` | fallback | The Figma design as screenshots: one per section (see below), for anything without a link | Figma export |
 | `build-plan.md` | expected (A0) | Standard vs Custom items, data ownership. Not a design doc: Figma still decides layout and copy | Jordan, from the starter's template |
+| `build-notes.md` | kept by the skills | The session handoff: where the build is, what's next, open items by owner | The build skills, from the starter's template |
 | `overview.html` | optional | Scope, pages, collections, client context | Overview generator (chat) |
 | `wireframe.html` | optional | Page structure, suggested CMS vs hardcoded | Wireframe generator (chat) |
 | `content-draft.html` | optional | The wireframe with the first copy written out | Jordan |

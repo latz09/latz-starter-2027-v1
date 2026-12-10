@@ -20,6 +20,14 @@ findings"). Empty means the whole session.
 Read `package.json`. If `name` is `latz-starter`, stop and say: "/retro runs in
 client projects. Starter changes go through /promote." Do nothing else.
 
+## Session start
+
+Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here**
+block of `docs/build-notes.md` (Read with `limit: 25`) and its `## Decisions`
+section (grep the heading, read that range), so a correction already recorded as
+a client decision isn't proposed twice. Nothing else from `docs/` unless a
+correction needs it.
+
 ## 1. Collect
 
 Go through this session, top to bottom, and list every time Jordan:
@@ -118,3 +126,15 @@ values).
 
 End with what was written and where: file path and a one-line summary per item,
 then the "Run /promote for these" list (or "None"). Don't commit.
+
+## Session end
+
+Per `docs/conventions/session-handoff.md`:
+
+1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Decisions (each
+   approved design-taste or client-decision item, one line, with where it was
+   written), Open items → Jordan ("Run /promote for: ..." when that list isn't
+   empty), Next session kickoff.
+2. Say: "Check your context indicator: under 150k continue, over 150k start a new
+   session." Never estimate your own context usage; ask Jordan to check the indicator.
+3. Print the next-session kickoff line.

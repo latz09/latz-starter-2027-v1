@@ -96,14 +96,18 @@ never makes a match they don't:
    or `Mobile` (`Services - Desktop`, `Services Mobile`, `ServicesDesktop`,
    `services-desktop`). Only `<base>-Desktop` / `<base>-Mobile` written exactly
    so is `exact`; every other form is `loose`.
-3. **Page key** from the base: `slugify` (lowercase, spaces and other non-letters
-   → hyphens: `About Us` → `about-us`); `home`, `homepage`, `home-page`,
-   `landing`, `landing-page` → `home`.
+3. **Page key** from the base (after the suffix is stripped): `slugify`
+   (lowercase, spaces and other non-letters → hyphens: `About Us` → `about-us`).
+   **Home is an exact list:** only `Home` and `Homepage` (case-insensitive) map
+   to `home`. A home look-alike that isn't on it (a base that slugifies to
+   `home-page`, `landing` or `landing-page`: `Home Page`, `Landing`,
+   `Landing Page`) goes to unmatched, so it is renamed or mapped by hand.
 4. **Pairs** per key: one Desktop + at most one Mobile. A frame with **no suffix**
    counts as the desktop only when its key has a Mobile frame and no Desktop
    frame (`Contact` + `Contact-Mobile`; rule `no-suffix`).
 5. **Unmatched**, with the reason: no suffix and no Mobile partner (strays like
-   `Frame 7`, the style guide, variants like `Blog detail-WithImage`), a Mobile
+   `Frame 7`, the style guide, variants like `Blog detail-WithImage`), a home
+   look-alike (`Landing-Desktop`), a Mobile
    with no desktop, more than one Desktop or Mobile for a key, a no-suffix frame
    beside a Desktop one.
 6. **Build plan:** when `docs/build-plan.md` lists pages, a pair whose key isn't

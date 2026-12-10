@@ -80,6 +80,7 @@ the real one): `npm run seed`, `npm run insights-db`, `npm run email-domain`; st
   `.claude/skills/`. Per-client source material is in `docs/`.
 - **One session per task:** `/theme`, `/schema`, or a few sections. Start a fresh
   session when the context indicator shows the window filling up.
+- **Session handoff:** skills start from and end by updating `docs/build-notes.md`; never estimate your own context, ask Jordan: `docs/conventions/session-handoff.md`.
 - **Remote Control (approving from the phone):** plain **Allow** only, never
   "Always allow" (it saves a standing permission that outlives the session).
   Approving a Jordan-only command from the phone (`npm run seed`,

@@ -13,6 +13,10 @@ Builds one section component at a time. Follow `CLAUDE.md` and `components.md` (
 
 Read `package.json`. If `name` is `latz-starter`, stop and say: "/section is for client projects. This is the starter, and only /promote edits it." Do nothing else.
 
+## Session start
+
+Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here** block of `docs/build-notes.md` (Read with `limit: 25`), this page's entry in `docs/figma.json`, this section's part of `docs/schema-plan.md` when it exists, and from `docs/build-plan.md` only a Custom item this section touches. Missing or still a template: say so in one line and carry on.
+
 ## 1. Read before writing
 
 Do all of this first, silently:
@@ -82,5 +86,13 @@ Finish with a short note:
 - Files created or changed (say which shared component you built or reused).
 - Anything flagged (provisional button, missing field, a preset you added, a class you avoided because it is not defined).
 - **What to check on localhost:** the route to open, what should match the screenshot (layout, spacing, type, image crops), the breakpoints that matter for this section (mobile and the widest design width), and the hover or motion states. If the section is editable, check it in the Presentation tool.
+
+## Session end
+
+Per `docs/conventions/session-handoff.md`:
+
+1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Current step (page and section), Built, Decisions, Open items by owner (a missing field for Jordan, a design question for Alyssa), Figma calls used, Next session kickoff (the next section in `npm run report` order, e.g. `/section home intro`).
+2. Say: "Check your context indicator: under 150k continue, over 150k start a new session." Never estimate your own context usage; ask Jordan to check the indicator.
+3. Print the next-session kickoff line.
 
 Last line: "Run `/review` for a read-only check against your request and the house rules." Don't run it yourself.

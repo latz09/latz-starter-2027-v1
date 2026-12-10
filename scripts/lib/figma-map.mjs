@@ -18,8 +18,12 @@ import { RAW, FILE_KEY, nodeFileKey, rawMetaPath, rawPath, readJson } from './fi
 const SUFFIX_RE = /^(.+?)( - |-| |)(desktop|mobile)$/i;
 const EXACT = { desktop: 'Desktop', mobile: 'Mobile' };
 
-// Page keys that name the home route under another word.
-const HOME_ALIASES = new Set(['home', 'homepage', 'home-page', 'landing', 'landing-page']);
+// The home route: exactly these base names (case-insensitive, after the suffix
+// is stripped) map to `home`. Nothing else does.
+const HOME_NAMES = new Set(['home', 'homepage']);
+// Base names that look like the home page but aren't on that list: unmatched,
+// so Jordan maps them by hand or Alyssa renames the frame. Never a guess.
+const HOME_LOOKALIKES = new Set(['home', 'homepage', 'home-page', 'landing', 'landing-page']);
 
 // name -> { base, kind: 'desktop' | 'mobile' | null, exact }
 // exact is true only for <base>-Desktop / <base>-Mobile written exactly so.
@@ -30,11 +34,15 @@ export function classifyName(name) {
 	return { base: m[1].trim(), kind, exact: m[2] === '-' && m[3] === EXACT[kind] && m[1] === m[1].trim() };
 }
 
-// Base name -> page key: slugify (lowercase, spaces and other non-letters ->
-// hyphens), then the home aliases -> home.
+// Base name -> page key: `Home` / `Homepage` (any case) -> home; else slugify
+// (lowercase, spaces and other non-letters -> hyphens). A home look-alike
+// (`Landing`, `Home Page`, `Landing Page`) -> null with lookalike: true.
 export function pageKeyFromName(base) {
-	const key = slugify(base);
-	return HOME_ALIASES.has(key) ? 'home' : key;
+	const trimmed = String(base).trim();
+	if (HOME_NAMES.has(trimmed.toLowerCase())) return { key: 'home', lookalike: false };
+	const key = slugify(trimmed);
+	if (HOME_LOOKALIKES.has(key)) return { key: null, lookalike: true };
+	return { key, lookalike: false };
 }
 
 // The saved page list (raw/file.txt): [{ node, name }] from its "- 12:34: Name"
@@ -121,7 +129,11 @@ export function mapFrames(canvases, planPages = []) {
 				continue;
 			}
 			const cl = classifyName(frame.name);
-			const key = pageKeyFromName(cl.base);
+			const { key, lookalike } = pageKeyFromName(cl.base);
+			if (lookalike) {
+				unmatched.push({ ...frame, reason: `"${cl.base}" could be the home page, but only Home and Homepage map to home: rename it or map it by hand` });
+				continue;
+			}
 			if (!key) {
 				unmatched.push({ ...frame, reason: 'the name gives no page key' });
 				continue;
