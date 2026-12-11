@@ -27,6 +27,10 @@ checks (spec 16 B24): `npm run design-check` writes
 `reviews/<date>-design-readiness.json` and the HTML for Alyssa next to it, at
 A5.1. The JSON is the source (edit nothing by hand; rerun the check); Claude
 never reads the HTML. Tracked in git, so each round of fixes is on record.
+It also holds `/review`'s findings (spec 16 B9): `npm run review-save` writes
+`reviews/<date>-review-<scope>.json` (spec, standards and design axes; ids like
+`standards-01`; internal), no HTML view until the build page's Review tab (C7).
+Never edited by hand: rerun `/review`.
 
 `build-plan.md` is the build plan (runbook A0): every page and feature marked
 Standard (the starter covers it) or Custom (extra forms, payments, e-commerce,
@@ -87,8 +91,8 @@ against them; the Portal imports them unchanged. See `schemas/README.md`. Types
 so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill),
 the Figma links (`figma.json`), the Figma store's entry meta
 (`figma-cache/**/meta.json`) and copy (`figma-cache/<node>/copy.json`), the
-schema plan (`schema-plan.json`), the design tokens and the design readiness and
-token drift checks (`reviews/<date>-*.json`).
+schema plan (`schema-plan.json`), the design tokens, the design readiness and
+token drift checks, and `/review`'s findings (`reviews/<date>-*.json`).
 
 `npm run docs` ignores all of these folders.
 
@@ -244,7 +248,7 @@ to check whether the copy is in Sanity.
 | `npm run seed` | `docs/seed/*.json` (and `.env.local`) |
 | `/section` | the one screenshot for the section; optional: the design brief |
 | `npm run report` | the screenshot names (which pages and sections to expect) and `docs/seed/*.json` (copy state, open `_todo` notes) |
-| `/review` | nothing here directly; it runs `npm run report`, which does |
+| `/review` | `schema-plan.json` (the section's entry) and `figma-cache/` (design context, `screenshot.png`) through `npm run review-context`; `npm run report`; writes `reviews/<date>-review-<scope>.json` |
 | `/retro` | `docs/decisions/` (to number a client record `0100+`) |
 | `/promote` | nothing here |
 

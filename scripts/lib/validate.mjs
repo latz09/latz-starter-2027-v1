@@ -344,6 +344,27 @@ const TYPE_CHECKS = {
 		return out;
 	},
 
+	// docs/reviews/<date>-review-<scope>.json (B9): each finding's id starts with
+	// its axis, its axis is listed and ran, each axis is listed once.
+	'review.schema.json': (review) => {
+		const out = [];
+		const axes = Array.isArray(review?.axes) ? review.axes : [];
+		const seen = new Set();
+		axes.forEach((a, i) => {
+			if (seen.has(a?.axis)) out.push({ path: `axes[${i}].axis`, message: `"${a.axis}" is listed twice` });
+			seen.add(a?.axis);
+		});
+		(Array.isArray(review?.findings) ? review.findings : []).forEach((f, i) => {
+			if (typeof f?.id === 'string' && typeof f?.axis === 'string' && !f.id.startsWith(`${f.axis}-`)) {
+				out.push({ path: `findings[${i}].id`, message: `"${f.id}" doesn't start with its axis "${f.axis}-"` });
+			}
+			const axis = axes.find((a) => a?.axis === f?.axis);
+			if (f?.axis && !axis) out.push({ path: `findings[${i}].axis`, message: `"${f.axis}" is not in axes` });
+			else if (axis && axis.ran === false) out.push({ path: `findings[${i}].axis`, message: `"${f.axis}" has ran: false but a finding` });
+		});
+		return out;
+	},
+
 	// docs/figma.json (B2): section keys belong to their page and are unique,
 	// no node is used twice (page frames and sections), shared names real pages.
 	'figma.schema.json': (fig) => {

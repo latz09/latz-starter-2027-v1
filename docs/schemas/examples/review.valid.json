@@ -1,0 +1,51 @@
+{
+	"$schema": "../review.schema.json",
+	"schemaVersion": 1,
+	"id": "2026-01-15-review-01-home-page-hero",
+	"date": "2026-01-15",
+	"createdAt": "2026-01-15T10:20:00Z",
+	"scope": "01-home-page-hero",
+	"range": null,
+	"changedFiles": [
+		{ "path": "components/sections/Home/Hero.js", "status": "modified" },
+		{ "path": "components/ui/OpeningBadge.js", "status": "new" }
+	],
+	"frames": [
+		{ "target": "01-home-page-hero", "section": "01-home-page-hero", "frame": "desktop", "node": "101:2", "designContext": true, "screenshot": true, "calls": [] },
+		{
+			"target": "01-home-page-hero",
+			"section": "01-home-page-hero",
+			"frame": "mobile",
+			"node": "201:2",
+			"designContext": true,
+			"screenshot": false,
+			"calls": ["get_screenshot (nodeId 201:2), then: npm run figma-save -- get_screenshot 201:2 <the file Claude Code wrote>"]
+		}
+	],
+	"axes": [
+		{ "axis": "spec", "ran": true, "notes": [] },
+		{ "axis": "standards", "ran": true, "notes": [] },
+		{ "axis": "design", "ran": true, "notes": ["Mobile frame 201:2: no screenshot in the store, compared against its design context only."] }
+	],
+	"findings": [
+		{
+			"id": "spec-01",
+			"axis": "spec",
+			"severity": "blocker",
+			"file": "components/sections/Home/Hero.js",
+			"line": 12,
+			"finding": "The plan's field subheadline (copy 101-2-t02) is never rendered.",
+			"suggestion": "Destructure subheadline and render it under the h1."
+		},
+		{
+			"id": "standards-01",
+			"axis": "standards",
+			"severity": "major",
+			"file": "components/ui/OpeningBadge.js",
+			"line": 8,
+			"finding": "Arbitrary value mt-[13px].",
+			"suggestion": "Use the spacing key mt-0.75."
+		}
+	],
+	"mergeDanger": { "door": "two-way", "doorNote": "plain component edits", "radius": "small", "radiusNote": "one section" }
+}

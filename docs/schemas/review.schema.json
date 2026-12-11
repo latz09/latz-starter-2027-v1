@@ -1,0 +1,113 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "review.schema.json",
+	"title": "Review findings",
+	"description": "docs/reviews/<date>-review-<scope>.json (spec 16 B9): what /review's three fresh reviewers found, one axis each (spec: the schema-plan entry against the code and schema; standards: CLAUDE.md and docs/conventions/; design: the code against the stored design context and screenshot). Written by npm run review-save from the reviewers' replies and the context npm run review-context gathered; never by hand. The '-review-' in the name keeps the registry glob off the other reports in docs/reviews/. Internal: no status, approval or audience. Finding ids are <axis>-NN in the reviewer's order, never renumbered once written. Until the build page's Review tab (C7) renders it, this file is the record and /review's chat summary the view.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"id": {
+			"description": "<date>-review-<scope>, the file name without .json.",
+			"allOf": [{ "$ref": "common.schema.json#/$defs/id" }],
+			"pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-review-[a-z0-9]+(-[a-z0-9]+)*$"
+		},
+		"date": { "$ref": "common.schema.json#/$defs/date" },
+		"createdAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"scope": { "description": "What was reviewed: a section key, a page key, or working-tree / a range slug.", "$ref": "common.schema.json#/$defs/id" },
+		"range": { "description": "The git range reviewed, or null for the working tree (git diff HEAD plus untracked files).", "type": ["string", "null"] },
+		"changedFiles": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"path": { "type": "string", "minLength": 1 },
+					"status": { "enum": ["modified", "added", "new", "deleted", "renamed"] }
+				},
+				"required": ["path", "status"],
+				"additionalProperties": false
+			}
+		},
+		"frames": {
+			"description": "The Figma frames the design axis compared against, from the store (npm run review-context). calls lists what would fill a gap; empty when the store has both the design context and the screenshot.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"target": { "description": "The argument it came from: a section key or id, or a node.", "type": "string", "minLength": 1 },
+					"section": { "description": "The schema-plan section key, or null for a node not in the plan.", "type": ["string", "null"] },
+					"frame": { "enum": ["desktop", "mobile"] },
+					"node": { "type": "string", "pattern": "^[IT]?[0-9]+:[0-9]+(;[0-9]+:[0-9]+)*$" },
+					"designContext": { "description": "The store has the node's get_design_context blocks.", "type": "boolean" },
+					"screenshot": { "description": "The store has the node's screenshot.png.", "type": "boolean" },
+					"calls": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+				},
+				"required": ["target", "section", "frame", "node", "designContext", "screenshot", "calls"],
+				"additionalProperties": false
+			}
+		},
+		"axes": {
+			"description": "One entry per axis. ran: false when no reply was saved for it.",
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"properties": {
+					"axis": { "$ref": "#/$defs/axis" },
+					"ran": { "type": "boolean" },
+					"notes": { "description": "What the reviewer could not check and why (a frame missing from the store, no plan entry), one line each.", "type": "array", "items": { "type": "string", "minLength": 1 } }
+				},
+				"required": ["axis", "ran", "notes"],
+				"additionalProperties": false
+			}
+		},
+		"findings": {
+			"description": "Every axis's findings, most serious first within an axis. Empty when nothing was found.",
+			"type": "array",
+			"items": { "$ref": "#/$defs/finding" }
+		},
+		"mergeDanger": {
+			"description": "The spec reviewer's call on how hard the change is to undo, or null.",
+			"anyOf": [
+				{ "type": "null" },
+				{
+					"type": "object",
+					"properties": {
+						"door": { "enum": ["one-way", "two-way"] },
+						"doorNote": { "type": "string", "minLength": 1 },
+						"radius": { "enum": ["small", "large"] },
+						"radiusNote": { "type": "string", "minLength": 1 }
+					},
+					"required": ["door", "doorNote", "radius", "radiusNote"],
+					"additionalProperties": false
+				}
+			]
+		}
+	},
+	"required": ["schemaVersion", "id", "date", "createdAt", "scope", "range", "changedFiles", "frames", "axes", "findings", "mergeDanger"],
+	"additionalProperties": false,
+	"$defs": {
+		"axis": { "enum": ["spec", "standards", "design"] },
+		"finding": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"description": "<axis>-NN.",
+					"allOf": [{ "$ref": "common.schema.json#/$defs/id" }],
+					"pattern": "^(spec|standards|design)-[0-9]{2,}$"
+				},
+				"axis": { "$ref": "#/$defs/axis" },
+				"severity": {
+					"description": "blocker: wrong or broken, fix before moving on. major: breaks a house rule or the design. minor: worth fixing, harmless if deferred.",
+					"enum": ["blocker", "major", "minor"]
+				},
+				"file": { "description": "Repo-relative path, or null for a finding about the change as a whole.", "type": ["string", "null"] },
+				"line": { "description": "1-based line in that file, or null.", "type": ["integer", "null"], "minimum": 1 },
+				"finding": { "type": "string", "minLength": 1 },
+				"suggestion": { "type": "string", "minLength": 1 }
+			},
+			"required": ["id", "axis", "severity", "file", "line", "finding", "suggestion"],
+			"additionalProperties": false
+		}
+	}
+}

@@ -47,6 +47,9 @@ next-env.d.ts
 # seed images downloaded from Figma (npm run seed -- --images; placeholders, never committed)
 /docs/seed/images/
 
+# /review's working files (npm run review-context, emptied on every run)
+/.review/
+
 # next-sitemap output (regenerated on every build)
 /public/sitemap*.xml
 /public/robots.txt

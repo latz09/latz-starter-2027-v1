@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "2026-01-15-review-01-home-page-hero",
+	"date": "2026-01-15",
+	"createdAt": "2026-01-15T10:20:00Z",
+	"scope": "01-home-page-hero",
+	"range": null,
+	"changedFiles": [],
+	"frames": [],
+	"axes": [{ "axis": "standards", "ran": true, "notes": [] }],
+	"findings": [
+		{
+			"id": "design-1",
+			"axis": "looks",
+			"severity": "critical",
+			"file": "components/sections/Home/Hero.js",
+			"line": 0,
+			"finding": "",
+			"suggestion": "Fix it."
+		}
+	],
+	"mergeDanger": null
+}

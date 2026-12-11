@@ -31,6 +31,8 @@
 		"new-section": "node scripts/new-section.mjs",
 		"check": "node scripts/check.mjs",
 		"report": "node scripts/report.mjs",
+		"review-context": "node scripts/review-context.mjs",
+		"review-save": "node scripts/review-save.mjs",
 		"validate": "node scripts/validate-json.mjs",
 		"seed": "node scripts/seed.mjs",
 		"seed-copy": "node scripts/seed-copy.mjs",

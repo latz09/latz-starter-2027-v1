@@ -821,13 +821,13 @@ ORDER BY seq;</code></pre>
 <div class="card" id="skill-review">
 	<h3>/review</h3>
 	<div class="kv">
-		<div>For</div><div>A second opinion from a reviewer that didn't write the code.</div>
-		<div>When</div><div>After <code>/schema</code>, after each <code>/section</code>, or after any change. <code>/review main..HEAD</code> reviews a range of commits instead of uncommitted work.</div>
-		<div>Reads</div><div>Runs <code>npm run build</code>, <code>npm run lint</code>, <code>npm run report</code>, <code>git status --short</code>, <code>git diff</code>; quotes your request word for word.</div>
-		<div>Writes</div><div>Nothing.</div>
-		<div>Hands off to</div><div>The <a href="#reviewer-hook">reviewer subagent</a>, with the raw output and nothing else (no hints, no opinions).</div>
-		<div>Pauses</div><div>At the end: "Tell me which findings to fix."</div>
-		<div>Never</div><div>Fixes anything, rewords or reranks the reviewer's findings.</div>
+		<div>For</div><div>A second opinion from three reviewers that didn't write the code, one per axis: spec, standards, design.</div>
+		<div>When</div><div>After <code>/schema</code>, after each <code>/section</code>, or after any change. <code>/review main..HEAD</code> reviews a range of commits instead of uncommitted work; add section keys (<code>/review 01-home-page-hero</code>) for the plan entry and Figma frames to compare against (the section <code>/section</code> just built is the default).</div>
+		<div>Reads</div><div>Runs <code>npm run build</code>, <code>npm run lint</code>, <code>npm run report</code>, <code>git status --short</code>, then <code>npm run review-context</code>, which saves the diff, the sections' <code>schema-plan.json</code> entries and what the Figma store has for each frame into <code>.review/</code> (gitignored); quotes your request word for word.</div>
+		<div>Writes</div><div><code>docs/reviews/&lt;date&gt;-review-&lt;scope&gt;.json</code> through <code>npm run review-save</code>: every finding with axis, severity, file:line, suggestion and an id (<code>standards-01</code>), plus the store gaps. Internal. The build page's Review tab (C7) will render it; until then the chat summary is the view.</div>
+		<div>Hands off to</div><div>Three fresh <a href="#reviewer-hook">reviewer subagents</a> in parallel, each with its axis, the raw output it needs and the <code>.review/</code> file paths, nothing else (no hints, no opinions, never the build notes).</div>
+		<div>Pauses</div><div>At the end: "Tell me which findings to fix (by id)."</div>
+		<div>Never</div><div>Fixes anything, rewords or reranks a finding, or calls Figma (a frame missing from the store is reported with the calls that would fill it).</div>
 	</div>
 </div>
 
@@ -862,9 +862,10 @@ ORDER BY seq;</code></pre>
 <div class="card">
 	<h3>The reviewer <span class="tag claude">Claude</span></h3>
 	<p><strong>What it is.</strong> A separate Claude defined in <code>.claude/agents/reviewer.md</code>. It can only read files (Read, Grep, Glob): no shell, no edits. It reviews work someone else did, so it has no reason to defend it.</p>
-	<p><strong>When it runs.</strong> Only through <code>/review</code>.</p>
-	<p><strong>What it checks.</strong> <em>Spec</em>: did the change do what you asked, judged against your quoted words (missing pieces, extras, edits to starter-owned files). <em>Standards</em>: the house rules against this project's real files: only the six color slots, <code>.text-*</code> classes that exist, spacing and radius keys, spread props, compound-query reads, <code>&lt;Section&gt;</code> and <code>&lt;ButtonLink&gt;</code> use and contrast, <code>stegaClean</code>, images through <code>SanityImage</code> with real alt text, hardcoded copy, one <code>h1</code>, schema conventions, and anything build, lint or report flagged. It ends with a "merge danger" line: can this be undone, and how much does it touch.</p>
-	<p><strong>What it can't do.</strong> See the page. It reads code, so it can't tell whether spacing matches the screenshot or a crop looks right: that's your localhost check. It also can't run anything, so it relies on the output <code>/review</code> hands it.</p>
+	<p><strong>When it runs.</strong> Only through <code>/review</code>, three times at once, one axis each. Each is a fresh agent that never sees the build conversation.</p>
+	<p><strong>What it checks.</strong> <em>Spec</em>: did the change do what you asked, judged against your quoted words and the section's <code>schema-plan.json</code> entry (fields, copy ids, image nodes, shared components), plus a "merge danger" call: can this be undone, and how much does it touch. <em>Standards</em>: the house rules against this project's real files: only the six color slots, <code>.text-*</code> classes that exist, spacing and radius keys, the section spacing rule, no arbitrary values, the icons convention, spread props, compound-query reads, <code>&lt;Section&gt;</code> and <code>&lt;ButtonLink&gt;</code> use and contrast, <code>stegaClean</code>, images through <code>SanityImage</code> with real alt text, no literal copy in components, one <code>h1</code>, schema conventions, and anything build, lint or report flagged. <em>Design</em>: the code against the stored design context and <code>screenshot.png</code> of the same frames, desktop and mobile; a frame the store lacks is named with the <code>get_design_context</code> + <code>get_screenshot</code> calls that would fill it, never guessed.</p>
+	<p><strong>How it answers.</strong> One JSON block (axis, notes, findings with severity, file, line, finding, suggestion). <code>/review</code> saves it as received and <code>npm run review-save</code> numbers and files it.</p>
+	<p><strong>What it can't do.</strong> See the rendered page. The design axis compares code with the stored design, so a crop or an animation is still your localhost check. It also can't run anything, so it relies on the files <code>/review</code> hands it.</p>
 </div>
 
 <div class="card">
@@ -944,7 +945,7 @@ ORDER BY seq;</code></pre>
 		<tr><td><code>npm run validate</code></td><td>After writing or editing a JSON file a skill makes (a change plan); render scripts run it first</td><td>The file has every required field, the right values, no unknown fields, unique ids, and its cross-references resolve</td><td>That the content is right</td></tr>
 		<tr><td><code>npm run seed -- --dry-run --offline</code></td><td>After editing seed files</td><td>Seed files are valid JSON and their keys exist in the schemas</td><td>Anything about Sanity</td></tr>
 		<tr><td><code>npm run seed -- --dry-run</code></td><td>Before every real seed; to see if copy is in Sanity</td><td>Exactly what would be written and which drafts touched; "nothing to do" means seeded</td><td>That the copy is correct</td></tr>
-		<tr><td><code>/review</code> + reviewer</td><td>After each <code>/schema</code> or <code>/section</code></td><td>The change matches your words and the house rules, as far as code can show</td><td>Visual match, behavior in the browser</td></tr>
+		<tr><td><code>/review</code> + reviewer</td><td>After each <code>/schema</code> or <code>/section</code></td><td>The change matches your words, the schema plan, the house rules and the stored Figma design, as far as code can show</td><td>The rendered page (crops, motion), behavior in the browser</td></tr>
 		<tr><td>Studio</td><td>After schema changes</td><td>No red or yellow warnings on documents</td><td>–</td></tr>
 		<tr><td>Localhost</td><td>After each section</td><td>It looks and behaves like the design</td><td>–</td></tr>
 		<tr><td><code>npm run check</code></td><td>During the build; <code>-- --launch</code> at B4, after the transfer, Neon and the domain</td><td>Env names set (<code>FORM_TOKEN_SECRET</code> and <code>SANITY_API_TOKEN</code> included; <code>DATABASE_URL</code>, <code>CRON_SECRET</code> warned), placeholders replaced, <code>NEXT_PUBLIC_SITE_URL</code> set and https (and the site metadata reading it, not an old SEO Settings Site URL), real business name set (no <code>CLIENT_NAME</code> placeholder), form honeypot still rendered, <code>inert</code>, not clashing with a real field, no autofill word in its name or label, not the <code>f_starter</code> placeholder (warned), journey store reachable with both tables (warned), buttons styled, theme run, favicon set and Studio logo made with <code>npm run icons</code> and no <code>icons</code> key or <code>app/opengraph-image.*</code> file (warned), the starter's default OG image (warned until SEO Settings has one: <code>--launch</code> asks Sanity), checklist page gone, accessibility statement written (blocks on the old one-word stub), pages registered, seed files present and no open <code>_todo</code> (<code>_note</code>s listed, not warned), <code>docs/build-plan.md</code> filled in (warned: no template marker, no <code>&lt;...&gt;</code> slot left), Client Insights wired (<code>InsightsCapture</code> in <code>SiteShell</code>, attribution saved, cleanup cron in <code>vercel.json</code>, no old <code>CTA Click -</code> events), sending domain set (warned). With <code>--launch</code> every launch item blocks, plus: www site URL, <code>CLIENT_EMAIL</code> not <code>@latzwebdesign.com</code>, <code>email.fromDomain</code> verified in Resend, leads counted and not publicly readable (one test lead needed), business name matching SEO Settings, privacy date, SEO Settings email, SEO cache 300</td><td>Anything off the machine (it lists those)</td></tr>
@@ -1141,6 +1142,8 @@ ORDER BY seq;</code></pre>
 			<tr><td><code>npm run seed -- --dry-run</code> then <code>npm run seed</code></td><td>Copy into Sanity</td></tr>
 			<tr><td><code>npm run seed -- --dry-run --images</code> then <code>npm run seed -- --images</code></td><td>The design's images into empty image fields, as <code>placeholder-</code> assets</td></tr>
 			<tr><td><code>npm run report</code></td><td>What's built</td></tr>
+			<tr><td><code>npm run review-context</code></td><td><code>/review</code>: the diff, plan entries and stored frames → <code>.review/</code> for the reviewers</td></tr>
+			<tr><td><code>npm run review-save -- &lt;scope&gt;</code></td><td><code>/review</code>: the reviewers' replies → <code>docs/reviews/&lt;date&gt;-review-&lt;scope&gt;.json</code> + a short summary</td></tr>
 			<tr><td><code>npm run check</code></td><td>What's still open, during the build</td></tr>
 			<tr><td><code>npm run validate</code></td><td>JSON files match their schemas</td></tr>
 			<tr><td><code>npm run email-domain</code> then <code>-- --verify</code></td><td>Sending domain, A6 (you only)</td></tr>
@@ -1157,7 +1160,7 @@ ORDER BY seq;</code></pre>
 			<tr><td><code>/theme</code></td><td>Style guide → colors, type, buttons. Once per client.</td></tr>
 			<tr><td><code>/schema</code></td><td>Figma → schemas, queries, pages, seed files. Three approved phases.</td></tr>
 			<tr><td><code>/section &lt;page&gt; &lt;section&gt;</code></td><td>One section component.</td></tr>
-			<tr><td><code>/review [range]</code></td><td>Read-only second opinion. You pick the fixes.</td></tr>
+			<tr><td><code>/review [range] [section]</code></td><td>Three read-only reviewers (spec, standards, design) → findings JSON. You pick the fixes by id.</td></tr>
 			<tr><td><code>/retro</code></td><td>Corrections → lasting rules. End of session.</td></tr>
 			<tr><td><code>/promote</code></td><td>Client fix → starter.</td></tr>
 		</tbody>

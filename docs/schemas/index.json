@@ -54,6 +54,14 @@
 			"idMatchesFilename": true
 		},
 		{
+			"type": "review",
+			"glob": "docs/reviews/*-review-*.json",
+			"schema": "review.schema.json",
+			"audience": "internal",
+			"spec": "B9",
+			"idMatchesFilename": true
+		},
+		{
 			"type": "tokens",
 			"glob": "docs/style-guide/tokens.json",
 			"schema": "tokens.schema.json",
