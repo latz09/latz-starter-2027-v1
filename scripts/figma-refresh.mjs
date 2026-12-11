@@ -11,7 +11,8 @@
 //   file           the saved page list (raw/file.txt)
 //
 // For each node it removes raw/<key>.xml + .meta.json, frames/<key>.md and the
-// design-context folder <key>/. A saved canvas whose metadata lists one of the
+// design-context folder <key>/ (its blocks, screenshot and copy.json from
+// figma-copy, B6). A saved canvas whose metadata lists one of the
 // nodes is stale too (B24): its raw file, meta and reading view go, and it is
 // named as a stale canvas. Any other reading view that was expanded from a
 // removed raw file is removed too (rerun npm run figma-frames to remake it).

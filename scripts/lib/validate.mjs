@@ -15,6 +15,8 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { pageFileKey, RESERVED_SECTIONS } from './names.mjs';
 import { nodeIdFromLink, pageParts } from './figma.mjs';
+import { nodeFileKey } from './figma-store.mjs';
+import { copyIdNodeKey, copyPath, readCopyIndex } from './figma-copy.mjs';
 
 export const SCHEMAS_DIR = 'docs/schemas';
 export const EXAMPLES_DIR = 'docs/schemas/examples';
@@ -76,7 +78,7 @@ export function validateFile(root, rel, schemaName) {
 		...formatAjvErrors(validate.errors || []),
 		...duplicateIds(data),
 		...idMatchesFilename(root, rel, schemaName, data),
-		...(TYPE_CHECKS[schemaName]?.(data) || []),
+		...(TYPE_CHECKS[schemaName]?.(data, { root, rel: posix(rel) }) || []),
 	];
 	return { ok: errors.length === 0, errors };
 }
@@ -176,8 +178,136 @@ function duplicateIds(data) {
 	return out;
 }
 
-// Cross-references per schema, beyond what JSON Schema can say.
+// The copy files a schema plan's copy ids resolve against: the store, or for an
+// example the valid figma-copy examples next to it (made-up nodes).
+export function copyFilesFor(root, rel) {
+	if (rel.startsWith(`${EXAMPLES_DIR}/`)) {
+		const dir = path.join(root, EXAMPLES_DIR);
+		return readdirSync(dir)
+			.filter((f) => /^figma-copy\.valid.*\.json$/.test(f))
+			.map((f) => `${EXAMPLES_DIR}/${f}`);
+	}
+	return null; // the store: docs/figma-cache/<key>/copy.json per id
+}
+
+// Every field in a list, nested `of` fields included: [{ field, where }].
+function walkFields(fields, where, out = []) {
+	(Array.isArray(fields) ? fields : []).forEach((f, i) => {
+		const here = `${where}[${i}]`;
+		out.push({ field: f, where: here });
+		walkFields(f?.of, `${here}.of`, out);
+	});
+	return out;
+}
+
+// Cross-references per schema, beyond what JSON Schema can say. Each gets the
+// data and { root, rel } (repo root, repo-relative file).
 const TYPE_CHECKS = {
+	// docs/figma-cache/<node>/copy.json (B6): id is the node's file key, every
+	// string id is <id>-tNN.
+	'figma-copy.schema.json': (copy) => {
+		const out = [];
+		if (typeof copy?.node === 'string' && typeof copy?.id === 'string') {
+			try {
+				if (nodeFileKey(copy.node) !== copy.id) out.push({ path: 'id', message: `is "${copy.id}" but node ${copy.node} has the file key "${nodeFileKey(copy.node)}"` });
+			} catch {
+				// a bad node id is the schema's error
+			}
+		}
+		(Array.isArray(copy?.strings) ? copy.strings : []).forEach((s, i) => {
+			if (typeof s?.id === 'string' && typeof copy?.id === 'string' && copyIdNodeKey(s.id) !== copy.id) {
+				out.push({ path: `strings[${i}].id`, message: `"${s.id}" doesn't start with "${copy.id}-t"` });
+			}
+		});
+		return out;
+	},
+
+	// docs/schema-plan.json (B6): every copy id exists in the store, and every
+	// id reference names something in the plan.
+	'schema-plan.schema.json': (plan, { root, rel }) => {
+		const out = [];
+		const pages = Array.isArray(plan?.pages) ? plan.pages : [];
+		const shared = Array.isArray(plan?.sharedComponents) ? plan.sharedComponents : [];
+		const collections = Array.isArray(plan?.collections) ? plan.collections : [];
+		const settings = Array.isArray(plan?.settings) ? plan.settings : [];
+
+		// Ids by kind, and every id at all (for `about`).
+		const allIds = new Set();
+		const seeAll = (node) => {
+			if (Array.isArray(node)) node.forEach(seeAll);
+			else if (node && typeof node === 'object') {
+				if (typeof node.id === 'string') allIds.add(node.id);
+				Object.values(node).forEach(seeAll);
+			}
+		};
+		seeAll(plan);
+		const pageIds = new Set(pages.map((p) => p?.id));
+		const sectionIds = new Set(pages.flatMap((p) => (Array.isArray(p?.sections) ? p.sections : []).map((s) => s?.id)));
+		const sharedIds = new Set(shared.map((c) => c?.id));
+		const collectionIds = new Set(collections.map((c) => c?.id));
+
+		const refs = (list, set, where, what) =>
+			(Array.isArray(list) ? list : []).forEach((id, j) => {
+				if (!set.has(id)) out.push({ path: `${where}[${j}]`, message: `"${id}" names no ${what}` });
+			});
+
+		// Every field, wherever it sits.
+		const fields = [];
+		pages.forEach((p, i) =>
+			(Array.isArray(p?.sections) ? p.sections : []).forEach((s, j) => {
+				walkFields(s?.fields, `pages[${i}].sections[${j}].fields`, fields);
+				refs(s?.shared, sharedIds, `pages[${i}].sections[${j}].shared`, 'shared component');
+			}),
+		);
+		collections.forEach((c, i) => walkFields(c?.fields, `collections[${i}].fields`, fields));
+		settings.forEach((s, i) => walkFields(s?.fields, `settings[${i}].fields`, fields));
+
+		// Copy ids against the store.
+		const exampleFiles = copyFilesFor(root, rel);
+		const index = exampleFiles ? readCopyIndex(root, exampleFiles) : null;
+		const storeCache = new Map();
+		const inStore = (id) => {
+			if (index) return index.has(id) ? null : `isn't in the example copy files (${EXAMPLES_DIR}/figma-copy.valid*.json)`;
+			const key = copyIdNodeKey(id);
+			if (!key) return 'is not a copy id';
+			if (!storeCache.has(key)) storeCache.set(key, existsSync(path.join(root, copyPath(key))) ? readCopyIndex(root, [copyPath(key)]) : null);
+			const got = storeCache.get(key);
+			if (!got) return `isn't in the store: ${copyPath(key)} doesn't exist (save the node's get_design_context, then npm run figma-copy)`;
+			return got.has(id) ? null : `isn't in the store: ${copyPath(key)} has no such string (rerun npm run figma-copy, or the id is wrong)`;
+		};
+		for (const { field, where } of fields) {
+			for (const k of ['ids', 'mobileIds']) {
+				(Array.isArray(field?.copy?.[k]) ? field.copy[k] : []).forEach((id, j) => {
+					const problem = typeof id === 'string' ? inStore(id) : null;
+					if (problem) out.push({ path: `${where}.copy.${k}[${j}]`, message: `"${id}" ${problem}` });
+				});
+			}
+			(Array.isArray(field?.imageNodes) ? field.imageNodes : []).forEach((n, j) => {
+				const problem = typeof n?.altCopy === 'string' ? inStore(n.altCopy) : null;
+				if (problem) out.push({ path: `${where}.imageNodes[${j}].altCopy`, message: `"${n.altCopy}" ${problem}` });
+			});
+		}
+
+		pages.forEach((p, i) => refs(p?.collections, collectionIds, `pages[${i}].collections`, 'collection'));
+		shared.forEach((c, i) => refs(c?.usedBy, sectionIds, `sharedComponents[${i}].usedBy`, 'section'));
+		collections.forEach((c, i) => refs(c?.usedBy, pageIds, `collections[${i}].usedBy`, 'page'));
+		for (const [listName, list] of [
+			['decisions', plan?.decisions],
+			['questions', plan?.questions],
+		]) {
+			(Array.isArray(list) ? list : []).forEach((d, i) => refs(d?.about, allIds, `${listName}[${i}].about`, 'id in the plan'));
+		}
+		(Array.isArray(plan?.decisions) ? plan.decisions : []).forEach((d, i) => {
+			const keys = (Array.isArray(d?.options) ? d.options : []).map((o) => o?.key);
+			const dup = keys.find((k, j) => keys.indexOf(k) !== j);
+			if (dup) out.push({ path: `decisions[${i}].options`, message: `option key "${dup}" is used twice` });
+			if (typeof d?.recommendation === 'string' && !keys.includes(d.recommendation)) {
+				out.push({ path: `decisions[${i}].recommendation`, message: `"${d.recommendation}" is not one of the options (${keys.join(', ')})` });
+			}
+		});
+		return out;
+	},
+
 	'change-plan.schema.json': (plan) => {
 		const out = [];
 		const items = Array.isArray(plan.items) ? plan.items : [];

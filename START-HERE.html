@@ -516,7 +516,7 @@
 	<input type="checkbox" aria-label="Done">
 	<div>
 		<h3>A5.3. Schemas, queries and page files <span class="tag claude">Claude</span> <span class="tag you">You approve</span></h3>
-		<p>Run <code>/schema</code>. It shows an analysis first (including where optional docs disagree with Figma) and asks behavior questions. Then it builds in <strong>three phases</strong>. Approve each phase before it moves on. At the end of Phase 1 it writes the page copy to <code>docs/seed/</code>.</p>
+		<p>Run <code>/schema</code>. The analysis comes first and writes no code: it saves each section's design context, extracts its copy with <code>npm run figma-copy</code> (verbatim, each string with an id) and writes <code>docs/schema-plan.json</code>. It asks its decisions in rounds, a few at a time, each with options and a recommendation; answer in chat. Claude writes your answers into the JSON and reruns <code>npm run render-schema-plan</code>; read <code>docs/schema-plan.md</code>, never edit it. Then it builds in <strong>three phases</strong>. Approve each phase before it moves on. At the end of Phase 1 it writes the page copy to <code>docs/seed/</code>.</p>
 		<p>Need a page or section by hand:</p>
 		<div class="cmd"><span>npm run new-page -- &lt;slug&gt;</span><button type="button">Copy</button></div>
 		<div class="cmd"><span>npm run new-section -- &lt;page&gt; &lt;section&gt;</span><button type="button">Copy</button></div>

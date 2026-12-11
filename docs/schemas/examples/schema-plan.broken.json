@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"id": "schema-plan",
+	"updatedAt": "2026-01-15T11:00:00Z",
+	"phase": "analysis",
+	"tier": "essentials",
+	"designCheck": null,
+	"seoPlan": null,
+	"pages": [
+		{
+			"id": "home",
+			"key": "home",
+			"slug": "",
+			"type": "homePage",
+			"query": "standalone",
+			"desktop": "900:1",
+			"mobile": null,
+			"sections": [
+				{
+					"id": "home-hero",
+					"key": "01-home-page-hero",
+					"figmaName": "Hero",
+					"node": "900:10",
+					"mobileNode": null,
+					"group": "hero",
+					"component": "Hero",
+					"shared": ["no-such-component"],
+					"fields": [
+						{ "id": "home-hero-heading", "name": "heading", "type": "string" },
+						{ "id": "home-hero-intro", "name": "intro", "type": "text", "copy": { "status": "final", "ids": ["900-10-t99"] } },
+						{ "id": "home-hero-sub", "name": "sub", "type": "string", "copy": { "status": "missing", "ids": ["900-10-t01"] } },
+						{ "id": "home-hero-image", "name": "image", "type": "image" }
+					]
+				}
+			]
+		}
+	],
+	"sharedComponents": [],
+	"collections": [],
+	"settings": [],
+	"decisions": [
+		{
+			"id": "hero-layout",
+			"round": 1,
+			"question": "Planted: recommendation not an option, answered with no answer.",
+			"options": [
+				{ "key": "a", "label": "A" },
+				{ "key": "b", "label": "B" }
+			],
+			"recommendation": "c",
+			"answer": null,
+			"status": "answered"
+		}
+	],
+	"questions": [{ "id": "q-1", "owner": "nobody", "text": "Planted: unknown owner.", "answer": null, "status": "open" }]
+}

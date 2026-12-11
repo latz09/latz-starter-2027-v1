@@ -8,7 +8,8 @@ original stays next to it. Layout of the folder: `docs/figma-cache/README.md`.
 ## The rules
 
 1. **Store first.** Before a Figma call, look for the entry: `raw/<node>.xml`
-   (metadata), `<node>/` (design context), `frames/<node>.md` (reading view).
+   (metadata), `<node>/` (design context, and `copy.json` from `figma-copy`),
+   `frames/<node>.md` (reading view).
    Call Figma only for what is missing.
 2. **Save every page-level `get_metadata`, every `get_design_context` and every
    `get_screenshot`**, once, with `npm run figma-save` (below). Per page frame (`<Page>-Desktop`,
@@ -116,6 +117,40 @@ containers and symbols / instances without children are flagged (take a
 screenshot or read them, never guess); every text layer's name in order (a name,
 not always the copy: copy comes from `get_design_context`); any text the tool put
 around the XML, verbatim. Same raw file, same view, byte for byte.
+
+## Copy (`npm run figma-copy`, B6)
+
+Metadata gives layer names, not copy (the B3 finding); copy exists only in
+`get_design_context`. So the `/schema` analysis saves each section's design
+context (`excludeScreenshot`, one call per section) and runs
+`npm run figma-copy -- <node | page key>`, which writes
+`docs/figma-cache/<node>/copy.json` (`figma-copy.schema.json`) by fixed rules
+(`scripts/lib/figma-copy.mjs`), no judgment:
+
+1. **Code blocks only:** a saved `NN.txt` with a `return` followed by a JSX tag.
+   Tool notes (one quotes `data-node-id="1:2"`) and style lists are skipped and
+   listed under `notCode`.
+2. **Inside the returned JSX only**, in document order: every **text** run (JSX's
+   own rule: lines trimmed at their inner edges, empty lines dropped, joined with
+   one space; `&amp;`-style entities decoded), every **literal** child (`{"..."}`,
+   `{'...'}`, `` {`...`} `` with no `${}`), every non-empty **attr** `alt`,
+   `placeholder`, `title`, `aria-label`, and every string **prop** on a component
+   tag (capitalised), except `className`, `class`, `style`, `key`, `id`, `src`,
+   `href`, `srcSet`, `role`, `data-*`, `aria-*`.
+3. **Verbatim:** surrounding whitespace trimmed, nothing else. An empty string is
+   dropped. Any other child expression (`{label}`, a `${}` template) is not copy:
+   it goes under `skipped` with its line, never guessed.
+4. Each string: `id` `<node file key>-t01`, `-t02`... (two digits, `t100` on;
+   never re-padded), `kind`, `text`, `layer` (nearest `data-node-id`),
+   `layerName` (its `data-name`), `prop` for attr / prop, `file` and `line`.
+5. The file starts with a `_generated` note (command, source). Same blocks, same
+   file, byte for byte; rerunning is always safe.
+
+`docs/schema-plan.json` refers to copy by these ids, never by retyped text, and
+`npm run render-schema-plan` resolves them into `docs/schema-plan.md`.
+`check` (through the validator) fails a plan whose copy id isn't in the store.
+`figma-refresh` removes `copy.json` with the node's folder, and `figma-save --force`
+on a design context removes the old one; rerun `figma-copy` after either.
 
 ## Mapping frames to pages (`npm run figma-map`, A5.1)
 

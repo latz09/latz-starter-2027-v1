@@ -16,7 +16,9 @@ until A5.1 fills it in and deletes the line. Shape and rules:
 
 `figma-cache/` is the Figma store (spec 16 B3, B19): every Figma MCP result the
 build reads, saved once exactly as received (`npm run figma-save`), plus reading
-views made from it (`npm run figma-frames`). Skills read it before calling Figma;
+views made from it (`npm run figma-frames`) and each section's copy
+(`<node>/copy.json`: every text string verbatim with a stable id, made by
+`npm run figma-copy`). Skills read it before calling Figma;
 `npm run figma-refresh` clears a changed frame. Tracked in git. Rules:
 `conventions/figma-store.md`.
 
@@ -43,6 +45,15 @@ build skill reads the Pick up here block first and updates the file last. No
 `<...>` slots, so the build-plan placeholder scan never applies. Rules:
 `conventions/session-handoff.md`.
 
+`schema-plan.json` (made in a client project by the `/schema` analysis, runbook
+A5.3, not shipped) is the schema plan and its only source: pages, sections,
+fields with their copy as **copy ids** into `figma-cache/<node>/copy.json` (never
+retyped text) and a copy status (final / placeholder / missing / conflict), image
+nodes per image field, shared components, collections, settings, decisions
+(options, recommendation, answer) and questions by owner.
+`npm run render-schema-plan` writes `schema-plan.md` next to it (copy text
+resolved) for Phases 1-3 to read. Edit the JSON, never the markdown.
+
 `decisions/` is not source material: it is the decision records (why the build
 is the way it is), shipped with the starter. Add this client's own records from
 `0100` up. See `decisions/README.md`.
@@ -64,7 +75,7 @@ line to each):
 - `upgrades.md`: what to re-check on a Sanity or next-sanity upgrade
 - `output-formats.md`: markdown for Claude, HTML for people, JSON as the source; schemas, the validator, render scripts
 - `figma.md`: the Figma MCP server's setup, which tools are allowed, denied or unlisted, asset downloads
-- `figma-store.md`: the Figma store: store first, saving exactly, truncation, refresh after Changed; the `figma-map` matching rules
+- `figma-store.md`: the Figma store: store first, saving exactly, truncation, refresh after Changed; copy extraction (`figma-copy`); the `figma-map` matching rules
 - `session-handoff.md`: `build-notes.md`, the start and end block every build skill runs, the context-indicator rule
 
 `schemas/` isn't source material either. It holds the JSON Schema (draft 2020-12)
@@ -74,8 +85,9 @@ per type. `npm run validate` and `npm run check` test the project's JSON files
 against them; the Portal imports them unchanged. See `schemas/README.md`. Types
 so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill),
 the Figma links (`figma.json`), the Figma store's entry meta
-(`figma-cache/**/meta.json`) and the design readiness check
-(`reviews/<date>-design-readiness.json`).
+(`figma-cache/**/meta.json`) and copy (`figma-cache/<node>/copy.json`), the
+schema plan (`schema-plan.json`), the design tokens and the design readiness and
+token drift checks (`reviews/<date>-*.json`).
 
 `npm run docs` ignores all of these folders.
 
@@ -224,7 +236,7 @@ to check whether the copy is in Sanity.
 | Command | Reads |
 |---|---|
 | `/theme` | The Figma style guide (`styleGuide` in `docs/figma.json`, through `docs/figma-cache/`), or `docs/style-guide/` screenshots without a link → `docs/style-guide/tokens.json` (`docs/schemas/tokens.schema.json`), and the guide's buttons → `components/ui/buttonStyles.js` (decision 0026) |
-| `/schema` | **the Figma design** (every page screenshot, one schema group per screenshot, in order); `build-plan.md` (asks about custom pieces when it's missing or still the template); optional: overview, wireframe, content drafts, design brief. Writes `docs/seed/`. |
+| `/schema` | **the Figma design** (`docs/figma.json` and the store; every page screenshot without a link, one schema group per section, in order); `build-plan.md` (asks about custom pieces when it's missing or still the template); `seo-plan.json` if it exists; optional: overview, wireframe, content drafts, design brief. The analysis writes the section map into `figma.json`, `figma-cache/<node>/copy.json` (`npm run figma-copy`) and `schema-plan.json` (+ `schema-plan.md`); Phase 1 writes `docs/seed/`. |
 | `npm run seed` | `docs/seed/*.json` (and `.env.local`) |
 | `/section` | the one screenshot for the section; optional: the design brief |
 | `npm run report` | the screenshot names (which pages and sections to expect) and `docs/seed/*.json` (copy state, open `_todo` notes) |

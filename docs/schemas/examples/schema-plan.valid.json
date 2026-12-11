@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"id": "schema-plan",
+	"updatedAt": "2026-01-15T11:00:00Z",
+	"phase": "analysis",
+	"tier": "essentials",
+	"designCheck": { "review": "docs/reviews/2026-01-15-design-readiness.json", "items": 2 },
+	"seoPlan": null,
+	"pages": [
+		{
+			"id": "home",
+			"key": "home",
+			"slug": "",
+			"type": "homePage",
+			"query": "compound",
+			"collections": ["breads"],
+			"desktop": "900:1",
+			"mobile": "900:2",
+			"sections": [
+				{
+					"id": "home-hero",
+					"key": "01-home-page-hero",
+					"figmaName": "Hero",
+					"node": "900:10",
+					"mobileNode": "900:30",
+					"group": "hero",
+					"component": "Hero",
+					"shared": ["section-heading"],
+					"fields": [
+						{ "id": "home-hero-heading", "name": "heading", "type": "string", "copy": { "status": "final", "ids": ["900-10-t01"] } },
+						{ "id": "home-hero-intro", "name": "intro", "type": "paragraphs", "copy": { "status": "placeholder", "ids": ["900-10-t02"], "note": "Stand-in text: the content draft has the real intro." } },
+						{
+							"id": "home-hero-cta",
+							"name": "cta",
+							"type": "cta",
+							"of": [{ "id": "home-hero-cta-label", "name": "label", "type": "string", "copy": { "status": "conflict", "ids": ["900-10-t03"], "mobileIds": ["900-10-t01"], "note": "Desktop and mobile buttons say different things." } }]
+						},
+						{ "id": "home-hero-image", "name": "image", "type": "image", "imageNodes": [{ "node": "900:15", "altCopy": "900-10-t04" }] }
+					]
+				},
+				{
+					"id": "home-breads",
+					"key": "02-home-page-breads",
+					"figmaName": "Breads",
+					"node": "900:40",
+					"mobileNode": null,
+					"group": "breads",
+					"component": "Breads",
+					"shared": ["section-heading"],
+					"fields": [{ "id": "home-breads-heading", "name": "heading", "type": "string", "copy": { "status": "missing", "ids": [] } }]
+				}
+			]
+		}
+	],
+	"sharedComponents": [{ "id": "section-heading", "name": "SectionHeading", "usedBy": ["home-hero", "home-breads"], "props": ["eyebrow", "heading"], "status": "proposed" }],
+	"collections": [
+		{
+			"id": "breads",
+			"type": "bread",
+			"usedBy": ["home"],
+			"route": null,
+			"managedBy": "client",
+			"fields": [{ "id": "bread-name", "name": "name", "type": "string", "copy": { "status": "missing", "ids": [] } }]
+		}
+	],
+	"settings": [{ "id": "site-settings", "type": "siteSettings", "fields": [{ "id": "site-settings-tagline", "name": "tagline", "type": "string", "copy": { "status": "missing", "ids": [] } }] }],
+	"decisions": [
+		{
+			"id": "breads-source",
+			"round": 1,
+			"about": ["home-breads"],
+			"question": "Breads grid: CMS collection or fixed in the code?",
+			"options": [
+				{ "key": "collection", "label": "Collection", "detail": "The bakery adds and removes breads in Studio." },
+				{ "key": "hardcoded", "label": "Fixed in code" }
+			],
+			"recommendation": "collection",
+			"why": "The range changes with the seasons.",
+			"answer": "collection",
+			"status": "answered"
+		},
+		{
+			"id": "hero-cta-fixed",
+			"round": 1,
+			"about": ["home-hero-cta"],
+			"question": "Hero button: fixed link or editable?",
+			"options": [
+				{ "key": "fixed", "label": "Fixed" },
+				{ "key": "editable", "label": "Editable" }
+			],
+			"recommendation": "editable",
+			"answer": null,
+			"status": "open"
+		}
+	],
+	"questions": [{ "id": "q-hero-intro", "owner": "client", "about": ["home-hero-intro"], "text": "Final wording for the hero intro.", "answer": null, "status": "open" }]
+}

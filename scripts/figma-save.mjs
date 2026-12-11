@@ -36,7 +36,7 @@
 // --link defaults to the file link in docs/figma.json + ?node-id=. Overwrites an
 // existing entry only with --force (refresh first: npm run figma-refresh).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs, ok, info, warn, fail } from './lib/args.mjs';
 import {
@@ -57,6 +57,7 @@ import {
 } from './lib/figma-store.mjs';
 import { validateFile } from './lib/validate.mjs';
 import { parseMetadata } from './lib/figma-xml.mjs';
+import { copyPath } from './lib/figma-copy.mjs';
 
 const TOOLS = ['get_metadata', 'get_design_context', 'get_variable_defs', 'get_screenshot'];
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -257,6 +258,12 @@ const meta = {
 	files: outputs.map((o) => o.rel),
 	...(typeof args.note === 'string' ? { note: args.note } : {}),
 };
+
+// New design-context blocks make the old copy index stale (B6): remove it.
+if (tool === 'get_design_context' && existsSync(path.join(root, copyPath(key)))) {
+	rmSync(path.join(root, copyPath(key)));
+	warn(`removed ${copyPath(key)} (made from the old blocks): rerun npm run figma-copy -- ${node}`);
+}
 
 for (const o of outputs) {
 	const file = path.join(root, o.rel);

@@ -1,0 +1,251 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "schema-plan.schema.json",
+	"title": "Schema plan",
+	"description": "docs/schema-plan.json (spec 16 B6, runbook A5.3): the /schema analysis, the only source. Pages and their sections (from docs/figma.json), each section's fields with their copy as references to copy ids in docs/figma-cache/<node>/copy.json (never retyped text), image nodes per image field (for the seed), shared components, collections, settings, every decision with options, recommendation and answer, every open question with its owner. Claude writes it and Jordan's answers into it; npm run render-schema-plan makes docs/schema-plan.md for Phases 1-3. Internal: no approval or audience.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"id": { "const": "schema-plan" },
+		"updatedAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"phase": {
+			"description": "Where /schema stands: analysis (questions open), phase-1 (schemas + seed), phase-2 (queries), phase-3 (page files), done.",
+			"enum": ["analysis", "phase-1", "phase-2", "phase-3", "done"]
+		},
+		"tier": { "description": "The design tier (docs/figma.json, S17).", "enum": ["essentials", "full"] },
+		"designCheck": {
+			"description": "The design readiness review the analysis read (A5.1 or this session), with its item count; null when there is none.",
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"review": { "type": "string", "pattern": "^docs/reviews/[0-9]{4}-[0-9]{2}-[0-9]{2}-design-readiness\\.json$" },
+						"items": { "type": "integer", "minimum": 0 }
+					},
+					"required": ["review", "items"],
+					"additionalProperties": false
+				},
+				{ "type": "null" }
+			]
+		},
+		"seoPlan": { "description": "docs/seo-plan.json when it was read (C3), else null.", "anyOf": [{ "const": "docs/seo-plan.json" }, { "type": "null" }] },
+		"pages": {
+			"type": "array",
+			"minItems": 1,
+			"items": { "$ref": "#/$defs/page" }
+		},
+		"sharedComponents": {
+			"description": "Patterns in 2+ sections, one shared component each (components/ui/<name>.js). Jordan approves, edits or drops each.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+					"usedBy": { "description": "Section ids.", "type": "array", "minItems": 2, "items": { "$ref": "common.schema.json#/$defs/id" } },
+					"props": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+					"status": { "$ref": "common.schema.json#/$defs/status" },
+					"note": { "type": "string" }
+				},
+				"required": ["id", "name", "usedBy", "props", "status"],
+				"additionalProperties": false
+			}
+		},
+		"collections": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"type": { "description": "Sanity type, camelCase singular.", "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+					"usedBy": { "description": "Page ids that query it.", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+					"route": { "description": "The dynamic route when it has one (blog/[slug]), else null.", "type": ["string", "null"] },
+					"managedBy": { "description": "Who edits it.", "type": "string", "minLength": 1 },
+					"fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+					"note": { "type": "string" }
+				},
+				"required": ["id", "type", "usedBy", "route", "managedBy", "fields"],
+				"additionalProperties": false
+			}
+		},
+		"settings": {
+			"description": "Shared singletons: navigation, siteSettings (fields seoSettings lacks), seoSettings business facts.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"type": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+					"fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+					"note": { "type": "string" }
+				},
+				"required": ["id", "type", "fields"],
+				"additionalProperties": false
+			}
+		},
+		"decisions": {
+			"description": "Every behaviour question asked in the grilling rounds: options, a recommendation and Jordan's answer.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"round": { "description": "The grilling round it was asked in (1, 2...).", "type": "integer", "minimum": 1 },
+					"about": { "description": "Ids of the pages, sections, fields, collections or settings it concerns.", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+					"question": { "type": "string", "minLength": 1 },
+					"options": {
+						"type": "array",
+						"minItems": 2,
+						"items": {
+							"description": "key is local to the decision (cms, hardcoded): ids are unique per file, option keys only per decision.",
+							"type": "object",
+							"properties": {
+								"key": { "$ref": "common.schema.json#/$defs/id" },
+								"label": { "type": "string", "minLength": 1 },
+								"detail": { "type": "string" }
+							},
+							"required": ["key", "label"],
+							"additionalProperties": false
+						}
+					},
+					"recommendation": { "description": "An option key.", "$ref": "common.schema.json#/$defs/id" },
+					"why": { "description": "Why that option is recommended.", "type": "string" },
+					"answer": { "description": "An option key, or Jordan's own words when he picked none; null until answered.", "type": ["string", "null"] },
+					"answerNote": { "type": "string" },
+					"status": { "description": "open: asked, no answer; answered; dropped: no longer relevant (keeps its id).", "enum": ["open", "answered", "dropped"] }
+				},
+				"required": ["id", "round", "question", "options", "recommendation", "answer", "status"],
+				"additionalProperties": false,
+				"if": { "properties": { "status": { "const": "answered" } }, "required": ["status"] },
+				"then": { "properties": { "answer": { "type": "string", "minLength": 1 } } }
+			}
+		},
+		"questions": {
+			"description": "Open questions that aren't Jordan's to decide here: copy for the client, design fixes for Alyssa, facts to confirm.",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"owner": { "enum": ["jordan", "client", "alyssa"] },
+					"about": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+					"text": { "type": "string", "minLength": 1 },
+					"answer": { "type": ["string", "null"] },
+					"status": { "enum": ["open", "answered", "dropped"] }
+				},
+				"required": ["id", "owner", "text", "answer", "status"],
+				"additionalProperties": false,
+				"if": { "properties": { "status": { "const": "answered" } }, "required": ["status"] },
+				"then": { "properties": { "answer": { "type": "string", "minLength": 1 } } }
+			}
+		}
+	},
+	"required": ["schemaVersion", "id", "updatedAt", "phase", "tier", "designCheck", "seoPlan", "pages", "sharedComponents", "collections", "settings", "decisions", "questions"],
+	"additionalProperties": false,
+	"$defs": {
+		"nodeId": { "type": "string", "pattern": "^[IT]?[0-9]+:[0-9]+(;[0-9]+:[0-9]+)*$" },
+		"copyId": { "description": "A string in docs/figma-cache/<node>/copy.json.", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-t[0-9]{2,}$" },
+		"page": {
+			"type": "object",
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"key": { "description": "The docs/figma.json page key (home, about, blog/[slug]).", "type": "string", "minLength": 1 },
+				"slug": { "description": "The route ('' for home).", "type": "string" },
+				"type": { "description": "The singleton (homePage) or the collection a dynamic route shows.", "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+				"query": { "enum": ["standalone", "compound", "detail"] },
+				"collections": { "description": "Collection ids a compound query returns.", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+				"desktop": { "anyOf": [{ "$ref": "#/$defs/nodeId" }, { "type": "null" }] },
+				"mobile": { "anyOf": [{ "$ref": "#/$defs/nodeId" }, { "type": "null" }] },
+				"sections": { "type": "array", "items": { "$ref": "#/$defs/section" } },
+				"note": { "type": "string" }
+			},
+			"required": ["id", "key", "slug", "type", "query", "desktop", "mobile", "sections"],
+			"additionalProperties": false
+		},
+		"section": {
+			"type": "object",
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"key": { "description": "The docs/figma.json section key: NN-<page>-page-<section>.", "type": "string", "pattern": "^[0-9]{2,}-[a-z0-9-]+-page-[a-z0-9-]+$" },
+				"figmaName": { "description": "The section frame's name exactly as the saved metadata has it.", "type": "string", "minLength": 1 },
+				"node": { "$ref": "#/$defs/nodeId" },
+				"mobileNode": { "anyOf": [{ "$ref": "#/$defs/nodeId" }, { "type": "null" }] },
+				"group": { "description": "The schema group / field (landingHero).", "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+				"component": { "description": "The section component (LandingHero).", "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+				"shared": { "description": "Shared component ids it uses.", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+				"fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+				"note": { "type": "string" }
+			},
+			"required": ["id", "key", "figmaName", "node", "mobileNode", "group", "component", "fields"],
+			"additionalProperties": false
+		},
+		"field": {
+			"type": "object",
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+				"type": {
+					"description": "The Sanity field kind. paragraphs: an array of text; richText: ...richTextField; cta: the CTA pattern; images: an image array.",
+					"enum": ["string", "text", "paragraphs", "richText", "image", "images", "cta", "url", "number", "boolean", "date", "file", "reference", "array", "object", "slug", "icon"]
+				},
+				"of": { "description": "Nested fields for array / object / cta kinds.", "type": "array", "items": { "$ref": "#/$defs/field" } },
+				"min": { "type": "integer", "minimum": 0 },
+				"max": { "type": "integer", "minimum": 1 },
+				"copy": { "$ref": "#/$defs/copy" },
+				"imageNodes": {
+					"description": "Image and image-array fields: the Figma layers that hold the image(s), for the seed (npm run figma-asset).",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"node": { "$ref": "#/$defs/nodeId" },
+							"altCopy": { "description": "A copy id for the alt text when the design carries one.", "$ref": "#/$defs/copyId" }
+						},
+						"required": ["node"],
+						"additionalProperties": false
+					}
+				},
+				"note": { "type": "string" }
+			},
+			"required": ["id", "name", "type"],
+			"additionalProperties": false,
+			"allOf": [
+				{
+					"if": { "properties": { "type": { "enum": ["image", "images"] } }, "required": ["type"] },
+					"then": { "properties": { "imageNodes": true }, "required": ["imageNodes"] }
+				},
+				{
+					"if": { "properties": { "type": { "enum": ["string", "text", "paragraphs", "richText", "url"] } }, "required": ["type"] },
+					"then": { "properties": { "copy": true }, "required": ["copy"] }
+				}
+			]
+		},
+		"copy": {
+			"description": "Where the field's text comes from, by copy id (never the text itself). final: the design's real copy; placeholder: the design shows stand-in text (seed falls back to the content draft or leaves a _todo); missing: no text in the design; conflict: desktop and mobile differ (ids from the desktop node, mobileIds from the mobile node).",
+			"type": "object",
+			"properties": {
+				"status": { "enum": ["final", "placeholder", "missing", "conflict"] },
+				"ids": { "type": "array", "items": { "$ref": "#/$defs/copyId" } },
+				"mobileIds": { "type": "array", "items": { "$ref": "#/$defs/copyId" } },
+				"note": { "type": "string" }
+			},
+			"required": ["status", "ids"],
+			"additionalProperties": false,
+			"allOf": [
+				{
+					"if": { "properties": { "status": { "enum": ["final", "placeholder", "conflict"] } }, "required": ["status"] },
+					"then": { "properties": { "ids": { "minItems": 1 } } }
+				},
+				{
+					"if": { "properties": { "status": { "const": "missing" } }, "required": ["status"] },
+					"then": { "properties": { "ids": { "maxItems": 0 } } }
+				},
+				{
+					"if": { "properties": { "status": { "const": "conflict" } }, "required": ["status"] },
+					"then": { "properties": { "mobileIds": { "minItems": 1 } }, "required": ["mobileIds"] }
+				}
+			]
+		}
+	}
+}

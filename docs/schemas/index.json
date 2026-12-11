@@ -24,6 +24,20 @@
 			"spec": "B3, B19"
 		},
 		{
+			"type": "figma-copy",
+			"glob": "docs/figma-cache/*/copy.json",
+			"schema": "figma-copy.schema.json",
+			"audience": "internal",
+			"spec": "B6"
+		},
+		{
+			"type": "schema-plan",
+			"glob": "docs/schema-plan.json",
+			"schema": "schema-plan.schema.json",
+			"audience": "internal",
+			"spec": "B6"
+		},
+		{
 			"type": "design-readiness",
 			"glob": "docs/reviews/*-design-readiness.json",
 			"schema": "design-readiness.schema.json",

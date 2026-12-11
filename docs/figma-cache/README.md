@@ -10,6 +10,7 @@ here first and call Figma only for what isn't here. Rules:
 | `raw/file.txt` + `raw/file.meta.json` | `get_metadata` with no node: the file's page list | `npm run figma-save` |
 | `<node>/` (`01.txt`, `02.txt`..., `meta.json`) | `get_design_context` for one node (called with `excludeScreenshot`) | `npm run figma-save` |
 | `<node>/screenshot.png` | `get_screenshot` for the same node, downloaded and added to its `meta.json` | `npm run figma-save -- get_screenshot` |
+| `<node>/copy.json` | the node's copy: every text string in its saved code, verbatim, with a stable id (generated) | `npm run figma-copy` |
 | `frames/<node>.md` | reading view of a raw file (generated) | `npm run figma-frames` |
 | `vars/<node>.txt` + `vars/<node>.meta.json` | `get_variable_defs` for the style guide (Full tier, `/theme`) | `npm run figma-save` |
 

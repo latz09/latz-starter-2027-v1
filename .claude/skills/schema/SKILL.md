@@ -1,6 +1,6 @@
 ---
 name: schema
-description: Client projects only. Read the Figma design (screenshots in docs/) and build the Sanity schemas, GROQ queries and page files in three phases, pausing for approval after each.
+description: Client projects only. Analyse the Figma design into docs/schema-plan.json (copy by id from figma-copy, decisions in grilling rounds), then build the Sanity schemas, GROQ queries and page files in three phases, pausing for approval after each.
 disable-model-invocation: true
 argument-hint: "[optional: page slugs to limit the run, e.g. home about]"
 ---
@@ -21,7 +21,7 @@ Targeted reads only (`docs/conventions/session-handoff.md`): the **Pick up here*
 
 The rule (`docs/figma.json` links first, screenshots as the fallback, design tier, background docs, copy priority, build plan) is in `conventions.md` next to this file, "The Figma design is the source of truth": read it before Step 1.
 
-**Figma store:** read `docs/figma-cache/` before calling Figma, save every page-level `get_metadata` and every `get_design_context` with `npm run figma-save`, and read frames through `npm run figma-frames`; never edit or condense an entry. Rules: `docs/conventions/figma-store.md`.
+**Figma store:** read `docs/figma-cache/` before calling Figma, save every page-level `get_metadata` and every `get_design_context` with `npm run figma-save`, and read frames through `npm run figma-frames`; never edit or condense an entry. Copy comes only from `npm run figma-copy` (below), never retyped. Rules: `docs/conventions/figma-store.md`.
 
 ## Step 1: Read, don't ask
 
@@ -55,15 +55,25 @@ item in Step 2 (and suggest filling in the build plan, runbook A0).
 - Real files: `CLAUDE.md`, `conventions.md` and `patterns.md` (next to this file), `sanity/schemaTypes/` (all, `index.js` first), `sanity/structure.js`, `sanity.config.js` imports, `sanity/presentation.js`, `data/queries/**`, `data/config/navigation.js`, `data/config/contact.js`, `utils/seo/buildPageMetadata.js`, `app/(site)/**/page.js`.
 - Which schema files that `structure.js` names actually exist? Trust the folder, not the sidebar.
 
-## Step 2: Analysis. Write no files. Then wait.
+**SEO plan:** if `docs/seo-plan.json` exists (C3), read it and set `seoPlan` in the plan; otherwise skip it silently.
 
-Present, concisely:
+## Step 2: Analysis → `docs/schema-plan.json`. Then wait.
+
+The analysis writes no code. It writes three things, in this order:
+
+- **The section map** into `docs/figma.json` (`sections` per page: `key`, `figmaName`, `node`, `mobileNode`), from the saved page frames (`npm run figma-frames`). `npm run validate -- docs/figma.json` after.
+- **The copy, per section.** For each section node: `get_design_context` with `excludeScreenshot: true` (one call per section; no screenshots for the analysis), `npm run figma-save -- get_design_context <node> <file>`, then `npm run figma-copy -- <page key>` (or `<node>`). It writes `docs/figma-cache/<node>/copy.json`: every text string, verbatim, in document order, with a stable id (`<node>-t01`). Read the printed list or the JSON; never retype a string. A mobile frame whose copy differs: save it too, and mark the field `conflict`.
+- **`docs/schema-plan.json`, the only source** (`docs/schemas/schema-plan.schema.json`): pages → sections (key, figmaName, node, mobileNode, group, component, shared) → fields; each text field's `copy` is `{ status, ids }` with copy ids, never the text (`final` / `placeholder` / `missing` / `conflict` + `mobileIds`); each image field lists its `imageNodes` (the seed downloads them); shared components, collections, settings, decisions and questions. Then `npm run validate -- docs/schema-plan.json` (it fails on a copy id that isn't in the store) and `npm run render-schema-plan`, which writes `docs/schema-plan.md` with the copy text resolved. **Never edit the markdown;** change the JSON and rerun.
+
+**Grilling rounds.** Ask the decisions a few at a time (3-5 per round), each with its options, a recommendation and why, in chat (until the build page exists, C7). Write each one into `decisions` before you ask it (`round`, `options[].key`, `recommendation`, `status: open`); when Jordan answers, write `answer` + `status: answered` and rerun the render, then the next round. Facts that aren't Jordan's to decide (copy for the client, a design fix for Alyssa) go into `questions` with their `owner`. Ids are stable: never renumber, a dropped decision keeps its id with `status: dropped`.
+
+What the plan covers, item by item:
 
 1. **Page inventory:** name, slug, singleton type (camelCase), sections as shown in the Figma design, standalone or compound query.
 2. **Collections:** type, fields, which pages query them, who manages them.
 3. **Changes from the starter:** pages added/removed (starter has home, about, services, contact), collections added/removed, nav changes, anything unneeded.
 4. **Where the optional docs disagree with the Figma design.** List every difference (a section the wireframe has that Figma dropped, a reordered page, changed copy, a field the brief mentions that Figma doesn't show), doc by doc, and say Figma wins. If no optional docs exist, say so. Leave Figma comment pins out and flag them.
-5. **Copy state, per page:** for each page, which text comes from Figma, which falls back to the content draft (placeholder text in Figma), and which is **missing** (left empty). This is what goes into `docs/seed/`.
+5. **Copy state, per field:** the `copy.status` of each field: `final` (Figma's real copy), `placeholder` (stand-in text in Figma: the seed falls back to the content draft), `missing` (no text: left empty, a `_todo`), `conflict` (desktop and mobile differ: a question for Alyssa). The rendered `schema-plan.md` is what Phase 1 seeds from.
 6. **Contact fit:** compare the design's form fields against `contactConfig.formFields` and `sanity/schemaTypes/contactForm.js`. Flag mismatches.
 7. **Behavior questions, asked against the final design.** Each one names what you see in Figma and offers a default, with the optional doc's suggestion where there is one ("wireframe says CMS; Figma shows a filterable grid"). Jordan answers; the doc never decides. Ask only what changes the output: CMS or hardcoded; single or multiple images; separate collection or inline array; shared singleton or per-page group; min/max limits; each CTA fixed or flexible; fixed or variable counts (default to an array); a preview of content owned by a page not being built yet (default: shared collection); more than one button treatment in nav or footer; testimonial shape; footer fields `seoSettings` lacks (`siteSettings`); who edits what.
 8. **Custom items** (from the build plan, or Jordan's answer in Step 1; "none" if none). For each one:
@@ -74,7 +84,7 @@ Present, concisely:
    - Where the plan and the Figma design disagree, list it.
 9. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
 
-Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop. Wait for Jordan's answers.**
+Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop after each round. Wait for Jordan's answers.** Phase 1 starts when no decision is `open` (set `phase` to `phase-1`).
 
 ## Phase 1: Schemas
 
@@ -134,7 +144,7 @@ Once the schemas are written, write the copy into `docs/seed/` so Jordan reviews
 - One file per page, `docs/seed/<slug>.json` (`npm run seed -- --init <slug>` writes a skeleton from the screenshot group names). Other singletons (`navigation`, `siteSettings`) and collection items too, per `seed.md`.
 - Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas). Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. Shape in `seed.md`.
 - Walk the schema file you just wrote field by field, so every key, array and object matches it.
-- Copy priority: final copy in the Figma design, then the content draft where Figma shows placeholder text, otherwise **omit the key** and add a `_todo` note so the gap is visible. Never invent copy, never lorem ipsum.
+- Copy priority: the `final` copy in `docs/schema-plan.md` (resolved from `copy.json`, copied as it stands), then the content draft where the field is `placeholder`, otherwise (`missing`, `conflict`) **omit the key** and add a `_todo` note so the gap is visible. Never invent copy, never lorem ipsum, never retype it from Figma.
 - Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips the image itself in this version; the alt still seeds.
 - Validate with `npm run seed -- --dry-run --offline` (always `--dry-run` first). It checks the files without touching Sanity. Fix what it reports.
 - **Do not run a real seed.** Seeding is Jordan's step, after Phase 3.
@@ -195,7 +205,7 @@ Do not run a real seed or `npm run dev`.
 
 After Phase 3, or when the session ends at a phase pause (Jordan stops, or the indicator is over 150k), per `docs/conventions/session-handoff.md`:
 
-1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Current step (which phase, which pages), Built, Decisions (Jordan's answers to the analysis questions, in one line each), Open items by owner (copy questions for the client, design fixes for Alyssa), Figma calls used, Next session kickoff (the next phase, or the seed step and `/section <page> <section>`).
+1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Current step (which phase, which pages, which grilling round), Built, Decisions (one line each, pointing at the decision id in `docs/schema-plan.json`, the source), Open items by owner (copy questions for the client, design fixes for Alyssa), Figma calls used, Next session kickoff (the next phase, or the seed step and `/section <page> <section>`).
 2. Say: "Check your context indicator: under 150k continue, over 150k start a new session." Never estimate your own context usage; ask Jordan to check the indicator.
 3. Print the next-session kickoff line.
 
