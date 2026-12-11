@@ -187,11 +187,14 @@ import Section from '@/components/layout/Section';
 // Stub created by new-section. /section builds the real markup from the
 // screenshot and the page's query. When wired for real the page spreads the
 // "${group}" schema group in as props (<${Comp} {...${group}} />) and this
-// destructures the real named props (never one \`data\` object).
-const ${Comp} = () => {
+// destructures the real named props (never one \`data\` object).${isHero ? `
+// The hero holds the page's one h1: /schema Phase 3 removes the page's
+// placeholder title, and renames \`heading\` if the group's field is called
+// something else.` : ''}
+const ${Comp} = (${isHero ? '{ heading }' : ''}) => {
 	return (
 		<Section${isHero ? " as='header'" : ''}>
-			{/* TODO (/section): build the ${name} section */}
+			${isHero ? '<h1>{heading}</h1>\n\t\t\t' : ''}{/* TODO (/section): build the ${name} section */}
 		</Section>
 	);
 };

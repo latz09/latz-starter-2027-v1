@@ -7,7 +7,7 @@ argument-hint: "[optional: page slugs to limit the run, e.g. home about]"
 
 # /schema
 
-Turns the Figma design (`docs/figma.json` links, screenshots in `docs/` as the fallback) into schemas, queries and page files. Follow `CLAUDE.md` and `conventions.md` (next to this file) for every convention. Code patterns (CTA, nav, testimonials, collections, dynamic routes, footer settings) are in `patterns.md` next to this file: read it before Phase 1.
+Turns the Figma design (`docs/figma.json` links, screenshots in `docs/` as the fallback) into schemas, queries and page files. Follow `CLAUDE.md` and `conventions.md` (next to this file) for every convention. Code patterns (CTA, nav, testimonials, collections, dynamic routes, footer settings, end CTA) are in `patterns.md` next to this file: read it before Phase 1.
 
 ## Guard
 
@@ -84,11 +84,20 @@ What the plan covers, item by item:
    - Where the plan and the Figma design disagree, list it.
 9. **Shared components.** Patterns that repeat in 2+ sections (cards, section headings, CTA bands, stat rows...): propose one shared component each, with its name (`SectionHeading`), the sections that use it, and its props. Jordan approves, edits or drops each.
 
-Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop after each round. Wait for Jordan's answers.** Phase 1 starts when no decision is `open` (set `phase` to `phase-1`).
+Do not ask what the Figma design already shows (counts, layout, visible copy). Do ask behavior, even when a doc seems to answer it. **Stop after each round. Wait for Jordan's answers.** Phase 1 starts when no decision is `open` (set `phase` to `phase-1`, rerun the render). The analysis session ends here (Session end below).
+
+## Three sessions after the analysis
+
+The analysis (Steps 1-2) is its own session. Then:
+
+1. **Phase 1 session:** schemas and seed files (`seoSettings` and hours included).
+2. **Phases 2-3 + seed session:** queries, page files with placeholder stubs, then Jordan's seed.
+
+Each ends with Session end and the next kickoff line; with the indicator under 150k Jordan may go on in the same session. **Phases 1-3 read `docs/schema-plan.md` only**, plus `docs/schema-plan.json` by targeted reads (grep an id) when a step needs the id itself. **No Figma calls in Phases 1-3:** everything the design says is already in the plan and the store. If something is missing (a section, a string, an image node), stop and say so: it is an analysis fix (read Figma fresh, save, `figma-copy`, update the JSON, rerun the render), never a reconstruction.
 
 ## Phase 1: Schemas
 
-Write or update, then stop for approval:
+Read `docs/schema-plan.md` (Decisions included) and `patterns.md`. Write or update, then stop for approval:
 
 - **Shared components list:** write the approved list from analysis item 9 into
   the "Client project" section of `CLAUDE.md`, under a `### Shared components`
@@ -116,7 +125,8 @@ Write or update, then stop for approval:
   schema rules: numbered groups with one object field per section, `title` first
   with `initialValue`, `seoField` once at the end, `🔍 SEO` group declared.
 - Paragraph arrays, hotspot on images. A single image carries its alt inside it: `fields: [altField]` (`import { altField } from './partials/altField'`, a warning when the alt is empty). Image arrays stay `{ image, alt }` objects. `Rule.max`/`min` from the design. Long-form copy (subheadings, lists, links, inline images) uses `...richTextField` instead (patterns.md "Rich text").
-- `initialValue` from the final copy in the Figma design (content draft where Figma shows placeholder text).
+- `initialValue` only where the plan needs one (a page `title`, a fixed CTA label); its text is the `final` copy as `schema-plan.md` shows it, copied as it stands. Content copy goes in the seed files, not `initialValue`.
+- **End CTA:** a band that closes most pages is `siteSettings.endCta` (patterns.md "End CTA"), never a group per page.
 - `navigation.js`: `initialValue` listing every page, last link `isButton: true`. Add `children`, `buttonStyle`, `isExternal` only if the design needs them.
 - Collections: `name` camelCase singular, `order` field when order matters and is not a date, `orderings`, meaningful `preview`. File fields: `options: { accept: '.pdf' }`.
 - Pages not built this round stay stubs (`new-page` already made them title + SEO).
@@ -141,43 +151,61 @@ Write or update, then stop for approval:
 
 Once the schemas are written, write the copy into `docs/seed/` so Jordan reviews it with the schemas, before anything reaches Sanity. Full shape and rules are in `seed.md` next to this file: read it first.
 
-- One file per page, `docs/seed/<slug>.json` (`npm run seed -- --init <slug>` writes a skeleton from the screenshot group names). Other singletons (`navigation`, `siteSettings`) and collection items too, per `seed.md`.
-- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas). Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. Shape in `seed.md`.
-- Walk the schema file you just wrote field by field, so every key, array and object matches it.
-- Copy priority: the `final` copy in `docs/schema-plan.md` (resolved from `copy.json`, copied as it stands), then the content draft where the field is `placeholder`, otherwise (`missing`, `conflict`) **omit the key** and add a `_todo` note so the gap is visible. Never invent copy, never lorem ipsum, never retype it from Figma.
+- **Copy comes from the script, never from you.** `npm run seed-copy` writes every `final` copy field (pages, settings, collection items, image alts) from `copy.json` through the plan's copy ids, byte for byte, and notes each `placeholder` / `missing` / `conflict` field in a `copy:` `_todo`. Run it first; rerun it whenever the plan or the store changes (it keeps everything else in the files). Rules in `seed.md` "Copy from the plan".
+- Then add what isn't copy, walking the schema file you just wrote field by field so every key, array and object matches it: page `title`, CTA `url`s, numbers and booleans, `$image` paths when the source is known. Never type or edit a value `seed-copy` wrote: change the plan (or the store) and rerun.
+- `placeholder` fields: the content draft's text where it has one (then the `copy:` note for that field drops on the next rerun); otherwise leave the `_todo`. `missing` and `conflict` keep the `_todo` (questions for the client / Alyssa in the plan). Never invent copy, never lorem ipsum.
+- One file per page, `docs/seed/<page key>.json` (home is `home.json`); other singletons (`navigation`, `siteSettings`) and collection items (`<type>-items.json`) as `seed.md` says.
+- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas), from the plan's `seoSettings` settings entry. Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. **Opening hours and a split address** are structured from copy (`"Mon-Fri 8-5"` → rows): write them from the text `schema-plan.md` shows and add a `_note` naming the copy id(s), so Jordan can check them. Shape in `seed.md`.
+- `npm run seed-copy -- --check` must pass before you stop: every copy value still equals `copy.json`.
 - Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips the image itself in this version; the alt still seeds.
 - Validate with `npm run seed -- --dry-run --offline` (always `--dry-run` first). It checks the files without touching Sanity. Fix what it reports.
 - **Do not run a real seed.** Seeding is Jordan's step, after Phase 3.
 
 Run `npm run build` and `npm run lint`. Fix what breaks. Build catches import and syntax errors only, not Studio-level schema warnings (unknown group, duplicate field). Say so.
 
-Then say: "Phase 1 done: <files>, plus docs/seed/<files> (copy from Figma; <N> fields missing, listed as _todo). Build and lint pass. Review the seed files like you review the schemas. Open /latz-studio and check for red or yellow warnings on each new document. Ready for queries?" **Stop.**
+Then say: "Phase 1 done: <files>, plus docs/seed/<files> (copy from copy.json by seed-copy, check passes; <N> fields open, listed as _todo). Build and lint pass. Review the seed files like you review the schemas. Open /latz-studio and check for red or yellow warnings on each new document. Ready for queries?" Set the plan's `phase` to `phase-2`, rerun the render. **Stop**, then Session end (the next session is Phases 2-3 + seed).
 
 ## Phase 2: Queries
 
-After approval:
+After approval. A new session reads the Pick up here block, `docs/schema-plan.md` and the schemas Phase 1 wrote (`sanity/schemaTypes/`): the schema is what the queries project.
 
 - `data/queries/pages/FETCH_<PAGE>_PAGE_QUERY.js`; collections get their own folder (`data/queries/<type>/`). Export name equals filename.
 - Project every field in the schema, matching its structure. Singletons filter by `_type` and `_id`. Compound query for any page that shows a collection: `{ "page": ..., "<collectionKey>": ... }`.
 - Resolve images `image{ alt, asset->{url}, hotspot }` (arrays: `heroImages[]{ _key, alt, image{ asset->{url}, hotspot } }`), files `"fileUrl": file.asset->url`, references with `->{...}`, the standard `seo{...}` block.
 - Dynamic routes also get `FETCH_<X>_SLUGS_QUERY.js` returning `{ "slug": slug.current }`.
-- New `FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings`. Never regenerate `FETCH_SEO_SETTINGS_QUERY.js` (it already projects `openingHours`).
+- `data/queries/siteSettings/FETCH_SITE_SETTINGS_QUERY.js` if you added `siteSettings` (its own folder, like `navigation/` and `seo/`), projecting `endCta{...}` when it has one (patterns.md). Never regenerate `FETCH_SEO_SETTINGS_QUERY.js` (it already projects `openingHours`).
 - `FETCH_NAVIGATION_QUERY.js`: project `label, url, isButton` (plus `buttonStyle`, `isExternal`, `children[]{label,url}` if the schema has them).
 
-Run `npm run build` and `npm run lint`. Then: "Phase 2 done: <files>. Ready for page files?" **Stop.**
+Run `npm run build` and `npm run lint`. **Traps after Phase 2 are expected:** the page files still read the old shape, so `npm run report` lists traps (a compound query read as `data?.title`) and pages show their placeholder title. Don't fix page files in Phase 2; Phase 3 clears every trap. Then: "Phase 2 done: <files>. `report` shows <N> traps, expected until Phase 3. Ready for page files?" Set `phase` to `phase-3`, rerun the render. **Stop.**
 
 ## Phase 3: Page files
 
 After approval. `new-page` already created each `app/(site)/<slug>/page.js`
 (home is `app/(site)/page.js`) and added it to `PAGES`. Here you adjust those
-page files to match the real queries:
+page files to match the real queries, with a placeholder stub per section as the
+standard (so the page runs on real data before `/section` builds anything):
 
-- Placeholder content shows the page title (`data?.title`, or `data?.page?.title`
-  for a compound query). Do not write section components: `/section` does that.
+- **Stubs:** for every section in the plan, in plan order,
+  `npm run new-section -- <page key> <section>`: a `Section`-wrapped stub in
+  `components/sections/<Page>/`, imported and placed in the page. Shared
+  components the plan lists: `npm run new-section -- --shared <Name>` once each.
+  Do not build the markup: `/section` does that.
+- **Spread props:** replace each bare `<Comp />` with `<Comp {...group} />`,
+  destructuring the groups from `data` (standalone) or `data?.page || {}`
+  (compound), and pass a compound query's collection as its own prop.
+- **The hero stub renders `<h1>{heading}</h1>`:** the page's one h1. Remove the
+  page's placeholder title `<h1>` once the hero is wired (and its `Section` when
+  nothing else is in it: Home's development-only Start here / Handbook links
+  stay, in their own `Section` after the hero), and rename the stub's `heading`
+  prop if the hero group's field has another name. A page with
+  no hero section keeps its placeholder `<h1>` (title).
 - **Existing page files whose query became compound** (`{ page, ... }`) must
   switch to `data?.page?.title` and `data?.page?.<group>`. Otherwise they
   silently fall back to the placeholder title with no error. Check every page
-  file against its final query.
+  file against its final query; `npm run report` must show no traps.
+- **End CTA:** if `siteSettings` has `endCta`, wire it on every page that shows
+  it (patterns.md "End CTA": fetch `FETCH_SITE_SETTINGS_QUERY`, `<EndCta {...endCta} />`
+  last in `PageContainer`).
 - If a section component already exists in `components/`, wire it with spread props.
 - Dynamic routes already follow the pattern in `patterns.md` (`new-page` wrote
   them): complete the detail query, and add `itemImage` to `BPM` when the type has
@@ -193,7 +221,7 @@ page files to match the real queries:
   shows a dark-hero route on a light site (a dark site has the dark nav
   everywhere already: `siteTheme`, set by `/theme`). Ask if unsure.
 
-Run `npm run build` and `npm run lint`. Fix what breaks. Then finish with: what was created, anything flagged, and what Jordan should check on localhost (each route loads, Studio shows the new documents, Presentation tool opens each page). Then the seed step, which is Jordan's:
+Run `npm run build`, `npm run lint` and `npm run report` (no traps). Fix what breaks. Before handing over the seed, rerun `npm run seed-copy -- --check` and `npm run seed -- --dry-run --offline` (the seed files still match the copy and the schemas). Set `phase` to `done`, rerun the render. Then finish with: what was created, anything flagged, and what Jordan should check on localhost (each route loads with its stubs and the hero's h1, Studio shows the new documents, Presentation tool opens each page). Then the seed step, which is Jordan's:
 
 1. `npm run seed -- --dry-run` shows what would be written and which drafts it would touch.
 2. `npm run seed` writes it (fill-empty only; `--force` overwrites and is never the default).
@@ -203,7 +231,7 @@ Do not run a real seed or `npm run dev`.
 
 ## Session end
 
-After Phase 3, or when the session ends at a phase pause (Jordan stops, or the indicator is over 150k), per `docs/conventions/session-handoff.md`:
+After the analysis, after Phase 1, after Phase 3, or when the session ends at any other pause (Jordan stops, or the indicator is over 150k), per `docs/conventions/session-handoff.md`:
 
 1. Update `docs/build-notes.md`: Pick up here (≤15 lines), Current step (which phase, which pages, which grilling round), Built, Decisions (one line each, pointing at the decision id in `docs/schema-plan.json`, the source), Open items by owner (copy questions for the client, design fixes for Alyssa), Figma calls used, Next session kickoff (the next phase, or the seed step and `/section <page> <section>`).
 2. Say: "Check your context indicator: under 150k continue, over 150k start a new session." Never estimate your own context usage; ask Jordan to check the indicator.

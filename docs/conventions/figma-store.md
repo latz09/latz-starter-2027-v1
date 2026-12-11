@@ -147,7 +147,9 @@ context (`excludeScreenshot`, one call per section) and runs
    file, byte for byte; rerunning is always safe.
 
 `docs/schema-plan.json` refers to copy by these ids, never by retyped text, and
-`npm run render-schema-plan` resolves them into `docs/schema-plan.md`.
+`npm run render-schema-plan` resolves them into `docs/schema-plan.md`;
+`npm run seed-copy` writes them into `docs/seed/` the same way (`--check` fails
+any seed value that no longer equals its string here).
 `check` (through the validator) fails a plan whose copy id isn't in the store.
 `figma-refresh` removes `copy.json` with the node's folder, and `figma-save --force`
 on a design context removes the old one; rerun `figma-copy` after either.

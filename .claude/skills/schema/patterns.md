@@ -82,7 +82,61 @@ Styles are normal, h2, h3, h4 and quote (no h1); marks are bold, italic and link
 
 ## siteSettings (footer extras `seoSettings` lacks)
 
-Read the real `seoSettings.js` first and do not duplicate what it has (`siteName`, `phone`, `email`, address, `openingHours`). Footer hours come from `FETCH_SEO_SETTINGS_QUERY` (`openingHours[]{ _key, days, closed, opens, closes }`); the component formats them (group the rows as the design shows, "Closed" for `closed`). Singleton with only the gaps: `fax`, `socialLinks[{platform, url}]`, `footerColumnHeadings`, fixed-destination link labels, `copyrightName`, `legalLinks[{label, url}]`. Add it to `singletonTypes`, the sidebar (settings section), `index.js`, `GLOBAL_TYPES` in `sanity/presentation.js`, and give it `FETCH_SITE_SETTINGS_QUERY.js`.
+Read the real `seoSettings.js` first and do not duplicate what it has (`siteName`, `phone`, `email`, address, `openingHours`). Footer hours come from `FETCH_SEO_SETTINGS_QUERY` (`openingHours[]{ _key, days, closed, opens, closes }`); the component formats them (group the rows as the design shows, "Closed" for `closed`). Singleton with only the gaps: `fax`, `socialLinks[{platform, url}]`, `footerColumnHeadings`, fixed-destination link labels, `copyrightName`, `legalLinks[{label, url}]`. Add it to `singletonTypes`, the sidebar (settings section), `index.js`, `GLOBAL_TYPES` in `sanity/presentation.js`, and give it `data/queries/siteSettings/FETCH_SITE_SETTINGS_QUERY.js` (its own folder, like `navigation/`; filter `_type == "siteSettings" && _id == "siteSettings"`).
+
+## End CTA (`siteSettings.endCta`, one band on every page)
+
+When the design ends most pages with the same call-to-action band, it is one shared group in `siteSettings`, never a group per page. The fields and the wiring below are the pattern; the `EndCta` markup is per client (built by `/section` from the design, like any shared component). A page whose design has no band, or a different one, simply doesn't render it.
+
+```js
+// sanity/schemaTypes/siteSettings.js: a group + one object field
+{ name: 'endCta', type: 'object', title: 'End of Page CTA', group: 'endCta', fields: [
+  { name: 'heading', type: 'string', title: 'Heading' },
+  { name: 'text', type: 'text', title: 'Text', rows: 3 },
+  { name: 'cta', type: 'object', title: 'Button', fields: [
+    { name: 'label', type: 'string', title: 'Label' },
+    { name: 'url', type: 'string', title: 'URL', description: 'e.g. /contact' },
+  ] },
+  { name: 'phonePrefix', type: 'string', title: 'Call Button Text',
+    description: 'Words before the phone number, e.g. "Call". The number comes from SEO Settings. Empty hides the call button.' },
+] }
+
+// data/queries/siteSettings/FETCH_SITE_SETTINGS_QUERY.js projects it
+`endCta{ heading, text, cta{ label, url }, phonePrefix }`
+
+// every page file that shows it: fetch, then spread (never pass one object)
+import { FETCH_SITE_SETTINGS_QUERY as SITE_Q } from '@/data/queries/siteSettings/FETCH_SITE_SETTINGS_QUERY';
+import EndCta from '@/components/ui/EndCta';
+const { endCta } = (await fc(SITE_Q)) || {};
+// ...last child of <PageContainer>:
+<EndCta {...endCta} />
+```
+
+```js
+// components/ui/EndCta.js: the shape; the markup and classes follow this client's design
+import Section from '@/components/layout/Section';
+import ButtonLink from '@/components/ui/ButtonLink';
+import PhoneButton from '@/components/ui/PhoneButton';
+
+const EndCta = ({ heading, text, cta, phonePrefix }) => {
+	if (!heading) return null; // nothing until Studio has the band
+	return (
+		<Section id='end-cta'>
+			<h2>{heading}</h2>
+			{text && <p>{text}</p>}
+			{cta?.label && <ButtonLink href={cta.url} variant='primary-on-light'>{cta.label}</ButtonLink>}
+			{phonePrefix && <PhoneButton prefix={phonePrefix} variant='secondary-on-light' location='end-cta' />}
+		</Section>
+	);
+};
+
+export default EndCta;
+```
+
+- The call button is always `<PhoneButton>` (the number from SEO Settings, `phone_click` tracked), never a `ButtonLink` to `tel:`; only the words before it are a field.
+- `h2`, never `h1`: the page's one h1 is the hero.
+- In the plan it is a `settings` entry (`siteSettings`, field `endCta`) and a shared component (`EndCta`, used by every page that shows it); its copy is seeded once, in `docs/seed/siteSettings.json`.
+- On a dark section, or a dark site (`siteTone`), use the `-on-dark` variants.
 
 ## Contact page
 

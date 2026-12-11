@@ -1,7 +1,8 @@
 # Seed files
 
 Read before writing `docs/seed/`. `npm run seed` writes these files into Sanity as
-real, published documents. Phase 1 of `/schema` writes them from the Figma design
+real, published documents. Phase 1 of `/schema` writes them: the copy by
+`npm run seed-copy` from the plan ("Copy from the plan" below), the rest by hand
 (content draft as the fallback); Jordan runs the seed after Phase 3.
 
 ## Where and which file
@@ -128,12 +129,46 @@ design shows. Hours go here (they feed the JSON-LD), never into a page or
   Jordan's call in Studio. There is no `siteUrl` field: the site's address is
   `NEXT_PUBLIC_SITE_URL` (1.7.2).
 
+## Copy from the plan (`npm run seed-copy`)
+
+Copy values are never typed. `npm run seed-copy` reads `docs/schema-plan.json`
+and writes each `final` copy field's text from `docs/figma-cache/<node>/copy.json`,
+byte for byte. It refuses while a decision is open or the plan fails its schema.
+
+| Plan | Seed file |
+|---|---|
+| a page (standalone / compound) | `<page key>.json` (`home.json` for home), one object per section `group` |
+| a `settings` entry | `<type>.json` with `"_type"` (`siteSettings.json`, `seoSettings.json`) |
+| a collection | `<type-in-kebab>-items.json`, one document per item, `"_id"` `<type>-01`, `-02`... |
+| a detail page | nothing (its items are the collection's) |
+
+| Field type | Value |
+|---|---|
+| `string`, `text`, `url` | the text of its one copy id (more than one id is refused: make it `paragraphs` or split the field) |
+| `paragraphs` | one string per id, in order (also any plain list of strings, like `serviceAreas`) |
+| `richText` | one `normal` block per id |
+| `image` | `{ "alt": ... }` from the image node's `altCopy` (`$image` is yours) |
+| `images` | one `{ "alt": ... }` item per image node with an `altCopy` |
+| `cta`, `object` | a nested object from `of` |
+| `array` with `of` | N items (N = the most ids a child lists); item i takes each child's i-th id |
+
+- `placeholder`, `missing`, `conflict`: the key is not written; while the file
+  has no value for it, the object's `_todo` gets a `copy: <field> (<status>)` part.
+- Rerun any time: copy values are rewritten, every other key (title, seo, urls,
+  `$image`, a placeholder you filled from the content draft, your own `_todo`
+  text) is kept, and the `copy:` part of `_todo` is replaced.
+- `npm run seed-copy -- --check` fails on any copy value that differs from
+  `copy.json` (a hand edit, or a store refreshed since): rerun `seed-copy`, never
+  fix the value by hand. `--dry-run` lists what it would write.
+- Hours and a split address are structure, not copy: write them from the text in
+  `schema-plan.md` with a `_note` naming the copy id(s).
+
 ## Copy priority
 
-Final copy visible in the Figma design, then the content draft where Figma shows
-placeholder text, otherwise omit it and add a `_todo`. Figma comment pins are not
-copy. Where a content draft and Figma disagree, Figma wins (and the analysis
-already listed the difference).
+`final` copy from the plan (by `seed-copy`), then the content draft where the
+field is `placeholder`, otherwise omit it and keep the `_todo`. Figma comment
+pins are not copy. Where a content draft and Figma disagree, Figma wins (and the
+analysis already listed the difference).
 
 ## What the seed does with them
 

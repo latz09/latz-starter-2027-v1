@@ -190,6 +190,19 @@ export function copyFilesFor(root, rel) {
 	return null; // the store: docs/figma-cache/<key>/copy.json per id
 }
 
+// A copy id -> its string entry (or undefined), for a plan at `rel`: the example
+// copy files for an example plan, else the store, one copy.json per node, read
+// once. Shared by render-schema-plan and seed-copy so both resolve ids alike.
+export function copyLookup(root, rel) {
+	const exampleFiles = copyFilesFor(root, rel);
+	const cache = new Map();
+	return (id) => {
+		const key = exampleFiles ? '*' : copyIdNodeKey(id);
+		if (!cache.has(key)) cache.set(key, readCopyIndex(root, exampleFiles || [copyPath(key)]));
+		return cache.get(key).get(id);
+	};
+}
+
 // Every field in a list, nested `of` fields included: [{ field, where }].
 function walkFields(fields, where, out = []) {
 	(Array.isArray(fields) ? fields : []).forEach((f, i) => {

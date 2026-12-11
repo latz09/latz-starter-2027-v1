@@ -14,8 +14,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs, ok, fail } from './lib/args.mjs';
 import { writeGenerated } from './lib/render.mjs';
-import { copyFilesFor, validateFile } from './lib/validate.mjs';
-import { copyIdNodeKey, copyPath, readCopyIndex } from './lib/figma-copy.mjs';
+import { copyLookup, validateFile } from './lib/validate.mjs';
 
 export const PLAN = 'docs/schema-plan.json';
 
@@ -30,17 +29,8 @@ export function renderSchemaPlan(root, rel = PLAN) {
 	const out = rel.replace(/\.json$/, '.md');
 
 	// Copy text by id: the store, or the example copy files for an example.
-	const exampleFiles = copyFilesFor(root, rel);
-	const cache = new Map();
-	const textOf = (id) => {
-		if (exampleFiles) {
-			if (!cache.has('*')) cache.set('*', readCopyIndex(root, exampleFiles));
-			return cache.get('*').get(id)?.text;
-		}
-		const key = copyIdNodeKey(id);
-		if (!cache.has(key)) cache.set(key, readCopyIndex(root, [copyPath(key)]));
-		return cache.get(key).get(id)?.text;
-	};
+	const lookup = copyLookup(root, rel);
+	const textOf = (id) => lookup(id)?.text;
 	const quote = (ids) => (ids || []).map((id) => `${code(id)} "${cell(textOf(id))}"`).join('<br>');
 
 	const L = [];

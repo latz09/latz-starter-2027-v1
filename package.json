@@ -33,6 +33,7 @@
 		"report": "node scripts/report.mjs",
 		"validate": "node scripts/validate-json.mjs",
 		"seed": "node scripts/seed.mjs",
+		"seed-copy": "node scripts/seed-copy.mjs",
 		"insights-db": "node scripts/insights-db.mjs",
 		"email-domain": "node scripts/email-domain.mjs",
 		"bump": "node scripts/bump-version.mjs",

@@ -186,9 +186,11 @@ sections.
 `docs/seed/` holds the page copy as JSON, and `npm run seed` writes it into Sanity
 as real, **published** documents. (`initialValue` only pre-fills a form when a
 document is first created in Studio, and someone still has to open and publish
-every page. Seeding fixes both.) `/schema` writes the files in Phase 1, from the
-Figma design (content draft where Figma shows placeholder text). By hand: fill
-them in yourself and run the same script.
+every page. Seeding fixes both.) `/schema` writes the files in Phase 1: the copy
+by `npm run seed-copy`, straight from `docs/figma-cache/<node>/copy.json` through
+the copy ids in `docs/schema-plan.json` (byte for byte, never retyped; `--check`
+proves it still matches), the rest by hand (content draft where Figma shows
+placeholder text). By hand: fill them in yourself and run the same script.
 
 ```
 docs/seed/home.json            a page singleton, named by page slug (home -> homePage)
@@ -208,6 +210,7 @@ for a page.
 ### Running it (Git Bash, from the client folder)
 
 ```bash
+npm run seed-copy                        # the copy from the schema plan (rerun any time; keeps your other keys)
 npm run seed -- --init home              # skeleton from the screenshot sections (never overwrites)
 npm run seed -- --dry-run --offline      # check the files: no network, no token
 npm run seed -- --dry-run                # read Sanity, show exactly what would be written
