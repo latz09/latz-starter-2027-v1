@@ -9,6 +9,20 @@ Moved from `CLAUDE.md` in 1.8.0 (B0). Read it before building or changing a sect
   `py-5 lg:py-8.75`; pass only to override), `className` (inner div: height, grid,
   gap). Default import. It is starter code: client builds do not edit it, changes
   go through `/promote`.
+- **Section spacing (one rule, spec 16 B8, Jordan Dec 10, 2026):** two sections
+  in a row on the **same background** share one gap: the later one drops its top
+  padding, written out literally (`py='pt-0 pb-5 lg:pb-8.75'`, or the pair of
+  whatever `py` the section uses). Both paddings stay when the **background
+  changes**: a `bg-*` band after a plain section or the reverse, two different
+  `bg-*`, and any section with a **background image or a full-bleed image**,
+  which counts as a change on both sides. The padding of a coloured or image
+  section sits inside its own background, so dropping it would put the content
+  against the edge. The hero (`as='header'`) never drops its top. **When the
+  background can't be told** from the previous section's code or from Figma,
+  keep both paddings and list the section in the summary; never guess. The gap
+  is the default unless the Figma gap snaps to another spacing key (listed with
+  the snaps). Replaces the interim "a section that follows another drops its top
+  padding".
 - **`<ButtonLink>`**: props `href`, `variant`, `external`, `className`, `event`,
   `children`. The look lives in `components/ui/buttonStyles.js` (`VARIANTS`,
   `BUTTON_BASE`, `hasArrow`, `Arrow`; a plain module so server components can
@@ -49,6 +63,9 @@ Moved from `CLAUDE.md` in 1.8.0 (B0). Read it before building or changing a sect
   renderer or `.map()` over blocks. An inline image shows once it has been
   uploaded in Studio. Project the field with the fragment:
   `body[]{ ${PORTABLE_TEXT_FRAGMENT} }` (`data/queries/fragments/`).
+- **Icons and brand graphics:** `docs/conventions/icons.md` (interface icons in
+  code, brand graphics in `public/images/brand/`, content icons as a named set +
+  select field, photos as Sanity images; single-colour icons as masks).
 - One `h1` per page (the hero). Everything after starts at `h2`.
 - Carousels and marquees: marquees need a `prefers-reduced-motion` override and
   hover-to-pause. Use `bg-primary`-style real tokens, not invented color names.

@@ -77,6 +77,7 @@ line to each):
 - `figma.md`: the Figma MCP server's setup, which tools are allowed, denied or unlisted, asset downloads
 - `figma-store.md`: the Figma store: store first, saving exactly, truncation, refresh after Changed; copy extraction (`figma-copy`); the `figma-map` matching rules
 - `session-handoff.md`: `build-notes.md`, the start and end block every build skill runs, the context-indicator rule
+- `icons.md`: interface icons, brand graphics, content icons (named set + select field), photos; single-colour icons as masks
 
 `schemas/` isn't source material either. It holds the JSON Schema (draft 2020-12)
 for every JSON file type the build writes (decision 0030), the registry

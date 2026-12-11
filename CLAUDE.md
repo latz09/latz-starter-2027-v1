@@ -113,7 +113,7 @@ scripts/                  the build scripts (docs/conventions/scripts.md). scrip
 docs/build-plan.md        runbook A0: Standard vs Custom items, data ownership. /schema reads it.
 docs/decisions/           why things are the way they are (0001+ starter, 0100+ this client).
 docs/specs/               07 Client Insights spec, 09 setup runbook (A0-A6, B1-B6), 10 the 1.7.0 fix list.
-docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form, client-insights, check, upgrades, output-formats, figma.
+docs/conventions/         on-demand rules: scripts, seo-and-assets, contact-form, client-insights, check, upgrades, output-formats, figma, icons.
 ```
 
 ## Tailwind guardrails
@@ -185,6 +185,7 @@ Props, variants, presets: `.claude/skills/section/components.md`. Read it before
 - Buttons are `<ButtonLink>` with an explicit `variant`; call buttons are `<PhoneButton>`, never a `ButtonLink` to `tel:`.
   `Section.js` and `ButtonLink.js` are starter code, never styled per client.
 - Every CMS image is `<SanityImage>`. Never override `objectPosition`.
+- Icons, brand graphics and single-colour masks: `docs/conventions/icons.md`.
 
 ## Schema conventions
 

@@ -58,7 +58,26 @@ A page that previews content owned by a page not being built yet (Home previews 
 
 **Testimonials.** The starter already has `testimonials.js` (type `testimonial`: `name`, `roleOrCompany`, `quote`, `photo`, `order`). Extend that file, keep its field names, and add `featured` (boolean, default false) when the design shows only some quotes. Query featured ones as `*[_type == "testimonial" && featured == true] | order(order asc){ _id, quote, name, roleOrCompany }`, adding `photo{ alt, asset->{url}, hotspot }` only when the design shows photos (`photo` already carries `altField`). Matched-or-fallback (`seriesTag` + `isDefault`) only when the project has a product or series concept for testimonials to match against. Drop the file entirely if the design has no testimonials.
 
-**Shared icon or badge collection.** When small graphics are reused across schemas (service icons, badges, partner logos), one document type named `icon` with `name`, optional `category` (radio list), and `image`. Reference it with `{ type: 'reference', to: [{ type: 'icon' }] }` and project `"iconUrl": icon->image.asset->url`. Keep the type name `icon` even when it holds badges.
+**Icon cards** (spec 16 P12, rules in `docs/conventions/icons.md`). An icon the editor picks per item (a service card, a credential, a feature) is a **name from a curated set**, never an uploaded image: a string field whose list comes from `CONTENT_ICONS` in `components/icons/contentIcons.js`, so Studio offers only icons the code can draw. Schema plan field type: `icon`.
+
+```js
+import { CONTENT_ICONS } from '@/components/icons/contentIcons'
+
+export const credentialsField = {
+  name: 'credentials', title: 'Credentials', type: 'array',
+  of: [{
+    type: 'object',
+    fields: [
+      { name: 'icon', title: 'Icon', type: 'string', validation: (R) => R.required(),
+        options: { list: Object.entries(CONTENT_ICONS).map(([value, { title }]) => ({ title, value })) } },
+      { name: 'label', title: 'Label', type: 'string', validation: (R) => R.required() },
+    ],
+    preview: { select: { title: 'label', subtitle: 'icon' } },
+  }],
+}
+```
+
+Query it plainly (`credentials[]{ _key, icon, label }`); the component (`CredentialCards`) looks each name up after `stegaClean()` and skips an unknown one. Partner and badge logos that are real uploaded pictures are a Sanity image with `alt` (an array, or a small collection with `name` + `image`), not icons.
 
 ## Rich text (Portable Text)
 
@@ -143,7 +162,7 @@ export default EndCta;
 Groups: Hero (`headline`, `subheadline` text rows 2), Office, Testimonials, SEO.
 
 `office` is three named object fields, not an array, because the set is always these three:
-`address { value (text, rows 2), icon (reference to icon) }`, `phone { value, icon }`, `email { value, icon }`, plus a `heading`. Query icons as `"iconUrl": icon->image.asset->url`. Labels ("Address", "Phone") are hardcoded in the component. Hours shown on Contact come from `seoSettings.openingHours` (fetch `FETCH_SEO_SETTINGS_QUERY` in the page), never a page field.
+`address { value (text, rows 2) }`, `phone { value }`, `email { value }`, plus a `heading`. Their icons are interface icons drawn in the component (`docs/conventions/icons.md`), not fields. Labels ("Address", "Phone") are hardcoded in the component. Hours shown on Contact come from `seoSettings.openingHours` (fetch `FETCH_SEO_SETTINGS_QUERY` in the page), never a page field.
 
 `testimonialSection { sectionLabel, heading }` mirrors Home's. The quotes come from the `testimonial` collection (`featured == true`), so the page query is compound: `{ "page": ..., "testimonials": *[_type == "testimonial" && featured == true] | order(order asc){...} }`.
 
