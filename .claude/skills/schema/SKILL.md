@@ -185,9 +185,11 @@ After approval. `new-page` already created each `app/(site)/<slug>/page.js`
 page files to match the real queries, with a placeholder stub per section as the
 standard (so the page runs on real data before `/section` builds anything):
 
-- **Stubs:** for every section in the plan, in plan order,
+- **Stubs:** for every section in the plan,
   `npm run new-section -- <page key> <section>`: a `Section`-wrapped stub in
-  `components/sections/<Page>/`, imported and placed in the page. Shared
+  `components/sections/<Page>/`, imported and placed in the page at its
+  position in `docs/figma.json`'s sections list (any run order gives the
+  right page order). Shared
   components the plan lists: `npm run new-section -- --shared <Name>` once each.
   Do not build the markup: `/section` does that.
 - **Spread props:** replace each bare `<Comp />` with `<Comp {...group} />`,

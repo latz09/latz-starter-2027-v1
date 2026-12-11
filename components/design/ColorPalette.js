@@ -43,7 +43,7 @@ const ColorPalette = () => {
 								<p className={`text-caption ${siteTone.muted} uppercase`}>
 									{colors[color.var]}
 								</p>
-								<p className={`text-caption font-mono ${siteTone.muted}`}>bg-{color.var}</p>
+								<p className={`text-caption ${siteTone.muted}`}>bg-{color.var}</p>
 							</div>
 						</div>
 					))}
@@ -56,7 +56,7 @@ const ColorPalette = () => {
 							<div className={`h-4 w-full border-b ${siteTone.border}`} style={{ backgroundColor: `var(${role.cssVar})` }} />
 							<div className='p-1 space-y-0.25'>
 								<p className='text-subheading font-semibold'>{role.label}</p>
-								<p className={`text-caption font-mono ${siteTone.muted}`}>var({role.cssVar})</p>
+								<p className={`text-caption ${siteTone.muted}`}>var({role.cssVar})</p>
 							</div>
 						</div>
 					))}

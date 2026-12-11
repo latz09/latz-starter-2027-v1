@@ -180,8 +180,7 @@ read Dec 10, 2026, as `/theme` did), in our words, for a section:
 
 Run `npm run build` and `npm run lint`. Fix what breaks. Never run `npm run dev`.
 
-Then run `npm run report -- <slug>` and show its output for this page as-is
-(a dynamic route is not covered by the report yet: say so and skip this).
+Then run `npm run report -- <slug>` and show its output for this page as-is.
 This section should read `done`. If it doesn't, or the page shows a trap, fix
 it or say why not. The report, not your own summary, is what says what got built.
 

@@ -291,7 +291,7 @@ const ${component} = async () => {
 
 \treturn (
 \t\t<PageContainer>
-\t\t\t<Section className='h-[80vh] grid place-items-center'>
+\t\t\t<Section className='h-screen-80 grid place-items-center'>
 \t\t\t\t<h1>{data?.title ?? '${title}'}</h1>
 \t\t\t</Section>
 \t\t</PageContainer>
@@ -392,7 +392,7 @@ const ${component} = async ({ params }) => {
 
 \treturn (
 \t\t<PageContainer>
-\t\t\t<Section className='h-[80vh] grid place-items-center'>
+\t\t\t<Section className='h-screen-80 grid place-items-center'>
 \t\t\t\t<h1>{data?.title}</h1>
 \t\t\t</Section>
 \t\t</PageContainer>

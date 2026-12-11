@@ -54,6 +54,10 @@ export function collectionQueryNames(type) {
 	return { detail: `FETCH_${upper}_QUERY`, slugs: `FETCH_${upper}_SLUGS_QUERY` };
 }
 
+// The collection type a dynamic route's page file reads, from its slugs query
+// import (data/queries/<type>/FETCH_…_SLUGS_QUERY), or null.
+export const collectionTypeOf = (pageText) => String(pageText || '').match(/data\/queries\/(\w+)\/FETCH_\w+_SLUGS_QUERY/)?.[1] ?? null;
+
 // The schema file that defines this document type, or null. The file need not
 // carry the type's name (testimonials.js defines testimonial).
 export function schemaDefining(root, type) {

@@ -1,0 +1,73 @@
+{
+	"schemaVersion": 1,
+	"createdAt": "2026-12-10T15:00:00.000Z",
+	"pages": [
+		{
+			"id": "home",
+			"slug": "home",
+			"key": "home",
+			"kind": "static",
+			"route": "/",
+			"type": "homePage",
+			"source": "figma",
+			"files": { "schema": "sanity/schemaTypes/homePage.js", "query": "data/queries/pages/FETCH_HOME_PAGE_QUERY.js", "page": "app/(site)/page.js" },
+			"exists": { "schema": true, "query": true, "page": true },
+			"registered": true,
+			"compound": false,
+			"seed": { "file": "docs/seed/home.json", "openNotes": 1, "valid": true },
+			"traps": [],
+			"sections": [
+				{
+					"id": "01-home-page-landing-hero",
+					"order": 1,
+					"section": "landing-hero",
+					"group": "landingHero",
+					"component": "LandingHero",
+					"node": "20:11",
+					"screenshot": null,
+					"componentFile": "components/sections/Home/LandingHero.js",
+					"checks": { "schema": true, "query": true, "component": true, "real": true, "rendered": true, "props": true },
+					"status": "done"
+				},
+				{
+					"id": "02-home-page-intro",
+					"order": 2,
+					"section": "intro",
+					"group": "intro",
+					"component": "Intro",
+					"node": "20:12",
+					"screenshot": null,
+					"componentFile": "components/sections/Home/Intro.js",
+					"checks": { "schema": true, "query": true, "component": true, "real": false, "rendered": true, "props": false },
+					"status": "stubbed"
+				}
+			]
+		},
+		{
+			"id": "blog-slug",
+			"slug": "blog-slug",
+			"key": "blog/[slug]",
+			"kind": "dynamic",
+			"route": "/blog/:slug",
+			"type": "blogPost",
+			"source": null,
+			"files": { "schema": "sanity/schemaTypes/blogPost.js", "query": "data/queries/blogPost/FETCH_BLOG_POST_QUERY.js", "page": "app/(site)/blog/[slug]/page.js" },
+			"exists": { "schema": true, "query": true, "page": true },
+			"registered": true,
+			"compound": false,
+			"seed": null,
+			"traps": [],
+			"sections": []
+		}
+	],
+	"summary": { "pages": 2, "sections": 2, "done": 1, "stubbed": 1, "needsWiring": 0, "missing": 0, "traps": 0, "openNotes": 1 },
+	"unknown": [],
+	"docsProblems": [],
+	"classes": {
+		"undefined": [{ "cls": "bg-gray-500", "file": "components/sections/Home/Intro.js", "line": 7 }],
+		"arbitrary": [{ "cls": "mt-[13px]", "file": "components/sections/Home/Intro.js", "line": 9 }],
+		"marked": [{ "cls": "left-[-9999px]", "file": "components/forms/ContactForm.js", "line": 182, "reason": "honeypot off-screen" }],
+		"badMarkers": [],
+		"cantCheck": [{ "file": "components/sections/Home/Intro.js", "line": 11, "text": "built at runtime: py-…" }]
+	}
+}

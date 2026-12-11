@@ -131,13 +131,13 @@ const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 
 	return (
 		<div
-			className={`w-full lg:hidden flex items-center justify-between backdrop-blur-lg h-[var(--nav-h)] ${
-				isDark ? 'bg-dark/90' : 'bg-light/[44%]'
+			className={`w-full lg:hidden flex items-center justify-between backdrop-blur-lg h-nav ${
+				isDark ? 'bg-dark/90' : 'bg-light/44'
 			}`}
 		>
 			<div className='relative z-20 w-full section-x-padding'>
 				<header className='flex items-center justify-between'>
-					<Logo className='w-[4rem]' variant={isDark ? 'white' : 'vertical'} url={logoUrl} siteName={siteName} />
+					<Logo className='w-4' variant={isDark ? 'white' : 'vertical'} url={logoUrl} siteName={siteName} />
 					<MenuIcon
 						isNavOpen={isNavOpen}
 						toggleNav={toggleNav}
@@ -166,7 +166,7 @@ const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 									id={PANEL_ID}
 									ref={panelRef}
 									tabIndex={-1}
-									className={`fixed top-0 right-0 h-full w-[85%] max-w-[500px] z-modal shadow-lifted border-l overflow-hidden outline-none ${PANEL_THEME.panelBg} ${PANEL_THEME.panelBorder}`}
+									className={`fixed top-0 right-0 h-full w-panel max-w-panel z-modal shadow-lifted border-l overflow-hidden outline-none ${PANEL_THEME.panelBg} ${PANEL_THEME.panelBorder}`}
 									variants={menuVariants}
 									initial='closed'
 									animate='open'
@@ -201,7 +201,7 @@ const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 														className={`group relative flex items-center justify-between py-0.75 border-b ${PANEL_THEME.linkDivider}`}
 													>
 														<span className='flex items-baseline gap-0.75'>
-															<h4 className={`${PANEL_THEME.linkNumber} font-[700] tracking-wide`}>
+															<h4 className={`${PANEL_THEME.linkNumber} font-bold tracking-wide`}>
 																{String(index + 1).padStart(2, '0')}
 															</h4>
 															<h5 className={`${PANEL_THEME.linkText} transition-colors duration-300 ${PANEL_THEME.linkHover}`}>
@@ -218,7 +218,6 @@ const MobileNavbar = ({ navLinks = [], logoUrl, siteName }) => {
 												initial={{ y: 20, opacity: 0 }}
 												animate={{ y: 0, opacity: 1 }}
 												transition={{ delay: 0.55, duration: 0.45, ease: EASE }}
-												className='pt-xs'
 											>
 												<Link
 													href={contactLink.url}

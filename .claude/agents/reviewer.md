@@ -145,6 +145,7 @@ Does the code match the **stored** design of the same frame(s)?
   and `screenshot.png` (Read shows it as an image). Desktop and mobile both, when
   both are listed. You never call Figma, and you never reconstruct, guess or
   describe a design you don't have.
+- Read the store at exactly the paths `context.md` (from `review-context`) gives; store folders use the `12-34` form, never `12:34`.
 - **A frame without a screenshot or design context:** add one note per gap,
   naming the frame, the node and the exact calls `context.md` gives for it
   (`get_design_context` with `excludeScreenshot`, then `get_screenshot`, each

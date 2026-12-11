@@ -10,7 +10,7 @@ const MenuIcon = ({ toggleNav, isNavOpen, variant = 'dark', controls }) => {
 	return (
 		<button
 			type='button'
-			className='z-[99999] text-3xl'
+			className='z-menu'
 			onClick={toggleNav}
 			aria-expanded={isNavOpen}
 			aria-controls={controls}
@@ -24,7 +24,7 @@ const MenuIcon = ({ toggleNav, isNavOpen, variant = 'dark', controls }) => {
 				<div className='flex flex-col space-y-0.25'>
 					<span
 						className={`block w-2 h-0.25 ${lineColor} transition-all duration-300 origin-center ${
-							isNavOpen ? 'rotate-45 translate-y-[0.5rem]' : ''
+							isNavOpen ? 'rotate-45 translate-y-0.5' : ''
 						}`}
 					/>
 					<span
@@ -34,7 +34,7 @@ const MenuIcon = ({ toggleNav, isNavOpen, variant = 'dark', controls }) => {
 					/>
 					<span
 						className={`block w-2 h-0.25 ${lineColor} transition-all duration-300 origin-center ${
-							isNavOpen ? '-rotate-45 -translate-y-[0.5rem]' : ''
+							isNavOpen ? '-rotate-45 -translate-y-0.5' : ''
 						}`}
 					/>
 				</div>

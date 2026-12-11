@@ -16,7 +16,7 @@ import PageContainer from '@/components/animations/PageContainer';
 export default function NotFoundContent() {
 	return (
 		<PageContainer>
-			<Section className='min-h-[70svh] grid place-items-center text-center'>
+			<Section className='min-h-screen-70 grid place-items-center text-center'>
 				<div className='space-y-1.5' data-insights-not-found=''>
 					<span className='text-overline'>Error 404</span>
 					<h1 className=''>Page not found</h1>

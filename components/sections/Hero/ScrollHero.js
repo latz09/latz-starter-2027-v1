@@ -94,18 +94,18 @@ const ScrollHero = ({
 									alt='Company logo'
 									width={200}
 									height={80}
-									className='h-16 w-auto object-contain'
+									className='w-auto object-contain'
 								/>
 							</div>
 						)}
 
 						{/* Heading */}
-						<h1 className={`heading-1 ${textColor} mb-4 lg:mb-6`}>{heading}</h1>
+						<h1 className={`${textColor} mb-4 lg:mb-6`}>{heading}</h1>
 
 						{/* Optional Subheading */}
 						{subheading && (
 							<p
-								className={`text-lg sm:text-xl lg:text-2xl ${textColor}/90 mb-8 max-w-2xl font-body`}
+								className={`${textColor}/90 mb-8 max-w-2xl`}
 							>
 								{subheading}
 							</p>

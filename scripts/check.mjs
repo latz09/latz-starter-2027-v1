@@ -30,6 +30,7 @@ import { c } from './lib/args.mjs';
 import { readSeedNotes } from './lib/seed.mjs';
 import { readBuildPlan } from './lib/docs.mjs';
 import { registeredFiles, validateFile, compileAll } from './lib/validate.mjs';
+import { checkClasses } from './lib/classes.mjs';
 import { isDesignHost } from '../data/config/designHosts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -205,6 +206,9 @@ checkSeedFiles();
 
 // ── JSON shape checks (decision 0030, B22) ──────────────────────────────────
 checkJsonShapes();
+
+// ── Tailwind classes (spec 16 B12) ──────────────────────────────────────────
+await checkClassNames();
 
 // ── Report ──────────────────────────────────────────────────────────────────
 print();
@@ -655,6 +659,27 @@ function checkJsonShapes() {
 			? `${file} matches ${schema}`
 			: `${file} doesn't match ${schema}: ${first}${errors.length > 3 ? ` (+${errors.length - 3} more)` : ''}; npm run validate lists all`, `json-shape:${file}`);
 	}
+}
+
+// Classes Tailwind makes no CSS for, and arbitrary values (scripts/lib/classes.mjs;
+// docs/conventions/check.md). Warnings: npm run report lists every one.
+async function checkClassNames() {
+	let r;
+	try {
+		r = await checkClasses(ROOT);
+	} catch (error) {
+		warn(false, `couldn't run the Tailwind class check (${error.message})`, 'undefined-classes');
+		return;
+	}
+	const list = (xs) => xs.slice(0, 3).map((x) => `${x.cls} (${x.file}:${x.line})`).join(', ') + (xs.length > 3 ? ` +${xs.length - 3} more` : '');
+	warn(!r.undefined.length, r.undefined.length
+		? `${r.undefined.length} class(es) Tailwind doesn't define, so they do nothing: ${list(r.undefined)}; npm run report lists all`
+		: 'every className is a class Tailwind defines', 'undefined-classes');
+	const marked = r.marked.length ? ` (${r.marked.length} marked arbitrary-ok)` : '';
+	const bad = r.badMarkers.map((x) => `${x.file}:${x.line}`);
+	warn(!r.arbitrary.length && !bad.length, r.arbitrary.length || bad.length
+		? [r.arbitrary.length && `${r.arbitrary.length} arbitrary value(s): ${list(r.arbitrary)} (add a theme key, or arbitrary-ok: <reason> on the line)`, bad.length && `arbitrary-ok with no reason at ${bad.join(', ')}`].filter(Boolean).join('; ')
+		: `no arbitrary values${marked}`, 'arbitrary-values');
 }
 
 const seedNotes = [];

@@ -62,7 +62,7 @@ const ProjectChecklist = () => {
 								<td className='text-paragraph px-1.5 py-1.5 align-top'>
 									{task}
 								</td>
-								<td className='px-1.5 py-1 align-center'>
+								<td className='px-1.5 py-1'>
 									<code className={siteTone.muted}>{location}</code>
 								</td>
 							</tr>

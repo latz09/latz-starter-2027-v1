@@ -13,7 +13,7 @@ const About = async () => {
 
 	return (
 		<PageContainer>
-			<Section className='h-[80vh] grid place-items-center'>
+			<Section className='h-screen-80 grid place-items-center'>
 				<h1>{data?.title ?? 'About'}</h1>
 			</Section>
 		</PageContainer>

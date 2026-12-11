@@ -178,6 +178,7 @@ const ContactForm = ({
 			<div
 				aria-hidden='true'
 				inert
+				// arbitrary-ok: honeypot off-screen
 				className='absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden'
 			>
 				<label htmlFor={honeypotField}>Leave this field empty</label>

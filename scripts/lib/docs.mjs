@@ -224,11 +224,66 @@ export function readDocs(docsDir) {
 	return { sources, pages, seed, buildPlan, figma, problems, notes };
 }
 
+// ── The section list per page (spec 16 B10) ─────────────────────────────────
+// The one reader npm run report and new-section share. A page's sections come
+// from docs/figma.json (its `sections`, in file order) when figma.json is
+// filled and the page has them; otherwise from the screenshots in docs/
+// (NN-<slug>-page-<section>.png). Returns
+//   { pages: [{ key, slug, source, sections }], figma, docs }
+//   key:     the route key (figma.json's key; for a screenshot-only page its slug)
+//   slug:    the filename-safe form (pageFileKey: blog/[slug] -> blog-slug)
+//   source:  'figma' | 'screenshots'
+//   sections: [{ num, section, key, group, component, node, mobileNode, file }]
+//            key is NN-<slug>-page-<section> (the screenshot name without its
+//            extension); node/mobileNode are set from figma.json, file from a
+//            screenshot.
+// figma.json pages come first in file order, then screenshot pages it doesn't
+// list (home first, then alphabetical).
+export function readPageSections(root) {
+	const docs = readDocs(path.join(root, 'docs'));
+	const figma = docs.figma;
+	const shots = new Map(docs.pages.map((p) => [p.slug, p]));
+	const fromShots = (key, slug) => ({
+		key,
+		slug,
+		source: 'screenshots',
+		sections: (shots.get(slug)?.sections || []).map((s) => ({ ...s, key: s.file.replace(/\.[^.]+$/, ''), node: null, mobileNode: null })),
+	});
+	const pages = [];
+	if (figma.status === 'filled') {
+		for (const fp of figma.pages) {
+			if (!fp.sections.length) {
+				pages.push(fromShots(fp.key, fp.fileKey));
+				continue;
+			}
+			const sections = fp.sections.map((s) => {
+				const { num, section } = parseSectionKey(s.key, fp.fileKey);
+				return { num, section, key: s.key, group: sectionGroup(section), component: sectionComponent(section), node: s.node, mobileNode: s.mobileNode ?? null, file: null };
+			});
+			pages.push({ key: fp.key, slug: fp.fileKey, source: 'figma', sections });
+		}
+	}
+	for (const p of docs.pages) {
+		if (!pages.some((x) => x.slug === p.slug)) pages.push(fromShots(p.slug, p.slug));
+	}
+	return { pages, figma, docs };
+}
+
+// '03-blog-slug-page-related-posts' on page blog-slug -> { num: 3, section: 'related-posts' }.
+// The page part is matched exactly first, so a page key that holds "-page-"
+// (landing-page) still splits right.
+export function parseSectionKey(key, fileKey) {
+	const exact = String(key).match(new RegExp(`^(\\d{2,})-${fileKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-page-(.+)$`));
+	const m = exact || String(key).match(/^(\d{2,})-.+?-page-(.+)$/);
+	return m ? { num: parseInt(m[1], 10), section: m[2] } : { num: 0, section: String(key) };
+}
+
 // Find a section on a page, loosely: exact slug, else the only section whose
 // name ends with or contains the query. Returns { section } or { candidates }.
+// pages: readPageSections().pages or readDocs().pages (both carry slug + sections).
 export function findSection(pages, slug, query) {
 	const page = pages.find((p) => p.slug === slug);
-	if (!page) return { error: `no screenshots for page "${slug}"`, candidates: pages.map((p) => p.slug) };
+	if (!page) return { error: `no sections listed for page "${slug}" (docs/figma.json or screenshots)`, candidates: pages.map((p) => p.slug) };
 	const q = String(query).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 	const exact = page.sections.find((s) => s.section === q);
 	if (exact) return { section: exact };

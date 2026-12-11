@@ -212,7 +212,7 @@ const CaseStudy = async ({ params }) => {
 	if (!data) notFound();
 	return (
 		<PageContainer>
-			<Section className='h-[80vh] grid place-items-center'>
+			<Section className='h-screen-80 grid place-items-center'>
 				<h1>{data?.title}</h1>
 			</Section>
 		</PageContainer>

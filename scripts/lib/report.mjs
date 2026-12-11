@@ -1,13 +1,15 @@
 // scripts/lib/report.mjs
 // The logic behind `npm run report`: what is actually built, read from the real
-// files (screenshots in docs/, schemas, queries, page files, section
-// components, seed files). Read-only, offline, no dependencies. Text checks
-// only: schema and query files are read as text, never imported.
+// files (the section list from docs/figma.json or the screenshots in docs/,
+// schemas, queries, page files, section components, seed files). Read-only,
+// offline, no dependencies. Text checks only: schema and query files are read
+// as text, never imported. The class check is scripts/lib/classes.mjs.
 
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { readDocs } from './docs.mjs';
-import { pageType, pageRoute, pageQueryName, toPascal } from './names.mjs';
+import { readPageSections } from './docs.mjs';
+import { pageType, pageRoute, pageQueryName, pageFileKey, toPascal } from './names.mjs';
+import { findPage, sitePages, routePageFile, pageFolderName, collectionTypeOf, collectionQueryNames, schemaDefining, dynamicRouteParent, presentationRoute } from './routes.mjs';
 import { countSeedNotes } from './seed.mjs';
 
 // new-section writes this as the first line of every stub. /section deletes it
@@ -89,25 +91,39 @@ export function findTraps(pageText, compound, queryText) {
 	return traps;
 }
 
-// Build the report. `only` limits it to some page slugs.
+// Build the report. `only` limits it to some pages (by id: home, about,
+// blog-slug; a route key like blog/[slug] is slugified to its id by the caller).
+//
+// Pages, in order: the shared section reader's (docs/figma.json pages in file
+// order, then screenshot-only pages), then registered *Page types with no
+// sections listed, then dynamic route page files under app/(site) not yet seen.
+// A dynamic route (blog/[slug]) is reported as route + collection type, read
+// from its page file's slugs query: never as a missing static page or *Page schema.
 export function buildReport(root, { only = [] } = {}) {
 	const P = (rel) => path.join(root, rel);
 	const read = (rel) => (existsSync(P(rel)) ? readFileSync(P(rel), 'utf8') : null);
 
-	const { pages: shotPages, problems } = readDocs(P('docs'));
+	const { pages: listed, docs } = readPageSections(root);
+	const problems = docs.problems;
 	const index = read('sanity/schemaTypes/index.js') || '';
 	const registered = [...index.matchAll(/^import (\w+Page) from/gm)].map((m) => typeToSlug(m[1]));
 
-	// Screenshot pages first (docs order: home first), then registered pages with none.
-	const slugs = [...shotPages.map((p) => p.slug), ...registered.filter((s) => !shotPages.some((p) => p.slug === s))];
-	const unknown = only.filter((s) => !slugs.includes(s));
+	// A screenshot-only page carries its file key (blog-slug); find its route.
+	const entries = listed.map((p) => ({ ...p, key: p.source === 'screenshots' ? findPage(root, p.slug)?.key ?? p.key : p.key }));
+	for (const slug of registered) if (!entries.some((e) => e.slug === slug)) entries.push({ key: slug, slug, source: null, sections: [] });
+	for (const { key } of sitePages(root)) {
+		if (key.includes('[') && !entries.some((e) => e.slug === pageFileKey(key))) entries.push({ key, slug: pageFileKey(key), source: null, sections: [] });
+	}
+	const unknown = only.filter((s) => !entries.some((e) => e.slug === s));
 
 	const pages = [];
-	for (const slug of slugs) {
+	for (const entry of entries) {
+		const { key, slug } = entry;
 		if (only.length && !only.includes(slug)) continue;
-		const files = pageFiles(slug);
-		const schemaText = read(files.schema);
-		const queryText = read(files.query);
+		const dynamic = key.includes('[');
+		const files = dynamic ? dynamicFiles(root, key, read) : { ...pageFiles(slug), page: routePageFile(key) };
+		const schemaText = files.schema && read(files.schema);
+		const queryText = files.query && read(files.query);
 		const pageText = read(files.page);
 		const compound = isCompound(queryText);
 
@@ -121,8 +137,7 @@ export function buildReport(root, { only = [] } = {}) {
 			}
 		}
 
-		const shots = shotPages.find((p) => p.slug === slug);
-		const sections = (shots?.sections || []).map((s) => {
+		const sections = entry.sections.map((s) => {
 			const compRel = `${files.componentDir}/${s.component}.js`;
 			const compText = read(compRel);
 			const checks = {
@@ -139,17 +154,20 @@ export function buildReport(root, { only = [] } = {}) {
 			else if (!checks.real) status = 'stubbed';
 			else if (Object.values(checks).every(Boolean)) status = 'done';
 			else status = 'needs wiring';
-			return { order: s.num, section: s.section, group: s.group, component: s.component, screenshot: s.file, componentFile: compRel, checks, status };
+			return { id: s.key, order: s.num, section: s.section, group: s.group, component: s.component, node: s.node ?? null, screenshot: s.file ?? null, componentFile: compRel, checks, status };
 		});
 
 		pages.push({
+			id: slug,
 			slug,
-			route: pageRoute(slug),
-			type: pageType(slug),
+			key,
+			kind: dynamic ? 'dynamic' : 'static',
+			route: dynamic ? presentationRoute(dynamicRouteParent(key)) : pageRoute(slug),
+			type: dynamic ? files.type : pageType(slug),
+			source: entry.sections.length ? entry.source : null,
 			files: { schema: files.schema, query: files.query, page: files.page },
 			exists: { schema: schemaText != null, query: queryText != null, page: pageText != null },
-			registered: registered.includes(slug),
-			screenshots: !!shots,
+			registered: dynamic ? !!files.type && new RegExp(`^import ${files.type} from`, 'm').test(index) : registered.includes(slug),
 			compound,
 			seed,
 			traps: findTraps(pageText, compound, queryText),
@@ -169,5 +187,23 @@ export function buildReport(root, { only = [] } = {}) {
 		traps: pages.reduce((n, p) => n + p.traps.length, 0),
 		openNotes: pages.reduce((n, p) => n + (p.seed?.openNotes || 0), 0),
 	};
-	return { pages, summary, unknown, docsProblems: problems };
+	return { pages, summary, unknown, docsProblems: problems, figmaStatus: docs.figma.status };
+}
+
+// A dynamic route's files: the page file, and from the collection type its
+// page file reads, the detail query and the schema defining the type.
+// { type, page, query, schema }, with type/query/schema null until the page
+// file exists and names its slugs query.
+function dynamicFiles(root, key, read) {
+	const page = routePageFile(key);
+	const componentDir = `components/sections/${pageFolderName(key)}`;
+	const type = collectionTypeOf(read(page));
+	if (!type) return { type: null, page, componentDir, query: null, schema: null };
+	return {
+		type,
+		page,
+		componentDir,
+		query: `data/queries/${type}/${collectionQueryNames(type).detail}.js`,
+		schema: schemaDefining(root, type) || `sanity/schemaTypes/${type}.js`,
+	};
 }

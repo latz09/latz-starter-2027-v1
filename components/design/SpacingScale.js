@@ -26,7 +26,7 @@ const SpacingScale = () => {
 							<div>
 								<p className={`font-semibold ${siteTone.text}`}>Space {space.key}</p>
 								<p className={`text-[0.875rem] ${siteTone.muted}`}>{space.value}</p>
-								<p className={`text-[0.75rem] font-mono ${siteTone.muted}`}>
+								<p className={`text-[0.75rem] ${siteTone.muted}`}>
 									p-{space.key} or m-{space.key}
 								</p>
 							</div>

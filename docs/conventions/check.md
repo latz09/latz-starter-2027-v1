@@ -29,7 +29,8 @@ it connects to the journey store and reports the table names and the session
 count (warns on a wrong URL or a skipped `insights-db`; never prints the URL), an
 empty `email.fromDomain` (warns), the privacy date still the starter's (warns),
 the favicon set not made (`npm run icons`), an `icons` key in a layout or an
-`app/opengraph-image.*` file, and the starter's default OG image (warns).
+`app/opengraph-image.*` file, the starter's default OG image (warns), and the
+Tailwind class check below (two warnings).
 **`-- --launch`** turns every launch item into a blocker and adds: the site URL is
 `https://www.<domain>` (not the preview subdomain or vercel.app), `CLIENT_EMAIL`
 is not `@latzwebdesign.com`, `email.fromDomain` is verified in Resend, leads
@@ -48,6 +49,35 @@ transfer and the domain come before it, not after. Remove the
 `app/(site)/design/checklist` folder at launch (the page and
 `ProjectChecklist.js` together; `/design` links to it only while it exists,
 via `next.config.mjs`).
+
+**Tailwind classes** (spec 16 B12, `scripts/lib/classes.mjs`; `npm run report`
+lists every one by file:line, `check` warns with the first three). It reads every
+`className` in the files `tailwind.config.js` `content` names (comments skipped).
+- **Undefined class** (warning, id `undefined-classes`): Tailwind produces no CSS
+  for it with this project's config, so it silently does nothing (`text-lg`,
+  `bg-gray-500`, a typo). The installed `tailwindcss` decides: `app/globals.css` is
+  run through it with the classes as content, so config keys, `theme.js` classes,
+  plugins and `globals.css` `@layer` rules all count. No hand-kept list. Only
+  `group` and `peer` (Tailwind's marker classes, no CSS of their own) are let through.
+- **Arbitrary value** (warning, id `arbitrary-values`): a bracket value
+  (`min-h-[70svh]`, `bg-light/[44%]`). Fix: a theme key in the hand-written part
+  of `tailwind.config.js` (never inside the `@gen` regions), or an existing key
+  with the exact same value.
+- **One fixed exemption:** `components/design/` (the `/design` preview shows raw
+  sizes on purpose), set as `ARBITRARY_EXEMPT` in `scripts/lib/classes.mjs`. It
+  covers the arbitrary-value listing only; the undefined-class check runs there too.
+- **Marker for a deliberate one-off:** `arbitrary-ok: <reason>` in a comment on the
+  same line, or alone on the line directly above (a `//` comment between JSX
+  attributes works). It covers that one line only. The reason is required: a marker
+  without one is warned and the value still counts. `report` prints a count of
+  marked lines so they stay visible. The starter has one: the contact form
+  honeypot (`arbitrary-ok: honeypot off-screen`).
+- **Can't check** (a note, never a warning): a class built at runtime
+  (`` `py-${n}` ``, against the house rule) or a `className` that is a variable with
+  no string in it (`siteTone.border`). `className={className}` pass-through is skipped.
+  `report` counts these and lists the runtime-built ones.
+
+The starter shows zero of both, so the expected result is unchanged.
 
 **In the starter itself** `npm run check` always fails a known set (no
 `.env.local`, `CLIENT_NAME`, the template buttons...). Those ids are listed in

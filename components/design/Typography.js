@@ -31,7 +31,7 @@ export const Typography = () => {
 						<p className={labelClasses}>
 							{style.label}
 							{style.className ? (
-								<span className='font-mono lowercase tracking-normal'> .{style.className}</span>
+								<span className='lowercase tracking-normal'> .{style.className}</span>
 							) : null}
 						</p>
 						<Tag className={style.className || undefined}>{style.sample}</Tag>
@@ -42,13 +42,13 @@ export const Typography = () => {
 			<div className='pb-2'>
 				<p className={labelClasses}>
 					Heading sizes
-					<span className='font-mono lowercase tracking-normal'> .text-h1 … .text-h6 (on a p)</span>
+					<span className='lowercase tracking-normal'> .text-h1 … .text-h6 (on a p)</span>
 				</p>
 				<div className='space-y-1'>
 					{HEADING_SIZES.map((h) => (
 						<p key={h.className} className={h.className}>
 							{h.sample}
-							<span className={`font-mono ${siteTone.muted}`}> .{h.className}</span>
+							<span className={siteTone.muted}> .{h.className}</span>
 						</p>
 					))}
 				</div>

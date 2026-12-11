@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs, c, step, ok, warn, info, fail } from './lib/args.mjs';
 import { readText, writeText } from './lib/text.mjs';
 import { slugify, pageType, toPascal, pageQueryName } from './lib/names.mjs';
-import { findPage, pageFolderName, collectionQueryNames, dynamicRouteParent, presentationRoute, COLLECTION_STUB_MARKER } from './lib/routes.mjs';
+import { findPage, pageFolderName, collectionQueryNames, dynamicRouteParent, presentationRoute, COLLECTION_STUB_MARKER, collectionTypeOf } from './lib/routes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(ROOT, rel);
@@ -80,7 +80,7 @@ function planDynamicRoute(key) {
 	const entry = read('sanity/presentation.js')
 		.split('\n')
 		.find((l) => !l.trim().startsWith('//') && l.includes(`route: '${route}'`));
-	const type = entry?.match(/_type == "(\w+)"/)?.[1] ?? read(`app/(site)/${key}/page.js`).match(/data\/queries\/(\w+)\/FETCH_\w+_SLUGS_QUERY/)?.[1];
+	const type = entry?.match(/_type == "(\w+)"/)?.[1] ?? collectionTypeOf(read(`app/(site)/${key}/page.js`));
 
 	step('remove-page', `${c.bold(key)}  ${c.dim(`dynamic route${type ? ` · ${type}` : ''}`)}`);
 	queueDelete(`app/(site)/${key}`);

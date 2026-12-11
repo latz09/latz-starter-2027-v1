@@ -1,0 +1,174 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "report.schema.json",
+	"title": "Build report",
+	"description": "npm run report -- --json (spec 16 B10, B12): what is actually built, read from the files on disk. Printed to stdout, never saved, so it has no registry row; the build page (C7) will read it. Per page (id: the route key's file-safe form, home / about / blog-slug): route, schema or collection type, the sections in page order (docs/figma.json's sections, else the screenshots; id: the section key NN-<page>-page-<section>), what exists for each, copy state and traps. Then the Tailwind class check. Internal: no status, approval or audience.",
+	"type": "object",
+	"properties": {
+		"schemaVersion": { "allOf": [{ "$ref": "common.schema.json#/$defs/schemaVersion" }], "const": 1 },
+		"createdAt": { "$ref": "common.schema.json#/$defs/dateTime" },
+		"pages": { "type": "array", "items": { "$ref": "#/$defs/page" } },
+		"summary": {
+			"type": "object",
+			"properties": {
+				"pages": { "$ref": "#/$defs/count" },
+				"sections": { "$ref": "#/$defs/count" },
+				"done": { "$ref": "#/$defs/count" },
+				"stubbed": { "$ref": "#/$defs/count" },
+				"needsWiring": { "$ref": "#/$defs/count" },
+				"missing": { "$ref": "#/$defs/count" },
+				"traps": { "$ref": "#/$defs/count" },
+				"openNotes": { "$ref": "#/$defs/count" }
+			},
+			"required": ["pages", "sections", "done", "stubbed", "needsWiring", "missing", "traps", "openNotes"],
+			"additionalProperties": false
+		},
+		"unknown": { "description": "Page arguments that matched no page.", "type": "array", "items": { "type": "string" } },
+		"docsProblems": { "description": "Screenshot naming problems (npm run docs lists them).", "type": "array", "items": { "type": "string" } },
+		"classes": {
+			"description": "The class check (B12): every className in the files tailwind.config.js content names. undefined: Tailwind makes no CSS for it with this config. arbitrary: a bracket value outside components/design/ with no arbitrary-ok marker. marked: an arbitrary value on a line carrying arbitrary-ok: <reason>. badMarkers: a marker with no reason. cantCheck: a class from a variable or built at runtime.",
+			"type": "object",
+			"properties": {
+				"undefined": { "type": "array", "items": { "$ref": "#/$defs/classAt" } },
+				"arbitrary": { "type": "array", "items": { "$ref": "#/$defs/classAt" } },
+				"marked": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"cls": { "type": "string", "minLength": 1 },
+							"file": { "$ref": "#/$defs/file" },
+							"line": { "$ref": "#/$defs/line" },
+							"reason": { "type": "string", "minLength": 1 }
+						},
+						"required": ["cls", "file", "line", "reason"],
+						"additionalProperties": false
+					}
+				},
+				"badMarkers": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": { "file": { "$ref": "#/$defs/file" }, "line": { "$ref": "#/$defs/line" } },
+						"required": ["file", "line"],
+						"additionalProperties": false
+					}
+				},
+				"cantCheck": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"file": { "$ref": "#/$defs/file" },
+							"line": { "$ref": "#/$defs/line" },
+							"text": { "type": "string", "minLength": 1 }
+						},
+						"required": ["file", "line", "text"],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": ["undefined", "arbitrary", "marked", "badMarkers", "cantCheck"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["schemaVersion", "createdAt", "pages", "summary", "unknown", "docsProblems", "classes"],
+	"additionalProperties": false,
+	"$defs": {
+		"count": { "type": "integer", "minimum": 0 },
+		"file": { "description": "Repo-relative path.", "type": "string", "minLength": 1 },
+		"line": { "description": "1-based line.", "type": "integer", "minimum": 1 },
+		"classAt": {
+			"type": "object",
+			"properties": {
+				"cls": { "type": "string", "minLength": 1 },
+				"file": { "$ref": "#/$defs/file" },
+				"line": { "$ref": "#/$defs/line" }
+			},
+			"required": ["cls", "file", "line"],
+			"additionalProperties": false
+		},
+		"page": {
+			"type": "object",
+			"properties": {
+				"id": { "description": "The route key's file-safe form (pageFileKey): home, about, blog-slug.", "$ref": "common.schema.json#/$defs/id" },
+				"slug": { "description": "Same as id (kept for the page argument).", "type": "string", "minLength": 1 },
+				"key": { "description": "The route key as docs/figma.json writes it.", "$ref": "figma.schema.json#/$defs/pageKey" },
+				"kind": { "enum": ["static", "dynamic"] },
+				"route": { "description": "/ , /about, or /blog/:slug for a dynamic route.", "type": "string", "pattern": "^/" },
+				"type": { "description": "The singleton type (aboutPage), or a dynamic route's collection type; null when the dynamic route's page file doesn't name its slugs query yet.", "type": ["string", "null"] },
+				"source": { "description": "Where the section list came from, or null when the page has none.", "enum": ["figma", "screenshots", null] },
+				"files": {
+					"type": "object",
+					"properties": {
+						"schema": { "type": ["string", "null"] },
+						"query": { "type": ["string", "null"] },
+						"page": { "type": "string", "minLength": 1 }
+					},
+					"required": ["schema", "query", "page"],
+					"additionalProperties": false
+				},
+				"exists": {
+					"type": "object",
+					"properties": { "schema": { "type": "boolean" }, "query": { "type": "boolean" }, "page": { "type": "boolean" } },
+					"required": ["schema", "query", "page"],
+					"additionalProperties": false
+				},
+				"registered": { "description": "The type is in sanity/schemaTypes/index.js.", "type": "boolean" },
+				"compound": { "type": "boolean" },
+				"seed": {
+					"anyOf": [
+						{ "type": "null" },
+						{
+							"type": "object",
+							"properties": {
+								"file": { "type": "string", "minLength": 1 },
+								"openNotes": { "$ref": "#/$defs/count" },
+								"valid": { "type": "boolean" }
+							},
+							"required": ["file", "openNotes", "valid"],
+							"additionalProperties": false
+						}
+					]
+				},
+				"traps": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+				"sections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
+			},
+			"required": ["id", "slug", "key", "kind", "route", "type", "source", "files", "exists", "registered", "compound", "seed", "traps", "sections"],
+			"additionalProperties": false
+		},
+		"section": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"description": "The section key: NN-<page id>-page-<section>, as in docs/figma.json and screenshot names.",
+					"allOf": [{ "$ref": "common.schema.json#/$defs/id" }],
+					"pattern": "^[0-9]{2,}-[a-z0-9]+(-[a-z0-9]+)*-page-[a-z0-9]+(-[a-z0-9]+)*$"
+				},
+				"order": { "type": "integer", "minimum": 0 },
+				"section": { "type": "string", "minLength": 1 },
+				"group": { "type": "string", "minLength": 1 },
+				"component": { "type": "string", "minLength": 1 },
+				"node": { "description": "The desktop frame from docs/figma.json, or null for a screenshot section.", "anyOf": [{ "type": "null" }, { "$ref": "figma.schema.json#/$defs/nodeId" }] },
+				"screenshot": { "description": "The screenshot file, or null for a docs/figma.json section.", "type": ["string", "null"] },
+				"componentFile": { "type": "string", "minLength": 1 },
+				"checks": {
+					"type": "object",
+					"properties": {
+						"schema": { "type": "boolean" },
+						"query": { "type": "boolean" },
+						"component": { "type": "boolean" },
+						"real": { "type": "boolean" },
+						"rendered": { "type": "boolean" },
+						"props": { "type": "boolean" }
+					},
+					"required": ["schema", "query", "component", "real", "rendered", "props"],
+					"additionalProperties": false
+				},
+				"status": { "enum": ["done", "stubbed", "needs wiring", "missing"] }
+			},
+			"required": ["id", "order", "section", "group", "component", "node", "screenshot", "componentFile", "checks", "status"],
+			"additionalProperties": false
+		}
+	}
+}

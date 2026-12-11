@@ -106,6 +106,7 @@ module.exports = {
 			50: '50',
 			overlay: '9998',
 			modal: '9999',
+			menu: '99999', // the mobile menu icon, above the open panel (z-modal)
 			auto: 'auto',
 		},
 
@@ -143,6 +144,23 @@ module.exports = {
 				'8xl': '1920px', // confirm still in use before touching — unrelated to the two below
 				container: '1440px', // designer's standard/base mockup width — the default content cap
 				wide: '1728px', // designer's confirmed "larger screens" mockup width — cap from 1920px (3xl) up
+				panel: '500px', // the mobile menu panel's cap
+			},
+			// ── Starter one-offs (spec 16 B12) ─────────────────────────────────
+			// Named keys instead of arbitrary values, so npm run check lists none.
+			// Hand-written: npm run theme never rewrites these.
+			height: {
+				nav: 'var(--nav-h)', // the nav bar; --nav-h itself lives in globals.css
+				'screen-80': '80vh', // new-page's placeholder page
+			},
+			minHeight: {
+				'screen-70': '70svh', // the 404 page
+			},
+			width: {
+				panel: '85%', // the mobile menu panel
+			},
+			opacity: {
+				44: '0.44', // the frosted nav bar (bg-light/44)
 			},
 			transitionDuration: {
 				DEFAULT: '300ms',

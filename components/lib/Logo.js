@@ -29,7 +29,7 @@ const Logo = ({ className, url, variant = 'default', siteName, alt, width = 200,
 	const altText = alt || (siteName ? `${siteName} home` : 'Home');
 
 	return (
-		<Link href={url || '/'} className='z-[9999] block h-auto'>
+		<Link href={url || '/'} className='z-modal block h-auto'>
 			{isSvgComponent ? (
 				<LogoAsset className={className} role='img' aria-label={altText} />
 			) : (

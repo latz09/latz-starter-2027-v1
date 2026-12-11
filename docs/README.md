@@ -92,7 +92,8 @@ so far: the change plan (`changes/<date>-<slug>.json`, the `/change` skill),
 the Figma links (`figma.json`), the Figma store's entry meta
 (`figma-cache/**/meta.json`) and copy (`figma-cache/<node>/copy.json`), the
 schema plan (`schema-plan.json`), the design tokens, the design readiness and
-token drift checks, and `/review`'s findings (`reviews/<date>-*.json`).
+token drift checks, `/review`'s findings (`reviews/<date>-*.json`), and
+`npm run report -- --json` (stdout only, so no registry row: `report.schema.json`).
 
 `npm run docs` ignores all of these folders.
 
@@ -247,7 +248,7 @@ to check whether the copy is in Sanity.
 | `/schema` | **the Figma design** (`docs/figma.json` and the store; every page screenshot without a link, one schema group per section, in order); `build-plan.md` (asks about custom pieces when it's missing or still the template); `seo-plan.json` if it exists; optional: overview, wireframe, content drafts, design brief. The analysis writes the section map into `figma.json`, `figma-cache/<node>/copy.json` (`npm run figma-copy`) and `schema-plan.json` (+ `schema-plan.md`); Phase 1 writes `docs/seed/`. |
 | `npm run seed` | `docs/seed/*.json` (and `.env.local`) |
 | `/section` | the one screenshot for the section; optional: the design brief |
-| `npm run report` | the screenshot names (which pages and sections to expect) and `docs/seed/*.json` (copy state, open `_todo` notes) |
+| `npm run report` | `docs/figma.json` `sections` (which pages and sections to expect, in order; the screenshot names when a page has none) and `docs/seed/*.json` (copy state, open `_todo` notes) |
 | `/review` | `schema-plan.json` (the section's entry) and `figma-cache/` (design context, `screenshot.png`) through `npm run review-context`; `npm run report`; writes `reviews/<date>-review-<scope>.json` |
 | `/retro` | `docs/decisions/` (to number a client record `0100+`) |
 | `/promote` | nothing here |

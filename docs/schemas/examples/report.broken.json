@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"createdAt": "2026-12-10T15:00:00.000Z",
+	"pages": [
+		{
+			"id": "blog-slug",
+			"slug": "blog-slug",
+			"key": "blog/[slug]",
+			"kind": "collection",
+			"route": "/blog/:slug",
+			"type": "blogPost",
+			"source": "figma",
+			"files": { "schema": "sanity/schemaTypes/blogPost.js", "query": "data/queries/blogPost/FETCH_BLOG_POST_QUERY.js", "page": "app/(site)/blog/[slug]/page.js" },
+			"exists": { "schema": true, "query": true, "page": true },
+			"registered": true,
+			"compound": false,
+			"seed": null,
+			"traps": [],
+			"sections": [
+				{
+					"id": "article",
+					"order": 1,
+					"section": "article",
+					"group": "article",
+					"component": "Article",
+					"node": "50:11",
+					"screenshot": null,
+					"componentFile": "components/sections/BlogSlug/Article.js",
+					"checks": { "schema": true, "query": true, "component": false, "real": false, "rendered": false, "props": false },
+					"status": "missing"
+				}
+			]
+		}
+	],
+	"summary": { "pages": 1, "sections": 1, "done": 0, "stubbed": 0, "needsWiring": 0, "missing": 1, "traps": 0, "openNotes": 0 },
+	"unknown": [],
+	"docsProblems": [],
+	"classes": { "undefined": [], "arbitrary": [], "marked": [], "badMarkers": [], "cantCheck": [] }
+}
