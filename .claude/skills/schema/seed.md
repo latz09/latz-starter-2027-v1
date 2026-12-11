@@ -58,8 +58,8 @@ Studio.
 | Paragraph arrays | A plain JSON array of strings (`of: [{ type: 'text' }]`). Never one string with `\n\n`. |
 | CTAs | A plain `{ "label", "url" }` object. A fixed-destination CTA has only `label`. |
 | Arrays of objects | Plain objects. The seed adds a deterministic `_key` to each, so re-running never duplicates. |
-| Image arrays | `{ "alt": "...", "image": { "$image": "<path or url>" } }`. The alt text seeds; the image is skipped. |
-| A single image field | `{ "alt": "...", "$image": "<path or url>" }` (the alt is the image's `altField`). The alt seeds; the image is skipped. With no alt, leave the field out. |
+| Image arrays | `{ "alt": "...", "image": { "$image": "<path or url>" } }`. The alt text seeds; the `$image` marker is skipped. Images from Figma: "Images from Figma" below. |
+| A single image field | `{ "alt": "...", "$image": "<path or url>" }` (the alt is the image's `altField`). The alt seeds; the `$image` marker is skipped. With no alt, leave the field out. |
 | Opening hours | `seoSettings.json` only: `{ "days": ["Monday", ...], "opens": "08:00", "closes": "17:00" }`, 24-hour HH:MM; a closed day is `{ "days": ["Sunday"], "closed": true }`. |
 | Slug | `{ "current": "our-story" }` (the seed adds `_type: "slug"`). |
 | Reference | `{ "_ref": "<document _id>" }` (the seed adds `_type: "reference"`). |
@@ -161,7 +161,11 @@ byte for byte. It refuses while a decision is open or the plan fails its schema.
   `copy.json` (a hand edit, or a store refreshed since): rerun `seed-copy`, never
   fix the value by hand. `--dry-run` lists what it would write.
 - Hours and a split address are structure, not copy: write them from the text in
-  `schema-plan.md` with a `_note` naming the copy id(s).
+  `schema-plan.md` with a `_note` naming the copy id(s). Every field you write
+  this way (from plan text, not one copy id) also goes into `docs/build-notes.md`
+  under Open items → client, as `confirm with client: <field> (<copy ids>)`
+  (`seoSettings.openingHours`, `seoSettings.address.city`...), with the ids from
+  the `_note`. `seed-copy -- --check` can't catch a misread there; the client can.
 
 ## Copy priority
 
@@ -176,7 +180,7 @@ Fill-empty by default: it writes a field only if the document's field is empty,
 arrays that already have anything in them are never touched, and edits made in
 Studio are never overwritten. It also fills empty fields in an existing Studio
 draft and says which drafts it touched. `--force` overwrites the fields in the
-file (Jordan's decision, never yours). Images are counted and skipped.
+file (Jordan's decision, never yours). `$image` markers are counted and skipped.
 
 **One bad file stops the whole run, by design.** Invalid JSON, a missing
 `_type`/`_id`, a lead, an unknown document type, a bad field name or an empty
@@ -187,3 +191,34 @@ happens. Fix the file, or seed the good ones by name (`npm run seed -- home abou
 Always `npm run seed -- --dry-run ...` first (the allow rule matches
 `--dry-run` first). Claude runs only dry-runs: `npm run seed -- --dry-run --offline`
 checks the files with no network or token. A real seed is Jordan's step.
+
+## Images from Figma (`npm run seed -- --images`)
+
+After the text seed, `--images` puts the design's images into the empty image
+fields as placeholders (spec 16 B20). Rules: `scripts/lib/seed-images.mjs`.
+
+- **Which fields:** every `image` / `images` field in `docs/schema-plan.json`
+  with `imageNodes` (same documents as `seed-copy`: pages, settings, collection
+  items `<type>-01`...). An image array inside an array item is skipped and named.
+- **Which URL:** read from the saved `get_design_context` blocks (the section's
+  entry first), never typed: the layer `data-node-id="<node>"` must use exactly
+  one image URL. None or several is listed, never picked: fix the node in the
+  plan (the layer that holds the image, not its frame). Every URL and redirect
+  must be `https://www.figma.com/api/mcp/asset/...` (`figma-asset`'s check). A
+  URL from `download_assets` or `get_screenshot` is not a source; never feed one
+  in or widen the check.
+- **Once:** downloaded into `docs/seed/images/placeholder-<node>.<ext>`
+  (gitignored, with `manifest.json`); a rerun doesn't download again. Before
+  uploading, Sanity is asked for the file's sha1: an asset it already has is
+  reused, never uploaded twice.
+- **Fill-empty:** a field that already has an image is kept (a client upload is
+  never replaced). An image array with items is filled item by item; items it
+  lacks are not added. `--force` doesn't apply. A document not in Sanity yet is
+  skipped: seed the text first.
+- **Placeholders:** every asset is `placeholder-<node>.<ext>`; in Studio search
+  the media for `placeholder-` to find and replace them before launch.
+- **Expired URLs** (Figma keeps them 7 days): the download fails with HTTP 403/404.
+  Refresh the section (`npm run figma-refresh`), save its design context again, rerun.
+- Claude runs `npm run seed -- --dry-run --images` (add `--offline` for no
+  network: every document then counts as there with empty image fields). The real
+  `npm run seed -- --images` uploads to Sanity: Jordan's step, unlisted.

@@ -11,7 +11,8 @@
 //     field the file doesn't mention.
 //   - Published and draft are planned independently with the same rule, and every
 //     draft the seed touches is reported by name.
-//   - Images are skipped in this version ({ "$image": "..." } markers are counted).
+//   - { "$image": "..." } markers are counted, not uploaded. Images come from
+//     Figma through `npm run seed -- --images` (lib/seed-images.mjs, spec 16 B20).
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -288,7 +289,9 @@ function normalizeBlock(block, p, { notes, errors }) {
 	return out;
 }
 
-function keyFor(arrayPath, i) {
+// The deterministic _key of array item i (also used by seed-images.mjs, so an
+// image lands in the item the text seed wrote).
+export function keyFor(arrayPath, i) {
 	return createHash('sha1').update(`${arrayPath}[${i}]`).digest('hex').slice(0, 12);
 }
 
@@ -473,6 +476,24 @@ export function createSanityClient({ projectId, dataset, token, apiVersion, base
 			);
 			if (!res.ok) await fail(res, 'Writing documents');
 			return res.json();
+		},
+		// --images: an image asset with this sha1, or null (no duplicate upload).
+		async findImageBySha1(sha1) {
+			const qs = new URLSearchParams({ query: '*[_type == "sanity.imageAsset" && sha1hash == $h][0]._id', $h: JSON.stringify(sha1) });
+			const res = await send(`${base}/data/query/${dataset}?${qs}`, { headers }, 'Looking up an image');
+			if (!res.ok) await fail(res, 'Looking up an image');
+			return (await res.json()).result || null;
+		},
+		// --images: upload one image file; returns the asset _id.
+		async uploadImage(bytes, { filename, contentType }) {
+			const qs = new URLSearchParams({ filename });
+			const res = await send(
+				`${base}/assets/images/${dataset}?${qs}`,
+				{ method: 'POST', headers: { Authorization: headers.Authorization, 'Content-Type': contentType || 'application/octet-stream' }, body: bytes },
+				`Uploading ${filename}`,
+			);
+			if (!res.ok) await fail(res, `Uploading ${filename}`);
+			return (await res.json()).document?._id;
 		},
 	};
 }

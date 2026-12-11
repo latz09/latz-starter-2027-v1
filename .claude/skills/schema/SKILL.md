@@ -155,9 +155,9 @@ Once the schemas are written, write the copy into `docs/seed/` so Jordan reviews
 - Then add what isn't copy, walking the schema file you just wrote field by field so every key, array and object matches it: page `title`, CTA `url`s, numbers and booleans, `$image` paths when the source is known. Never type or edit a value `seed-copy` wrote: change the plan (or the store) and rerun.
 - `placeholder` fields: the content draft's text where it has one (then the `copy:` note for that field drops on the next rerun); otherwise leave the `_todo`. `missing` and `conflict` keep the `_todo` (questions for the client / Alyssa in the plan). Never invent copy, never lorem ipsum.
 - One file per page, `docs/seed/<page key>.json` (home is `home.json`); other singletons (`navigation`, `siteSettings`) and collection items (`<type>-items.json`) as `seed.md` says.
-- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas), from the plan's `seoSettings` settings entry. Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. **Opening hours and a split address** are structured from copy (`"Mon-Fri 8-5"` → rows): write them from the text `schema-plan.md` shows and add a `_note` naming the copy id(s), so Jordan can check them. Shape in `seed.md`.
+- Always `docs/seed/seoSettings.json` too: the business facts the design shows (name, phone, public email, address, opening hours, service areas), from the plan's `seoSettings` settings entry. Business facts only: the SEO copy is A5.6, the site URL and OG image are B3. No public email in the design: leave `email` out with a `_todo` (A5.6 asks the client), never a `@latzwebdesign.com` address. **Opening hours and a split address** are structured from copy (`"Mon-Fri 8-5"` → rows): write them from the text `schema-plan.md` shows and add a `_note` naming the copy id(s), so Jordan can check them. **Every field you write from plan text** (not one copy id: hours, the split address parts) also goes into `docs/build-notes.md` under Open items → client, as `confirm with client: <field> (<copy ids>)`, always, with the ids from the `_note`. Shape in `seed.md`.
 - `npm run seed-copy -- --check` must pass before you stop: every copy value still equals `copy.json`.
-- Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips the image itself in this version; the alt still seeds.
+- Images: write the `alt` text (a single image: `{ "alt": "...", "$image": "<path or url>" }`; an image array item: `{ "alt": "...", "image": { "$image": "..." } }`), with the `$image` path if the source is known. The seed skips `$image` markers; the alt still seeds. Images that are in the design come from Figma at the seed step (`npm run seed -- --images`, `seed.md` "Images from Figma"): check each image field has its `imageNodes` in the plan (the layer that holds the image, not its frame).
 - Validate with `npm run seed -- --dry-run --offline` (always `--dry-run` first). It checks the files without touching Sanity. Fix what it reports.
 - **Do not run a real seed.** Seeding is Jordan's step, after Phase 3.
 
@@ -225,7 +225,8 @@ Run `npm run build`, `npm run lint` and `npm run report` (no traps). Fix what br
 
 1. `npm run seed -- --dry-run` shows what would be written and which drafts it would touch.
 2. `npm run seed` writes it (fill-empty only; `--force` overwrites and is never the default).
-3. Then `/section` for the first section, built against real data.
+3. `npm run seed -- --dry-run --images` (you may run it), then Jordan's `npm run seed -- --images`: the design's images as `placeholder-` assets in the empty image fields. Within 7 days of saving the design context, or refresh it first.
+4. Then `/section` for the first section, built against real data.
 
 Do not run a real seed or `npm run dev`.
 

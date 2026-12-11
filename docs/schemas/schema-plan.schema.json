@@ -194,7 +194,7 @@
 				"max": { "type": "integer", "minimum": 1 },
 				"copy": { "$ref": "#/$defs/copy" },
 				"imageNodes": {
-					"description": "Image and image-array fields: the Figma layers that hold the image(s), for the seed (npm run figma-asset).",
+					"description": "Image and image-array fields: the Figma layers that hold the image(s), one per image in order, for npm run seed -- --images (the layer whose data-node-id uses exactly one image URL in the saved design context).",
 					"type": "array",
 					"items": {
 						"type": "object",

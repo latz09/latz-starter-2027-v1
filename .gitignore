@@ -44,6 +44,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# seed images downloaded from Figma (npm run seed -- --images; placeholders, never committed)
+/docs/seed/images/
+
 # next-sitemap output (regenerated on every build)
 /public/sitemap*.xml
 /public/robots.txt

@@ -12,9 +12,14 @@
 //   npm run seed -- home about           only those files (docs/seed/home.json, ...)
 //   npm run seed -- --force              overwrite the fields in the files (still never deletes)
 //   npm run seed -- --init home          write a skeleton docs/seed/home.json
+//   npm run seed -- --dry-run --images   list the Figma images it would download, upload and link
+//   npm run seed -- --images             seed images from Figma (after the text seed)
 //
 // Always put --dry-run first when combining flags.
-// Images are skipped in this version: { "$image": "..." } markers are counted, not uploaded.
+// { "$image": "..." } markers in seed files are counted, not uploaded. Images come
+// from Figma with --images: image nodes from docs/schema-plan.json, downloaded once
+// into docs/seed/images/ (gitignored), uploaded as placeholder-<node>.<ext>, linked
+// to empty image fields only (lib/seed-images.mjs, spec 16 B20).
 // File shape and rules: docs/README.md ("Seed files").
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -24,7 +29,9 @@ import { fileURLToPath } from 'node:url';
 import { c, fail } from './lib/args.mjs';
 import { readDocs } from './lib/docs.mjs';
 import { pageTitle, pageType } from './lib/names.mjs';
+import { validateFile } from './lib/validate.mjs';
 import { loadSeedFiles, loadEnv, readApiVersion, createSanityClient, runSeed } from './lib/seed.mjs';
+import { runImages, downloadFigmaAsset, toPatchPath, MANIFEST } from './lib/seed-images.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Own parser: lib/args.mjs would let `--dry-run home` swallow `home` as the
@@ -33,10 +40,19 @@ const args = parseSeedArgs(process.argv.slice(2));
 const DRY = !!args['dry-run'];
 const OFFLINE = !!args.offline;
 const FORCE = !!args.force;
+const IMAGES = !!args.images;
 
 if (args.help || args.h) usage(0);
 
 guardStarter();
+
+if (IMAGES) {
+	if (OFFLINE && !DRY) fail('--offline only works with --dry-run: npm run seed -- --dry-run --offline --images');
+	if (FORCE) fail('--images never overwrites: --force does not apply (a client upload is never replaced).');
+	if (args._.length) fail('--images seeds every image field in docs/schema-plan.json; it takes no file names.');
+	await seedImages();
+	process.exit(process.exitCode || 0);
+}
 
 // ── --init <slug> ───────────────────────────────────────────────────────────
 if (args.init !== undefined) {
@@ -126,7 +142,7 @@ function report({ results, drafts, images, notes, unknown, written }) {
 		for (const u of unknown) console.log(`  ${c.yellow('!')} ${u.doc}: ${u.path}`);
 	}
 	if (images.length) {
-		console.log(c.bold(`\nImages skipped (${images.length}): not uploaded in this version. Add them in Studio.`));
+		console.log(c.bold(`\n$image markers skipped (${images.length}): not uploaded. Figma images: npm run seed -- --dry-run --images; others in Studio.`));
 		for (const i of images.slice(0, 15)) console.log(`  ${c.dim('·')} ${i.doc}: ${i.path}  ${c.dim(i.source)}`);
 		if (images.length > 15) console.log(`  ${c.dim(`… and ${images.length - 15} more`)}`);
 	}
@@ -156,6 +172,77 @@ function report({ results, drafts, images, notes, unknown, written }) {
 	console.log('');
 }
 
+async function seedImages() {
+	const PLAN = 'docs/schema-plan.json';
+	if (!existsSync(path.join(ROOT, PLAN))) fail(`Not found: ${PLAN}. The /schema analysis writes it (runbook A5.3).`);
+	const valid = validateFile(ROOT, PLAN, 'schema-plan.schema.json');
+	if (!valid.ok) fail(`${PLAN} fails its schema (fix it, then rerun):\n  ${valid.errors.map((e) => `${e.path} ${e.message}`).join('\n  ')}`);
+	const plan = JSON.parse(readFileSync(path.join(ROOT, PLAN), 'utf8'));
+
+	let client = null;
+	let target = 'offline';
+	if (!OFFLINE) {
+		const env = loadEnv(ROOT);
+		if (!env.projectId) fail('NEXT_PUBLIC_SANITY_PROJECT_ID is not set (.env.local). Use --dry-run --offline --images to list the images only.');
+		if (!env.token) fail('SANITY_API_TOKEN is not set (.env.local). new-client creates it; or make an Editor token in sanity.io/manage → API → Tokens.');
+		client = createSanityClient({ projectId: env.projectId, dataset: env.dataset, token: env.token, apiVersion: readApiVersion(ROOT) });
+		target = `${env.projectId}/${env.dataset}`;
+	}
+	const io = {
+		download: (url) => downloadFigmaAsset(url),
+		save: (rel, bytes) => {
+			mkdirSync(path.dirname(path.join(ROOT, rel)), { recursive: true });
+			writeFileSync(path.join(ROOT, rel), bytes);
+		},
+		saveManifest: (m) => {
+			mkdirSync(path.dirname(path.join(ROOT, MANIFEST)), { recursive: true });
+			writeFileSync(path.join(ROOT, MANIFEST), `${JSON.stringify(m, null, '\t')}\n`);
+		},
+	};
+
+	console.log(c.bold(`\n${DRY ? 'Dry run' : 'Seeding images'}: ${OFFLINE ? 'offline (every document treated as there, with empty image fields)' : `project ${target.replace('/', ', dataset ')}`}`));
+	let out;
+	try {
+		out = await runImages({ root: ROOT, plan, client, dryRun: DRY, target, io });
+	} catch (e) {
+		fail(e.message);
+	}
+	reportImages(out);
+}
+
+function reportImages({ link, kept, skipped, refused, nodes, written }) {
+	const w = (would, done) => (DRY ? would : done);
+	const ready = nodes.filter((n) => !n.blocked);
+	const downloads = ready.filter((n) => n.download?.status !== 'have');
+	const uploads = ready.filter((n) => n.upload && n.upload.status !== 'have');
+	for (const n of ready) {
+		console.log(`\n${c.bold(n.node)}`);
+		if (n.download.status === 'have') console.log(`  download  ${c.dim(`have ${n.download.file} (not downloaded again)`)}`);
+		else console.log(`  download  ${c.green(w('would download', 'downloaded'))} ${n.download.file}  ${c.dim(`from ${n.download.from}`)}`);
+		if (n.upload.status === 'have') console.log(`  upload    ${c.dim(`already in Sanity (${n.upload.assetId}), not uploaded again`)}`);
+		else console.log(`  upload    ${c.green(w('would upload', 'uploaded'))}${n.upload.assetId ? ` ${n.upload.assetId}` : ''}${n.upload.note ? c.dim(` (${n.upload.note})`) : ''}`);
+		for (const f of n.fields) console.log(`  link      ${c.green(w('would fill', 'filled'))} ${f}`);
+	}
+	if (kept.length) {
+		console.log(c.bold(`\nKept (${kept.length}): the field already has an image (never replaced)`));
+		for (const t of kept) console.log(`  ${c.dim('·')} ${t.docId}:${toPatchPath(t.segs)}`);
+	}
+	if (refused.length) {
+		console.log(c.bold(`\nRefused (${refused.length}): not a Figma asset URL, nothing downloaded`));
+		for (const r of refused) console.log(`  ${c.red('✗')} ${r.node} (${r.fieldId}): ${r.why}`);
+	}
+	if (skipped.length) {
+		console.log(c.bold(`\nSkipped (${skipped.length})`));
+		for (const s of skipped) console.log(`  ${c.yellow('!')} ${s.node ? `${s.node} ` : ''}(${s.fieldId}${s.docId ? ` · ${s.docId}:${toPatchPath(s.segs)}` : ''}): ${s.why}`);
+	}
+	console.log(c.bold('\nSummary'));
+	console.log(`  ${downloads.length} ${w('to download', 'downloaded')}, ${uploads.length} ${w('to upload', 'uploaded')}, ${link.length} field(s) ${w('to fill', 'filled')}, ${kept.length} kept, ${skipped.length} skipped, ${refused.length} refused.`);
+	if (DRY) console.log(c.dim(`  Nothing was downloaded, uploaded or written.${OFFLINE ? '' : ' Run npm run seed -- --images to do it.'}`));
+	else console.log(c.green(`  ${written} document(s) written. In Studio, search the media for "placeholder-" to find and replace them.`));
+	console.log('');
+	if (refused.length) process.exitCode = 1;
+}
+
 function initSkeleton(slug) {
 	const { pages } = readDocs(path.join(ROOT, 'docs'));
 	const page = pages.find((p) => p.slug === slug);
@@ -173,7 +260,7 @@ function initSkeleton(slug) {
 
 function parseSeedArgs(argv) {
 	const out = { _: [], init: undefined };
-	const BOOLEAN = new Set(['dry-run', 'offline', 'force', 'help', 'h']);
+	const BOOLEAN = new Set(['dry-run', 'offline', 'force', 'images', 'help', 'h']);
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
 		if (!a.startsWith('-')) out._.push(a);
@@ -203,6 +290,8 @@ ${c.bold('npm run seed')}  fill Sanity from docs/seed/*.json (published, fill-em
   npm run seed -- home about           only docs/seed/home.json and about.json
   npm run seed -- --force              overwrite the fields in the files (never deletes others)
   npm run seed -- --init <slug>        write a skeleton docs/seed/<slug>.json
+  npm run seed -- --dry-run --images   list the Figma images it would download, upload and link
+  npm run seed -- --images             seed images from Figma into empty image fields (after the text seed)
 
 Put --dry-run first when combining flags. See docs/README.md ("Seed files").
 `);
