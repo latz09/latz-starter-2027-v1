@@ -47,7 +47,12 @@ const ScrollHero = ({
 	// 	: null;
 
 	// Text color based on overlay
-	const textColor = overlayColor === 'light' ? 'text-dark' : 'text-light';
+	// Full class names written out so Tailwind sees them (never `${textColor}/90`).
+	const TONES = {
+		light: { text: 'text-dark', sub: 'text-dark/90', ring: 'text-dark/50', dot: 'text-dark/70' },
+		dark: { text: 'text-light', sub: 'text-light/90', ring: 'text-light/50', dot: 'text-light/70' },
+	};
+	const tone = TONES[overlayColor === 'light' ? 'light' : 'dark'];
 	const overlayBg = overlayColor === 'light' ? 'bg-light' : 'bg-dark';
 
 	return (
@@ -100,12 +105,12 @@ const ScrollHero = ({
 						)}
 
 						{/* Heading */}
-						<h1 className={`${textColor} mb-4 lg:mb-6`}>{heading}</h1>
+						<h1 className={`${tone.text} mb-4 lg:mb-6`}>{heading}</h1>
 
 						{/* Optional Subheading */}
 						{subheading && (
 							<p
-								className={`${textColor}/90 mb-8 max-w-2xl`}
+								className={`${tone.sub} mb-8 max-w-2xl`}
 							>
 								{subheading}
 							</p>
@@ -148,9 +153,9 @@ const ScrollHero = ({
 			{/* Optional scroll indicator */}
 			<div className='absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce'>
 				<div
-					className={`w-6 h-10 border-2 ${textColor}/50 rounded-full flex justify-center`}
+					className={`w-6 h-10 border-2 ${tone.ring} rounded-full flex justify-center`}
 				>
-					<div className={`w-1 h-3 ${textColor}/70 rounded-full mt-2`}></div>
+					<div className={`w-1 h-3 ${tone.dot} rounded-full mt-2`}></div>
 				</div>
 			</div>
 		</section>

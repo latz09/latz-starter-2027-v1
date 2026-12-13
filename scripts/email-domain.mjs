@@ -7,8 +7,10 @@
 //
 //   npm run email-domain                 add mail.<domain> to Resend (only if it
 //                                        isn't there yet) and print the DNS records
-//   npm run email-domain -- --verify     ask Resend to check the records; once the
-//                                        domain is verified, write it into
+//   npm run email-domain -- --verify     check the public DNS first (each Resend record,
+//                                        root SPF, _dmarc; changes nothing, any ✗ stops
+//                                        here with exit 1), then ask Resend to verify; once
+//                                        the domain is verified, write it into
 //                                        data/config/contact.js email.fromDomain
 //   --domain <client domain>             instead of the host of NEXT_PUBLIC_SITE_URL
 //
@@ -23,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { c, fail, info, ok, parseArgs, step, warn } from './lib/args.mjs';
 import { parseEnv } from './lib/seed.mjs';
+import { checkDns } from './lib/dns.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTACT = path.join(ROOT, 'data/config/contact.js');
@@ -36,7 +39,8 @@ if (args.help || args.h) {
 ${c.bold('npm run email-domain')}  the contact form's sending domain (final review)
 
   npm run email-domain                 add mail.<domain> to Resend, print the DNS records
-  npm run email-domain -- --verify     check the records; when verified, write
+  npm run email-domain -- --verify     check public DNS (every Resend record, root SPF,
+                                       _dmarc), then Resend; when verified, write
                                        email.fromDomain in data/config/contact.js
   --domain <client domain>             default: the host of NEXT_PUBLIC_SITE_URL
 
@@ -144,7 +148,23 @@ if (!found) {
 	ok(`${domain} is already in this Resend account (${found.status})`);
 }
 
+// --verify: public DNS first (spec 16 B13). Read-only; any ✗ stops here, so
+// Resend's verify is only asked once the records are really there.
 if (args.verify) {
+	const before = await call(`read ${domain}`, resend.domains.get(found.id));
+	const records = (before?.records || []).map((r) => {
+		const rel = relativeName(r.name);
+		return { ...r, fullName: rel === '@' ? apex : `${rel}.${apex}` };
+	});
+	step(2, 'Public DNS (Google 8.8.8.8)');
+	const dnsReport = await checkDns({ records, apex });
+	for (const row of dnsReport.rows) console.log(`    ${row.ok ? c.green('✓') : c.red('✗')} ${row.label}  ${c.dim(row.detail)}`);
+	if (!records.length) warn('Resend returned no DNS records to check.');
+	if (!dnsReport.ok) {
+		console.log("\n  DNS isn't right yet, so Resend was not asked to verify and data/config/contact.js is unchanged.");
+		console.log(`  Fix the ✗ rows at the registrar (runbook A6), wait for them to spread, then run ${c.bold('npm run email-domain -- --verify')} again.\n`);
+		process.exit(1);
+	}
 	await call(`start verifying ${domain}`, resend.domains.verify(found.id));
 }
 
@@ -156,7 +176,7 @@ if (!args.verify) {
 	process.exit(0);
 }
 
-step(2, 'Contact config');
+step(args.verify ? 3 : 2, 'Contact config');
 if (detail?.status !== 'verified') {
 	warn(`Resend says ${detail?.status || 'unknown'}: not verified yet. data/config/contact.js is unchanged.`);
 	printRecords(detail?.records);

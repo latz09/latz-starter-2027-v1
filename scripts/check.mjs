@@ -18,7 +18,9 @@
 //   npm run check               during the build: launch items are warnings
 //   npm run check -- --launch   runbook B4: every launch item is a blocker
 //
-// It can't verify anything off the machine (Sanity CORS, Vercel env vars,
+// --launch also lists the Sanity CORS origins (sanity cors list, Jordan's login)
+// and compares them with exactly localhost:3000, apex and www (B14).
+// It can't verify anything off the machine (CORS credentials, Vercel env vars,
 // inviting the client, the contact form actually sending) — those are listed at
 // the end as a manual checklist.
 
@@ -31,6 +33,8 @@ import { readSeedNotes } from './lib/seed.mjs';
 import { readBuildPlan } from './lib/docs.mjs';
 import { registeredFiles, validateFile, compileAll } from './lib/validate.mjs';
 import { checkClasses } from './lib/classes.mjs';
+import { compareCors, describeCors, expectedOrigins, parseCorsList } from './lib/cors.mjs';
+import { spawnSync } from 'node:child_process';
 import { isDesignHost } from '../data/config/designHosts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -187,6 +191,7 @@ warn(!/#025088/.test(tw), 'Theme applied (starter default palette replaced — r
 
 // ── Dev pages hidden on the live domain (spec 16 F8) ────────────────────────
 checkDevPages(env);
+checkCors(env);
 
 // ── /design/checklist still present ─────────────────────────────────────────
 blocker(!existsSync(P('app/(site)/design/checklist/page.js')), 'Remove app/(site)/design/checklist at launch (the whole folder)', 'design-checklist');
@@ -254,6 +259,29 @@ function checkDevPages(env) {
 	launch(problems.length === 0, problems.length
 		? `dev pages would show on the live site: ${problems.join('; ')} (starter 1.7.2)`
 		: '/design and ✦ hidden on the live domain, /handbook and /start-here dev-only');
+}
+
+// --launch only (spec 16 B14): Sanity's CORS origins are exactly
+// http://localhost:3000, the apex and www (lib/cors.mjs compares; extra and
+// missing origins are named). Reads them with `sanity cors list`, which uses
+// Jordan's Sanity login (the project's API tokens can't read CORS). Read-only.
+function checkCors(env) {
+	if (!LAUNCH || !env?.NEXT_PUBLIC_SANITY_PROJECT_ID || !env?.NEXT_PUBLIC_SITE_URL) return; // missing values already block
+	let host = '';
+	try {
+		host = new URL(env.NEXT_PUBLIC_SITE_URL).hostname;
+	} catch {
+		return; // reported by checkSiteUrl
+	}
+	const win = process.platform === 'win32';
+	const run = spawnSync(win ? 'npx sanity cors list --project ' + env.NEXT_PUBLIC_SANITY_PROJECT_ID : 'npx', win ? [] : ['sanity', 'cors', 'list', '--project', env.NEXT_PUBLIC_SANITY_PROJECT_ID], { encoding: 'utf8', shell: win, timeout: 60000 });
+	const origins = parseCorsList(run.stdout);
+	if (run.status !== 0 || !origins.length) {
+		blocker(false, "can't read Sanity CORS origins with the Sanity CLI: run npx sanity login, then rerun (or check sanity.io/manage → API → CORS origins by hand, B3)", 'cors-origins');
+		return;
+	}
+	const r = compareCors(origins, expectedOrigins(host));
+	blocker(r.ok, describeCors(r), 'cors-origins');
 }
 
 // Production URL: required (sitemap, metadataBase, og:url, canonical URLs and
@@ -715,7 +743,7 @@ function print() {
 	console.log(c.bold('\nStill to do off the machine (check by hand):'));
 	for (const m of [
 		`Preview domain ${PREVIEW_HOST} removed from the Vercel project before the transfer (B1)`,
-		`Sanity CORS is exactly localhost, apex and www (with credentials): preview origin https://${PREVIEW_HOST} removed (B3)`,
+		`Sanity CORS origins have "allow credentials" on (--launch compares the origin list itself: exactly localhost:3000, apex, www; preview https://${PREVIEW_HOST} removed, B3)`,
 		'Every .env.local value in Vercel (Production and Preview), FORM_TOKEN_SECRET and CRON_SECRET included; never an empty DATABASE_URL (Neon creates it)',
 		'Journey store: project moved to the client\'s Pro team first (integrations don\'t move with a transfer), then Neon added there (D.C. region, All Environments, no deployment branches, no prefix; Default compute 0.25 CU in Neon\'s console; unused credentials marked Sensitive), npm run insights-db; the B4 cache commit deploys it',
 		`/design loads on the preview https://${PREVIEW_HOST} (A4) and is a 404 on the live domain, with no ✦ badge (B5)`,

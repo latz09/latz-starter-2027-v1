@@ -41,8 +41,9 @@ submission) and none has a root ID, the business name in `branding.js` and
 page `revalidate` or `fetchContent` below 60, and SEO Settings has a Default OG
 Image while the default file is the starter's, and the dev pages are hidden on
 the live domain (the `/design` and ✦ host gates in code, the site URL's host
-not a design host). It
-can't see off-machine things (Sanity CORS, Vercel env vars and domains,
+not a design host), and the **Sanity CORS origins are exactly three**
+(`http://localhost:3000`, the apex and `www`, spec 16 B14): see "CORS" below. It
+can't see off-machine things (CORS credentials, Vercel env vars and domains,
 Deployment Protection, the rest of SEO Settings, inviting the client, a real contact-form
 send, the live data check) and lists those for you to do by hand. Neon, the
 transfer and the domain come before it, not after. Remove the
@@ -77,7 +78,32 @@ lists every one by file:line, `check` warns with the first three). It reads ever
   no string in it (`siteTone.border`). `className={className}` pass-through is skipped.
   `report` counts these and lists the runtime-built ones.
 
-The starter shows zero of both, so the expected result is unchanged.
+- **Class strings in named constants** (B12 leftover): a class string outside a
+  `className` is checked with the same three rules (undefined = finding, arbitrary =
+  listed, runtime-built = a note). The list is the `CLASS_CONSTANTS` constant in
+  `scripts/lib/classes.mjs`, fixed on purpose: `BOX`, `BUTTON_BASE` and `VARIANTS` in
+  `components/ui/buttonStyles.js`; `siteTone` in `data/config/theme.js`;
+  `PANEL_THEMES` in `components/layout/navigation/MobileNavbar.js` (the "PANEL_THEME"
+  set: the constant lives there, not in `theme.js`); `H2` and `P` in the two legal pages.
+  Only string **values** are read (object keys such as `'primary-on-light'` are not
+  classes); `${BOX}` inside a template is fine when `BOX` is also listed. A
+  `className={P}` of a listed constant gets no "can't check" note: `P` is checked where it
+  is written. Add a name to the list when a new constant starts holding classes.
+
+The starter shows zero undefined and zero arbitrary (79 class strings in the constants
+too), so the expected result is unchanged.
+
+**CORS** (`check -- --launch` only, spec 16 B14, `scripts/lib/cors.mjs`): `npx sanity cors
+list --project <id>` (Jordan's Sanity login: the project's API tokens can't read CORS)
+gives the origins; `compareCors` compares them with exactly `http://localhost:3000`,
+`https://<domain>` and `https://www.<domain>` (the domain from `NEXT_PUBLIC_SITE_URL`).
+Missing and extra origins are named in the message (id `cors-origins`). The comparison is
+a pure function, tested on a fixture list. If the CLI can't list (not logged in), it
+blocks with that reason rather than passing. Whether each origin allows credentials is not
+read: it stays on the by-hand list. Not part of the starter's plain `check`.
+
+**DNS** (`email-domain -- --verify`, B13, `scripts/lib/dns.mjs`): not part of `check`;
+see runbook A6 step 4.
 
 **In the starter itself** `npm run check` always fails a known set (no
 `.env.local`, `CLIENT_NAME`, the template buttons...). Those ids are listed in

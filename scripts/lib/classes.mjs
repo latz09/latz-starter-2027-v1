@@ -14,6 +14,9 @@
 //               variable/expression with no string in it (siteTone.border):
 //               a note, never an error. className={className} pass-through is
 //               skipped (the caller's string is checked where it is written).
+// The same three checks run on the class strings held by the named constants in
+// CLASS_CONSTANTS (buttonStyles.js, siteTone, the mobile menu's PANEL_THEMES,
+// the legal pages' P / H2): their string values, not their keys.
 // Read-only. Async: Tailwind runs through postcss.
 
 import { readFileSync, globSync } from 'node:fs';
@@ -30,6 +33,19 @@ const MARKERS = /^(group|peer)(\/[\w-]+)?$/;
 
 // `arbitrary-ok: <reason>` on the class's own line, or alone on the line above.
 const MARKER_RE = /arbitrary-ok\b:?\s*(.*?)\s*(\*\/|\}|$)/;
+
+// The named constants that hold class strings outside a className (spec 16 B12
+// leftover): their string values get the same checks as an inline className.
+// A fixed list, not a guess: add a constant here when a new one starts holding
+// classes (documented in docs/conventions/check.md). `${NAME}` inside a template
+// is fine when NAME is another constant of the same file's list.
+export const CLASS_CONSTANTS = [
+	{ file: 'components/ui/buttonStyles.js', names: ['BOX', 'BUTTON_BASE', 'VARIANTS'] },
+	{ file: 'data/config/theme.js', names: ['siteTone'] },
+	{ file: 'components/layout/navigation/MobileNavbar.js', names: ['PANEL_THEMES'] },
+	{ file: 'app/(site)/legal/accessibility/page.js', names: ['H2', 'P'] },
+	{ file: 'app/(site)/legal/privacy-policy/page.js', names: ['H2', 'P'] },
+];
 
 const posix = (p) => p.split(path.sep).join('/');
 
@@ -59,6 +75,72 @@ function inComment(text, at) {
 	if (text.lastIndexOf('/*', at) > text.lastIndexOf('*/', at)) return true;
 	const lineStart = text.lastIndexOf('\n', at) + 1;
 	return /(^|[^:])\/\//.test(text.slice(lineStart, at));
+}
+
+// The class strings held by the named top-level constants in one file's text:
+// { tokens, notes } like extractClasses. Object keys are skipped (only values
+// are classes); comments are skipped; a template's static parts are checked.
+export function extractConstantClasses(text, names) {
+	const tokens = [];
+	const notes = [];
+	for (const name of names) {
+		const re = new RegExp(`(?:^|\\n)[ \\t]*(?:export\\s+)?const\\s+${name}\\s*=\\s*`, 'g');
+		for (const m of text.matchAll(re)) {
+			const start = m.index + m[0].length;
+			const end = constantEnd(text, start);
+			scanConstant(text, start, end, tokens, notes);
+		}
+	}
+	// `${BOX}` where BOX is one of this list's own constants is checked where BOX is written.
+	const own = new Set(names);
+	return { tokens, notes: notes.filter((n) => !(/^\$\{(\w+)\}$/.test(n.text) && own.has(n.text.slice(2, -1)))) };
+}
+
+// Index of the `;` ending the initializer starting at `from` (or the text's end).
+function constantEnd(text, from) {
+	let depth = 0;
+	for (let i = from; i < text.length; i++) {
+		const ch = text[i];
+		if (ch === '/' && text[i + 1] === '/') i = text.indexOf('\n', i) - 1;
+		else if (ch === '/' && text[i + 1] === '*') i = text.indexOf('*/', i) + 1;
+		else if (ch === '"' || ch === "'") i = text.indexOf(ch, i + 1);
+		else if (ch === '`') i = templateEnd(text, i);
+		else if (ch === '(' || ch === '[' || ch === '{') depth++;
+		else if (ch === ')' || ch === ']' || ch === '}') depth--;
+		else if (ch === ';' && depth <= 0) return i;
+		if (i < 0) return text.length;
+	}
+	return text.length;
+}
+
+function scanConstant(text, from, to, tokens, notes) {
+	let prev = ''; // the last real character before this one (comments and spaces don't count)
+	for (let i = from; i < to; i++) {
+		const ch = text[i];
+		if (ch === '/' && text[i + 1] === '/') {
+			i = text.indexOf('\n', i);
+			if (i < 0) break;
+		} else if (ch === '/' && text[i + 1] === '*') {
+			i = text.indexOf('*/', i) + 1 || to;
+		} else if (ch === '"' || ch === "'") {
+			const end = text.indexOf(ch, i + 1);
+			if (end < 0 || end > to) break;
+			// A key ('primary-on-light': ...) follows { or , and is followed by :.
+			const after = text.slice(end + 1, to).replace(/^(\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+/, '')[0];
+			const isKey = after === ':' && (prev === '{' || prev === ',');
+			if (!isKey) pushTokens(text.slice(i + 1, end), i + 1, tokens);
+			i = end;
+			prev = ch;
+		} else if (ch === '`') {
+			const end = templateEnd(text, i);
+			if (end < 0 || end > to) break;
+			walkTemplate(text, i + 1, end, tokens, notes);
+			i = end;
+			prev = ch;
+		} else if (!/\s/.test(ch)) {
+			prev = ch;
+		}
+	}
 }
 
 function pushTokens(chunk, offset, tokens) {
@@ -194,10 +276,10 @@ export function contentFiles(root) {
 // The whole check. files: repo paths (default: contentFiles). Returns
 //   { undefined: [{ cls, file, line }], arbitrary: [...], marked: [{ cls, file, line, reason }],
 //     badMarkers: [{ file, line }], cantCheck: [{ file, line, text }], files: n }
-export async function checkClasses(root, { files } = {}) {
+export async function checkClasses(root, { files, constants = CLASS_CONSTANTS } = {}) {
 	const list = files || contentFiles(root);
 	const found = [];
-	const result = { undefined: [], arbitrary: [], marked: [], badMarkers: [], cantCheck: [], files: list.length };
+	const result = { undefined: [], arbitrary: [], marked: [], badMarkers: [], cantCheck: [], files: list.length, constantClasses: 0 };
 	for (const file of list) {
 		const text = readFileSync(path.join(root, file), 'utf8');
 		const lineStarts = [0];
@@ -222,6 +304,18 @@ export async function checkClasses(root, { files } = {}) {
 			return m && /^\s*(\/\/|\/\*|\{\/\*)/.test(above) ? { line: line - 1, reason: m[1] } : null;
 		};
 		const { tokens, notes } = extractClasses(text);
+		// Class strings in the named constants (CLASS_CONSTANTS), same checks.
+		for (const entry of constants.filter((k) => k.file === file)) {
+			// className={P} with P in the list: checked where P is written, no note.
+			for (let i = notes.length - 1; i >= 0; i--) {
+				const used = notes[i].text.match(/^className=\{(\w+)\}$/)?.[1];
+				if (used && entry.names.includes(used)) notes.splice(i, 1);
+			}
+			const held = extractConstantClasses(text, entry.names);
+			tokens.push(...held.tokens);
+			notes.push(...held.notes);
+			result.constantClasses += held.tokens.length;
+		}
 		for (const t of tokens) found.push({ ...t, file, line: lineOf(t.offset), markerFor });
 		for (const n of notes) result.cantCheck.push({ file, line: lineOf(n.offset), text: n.text.replace(/\s+/g, ' ').slice(0, 80) });
 	}

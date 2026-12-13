@@ -753,7 +753,7 @@
 			<tr><td><code>npm run report</code></td><td>What is actually built, read from the files: each section's schema, query, component (stub or real) and page wiring, plus copy state and traps. <code>-- home</code> for one page</td></tr>
 			<tr><td><code>npm run check</code></td><td>Pre-launch check during the build. Also connects to the journey database: table names and session count, never the URL. During development (no Neon yet) the <code>DATABASE_URL</code> and sending-domain lines are warnings, not blockers</td></tr>
 			<tr><td><code>npm run check -- --launch</code></td><td>The launch check (B4): every launch item blocks</td></tr>
-			<tr><td><code>npm run email-domain</code></td><td>Sending domain (A6): adds <code>mail.&lt;domain&gt;</code> to Resend and prints DNS records; <code>-- --verify</code> writes <code>email.fromDomain</code> once verified. You only</td></tr>
+			<tr><td><code>npm run email-domain</code></td><td>Sending domain (A6): adds <code>mail.&lt;domain&gt;</code> to Resend and prints DNS records; <code>-- --verify</code> checks public DNS first (any ✗ exits 1), then writes <code>email.fromDomain</code> once verified. You only</td></tr>
 			<tr><td><code>npm run insights-db</code></td><td>Creates the journey tables in the client's Neon (safe to rerun). <code>-- --dry-run</code> prints the SQL only</td></tr>
 			<tr><td><code>npm run build</code> / <code>lint</code></td><td>Production build, ESLint</td></tr>
 			<tr><td><code>npm run email:dev</code></td><td>React Email preview on :3001</td></tr>
