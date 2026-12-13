@@ -43,7 +43,7 @@ Test/throwaway clients: Sanity in the "Latz Test Client" org (`--org obe0ky18u`)
 
 Know what's standard and what's custom before anything is created, so the proposal, the schemas and the launch checks all account for it. Do the planning before A1 (it feeds the proposal); save it into the client folder once A1 has created it.
 
-1. List the site's pages and features. Mark each one **Standard** (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages) or **Custom** (anything else: extra forms, payments such as Square, e-commerce such as Shopify, booking, third-party embeds or APIs, member areas).
+1. List the site's pages and features. Mark each one **Standard** (the starter covers it: pages and Sanity content, the contact form and leads, Client Insights, SEO, legal pages, and an opt-in blog: `npm run add-blog` adds posts, categories, `/blog` and `/blog/[slug]` once the schema work starts, and a blog is Standard, not Custom) or **Custom** (anything else: extra forms, payments such as Square, e-commerce such as Shopify, booking, third-party embeds or APIs, member areas).
 2. For each Custom item, note:
    - What it does, and who owns the data: Sanity, the third party, or both.
    - Accounts the client needs (in the client's name) and any fees the third party charges, monthly or per transaction. These go in the proposal, so "no monthly fees" stays true for what Latz charges.

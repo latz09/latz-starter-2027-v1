@@ -224,3 +224,13 @@ export const revalidate = 10;
 ```
 
 The three rules: `generateStaticParams` guarded (`sanityClient?.fetch`, never `fc`), `notFound()` when the document is missing (never render an empty page with a 200), and the SEO title fallback done by BPM (own SEO title, then the item's `title`; dynamic routes only, never static pages; don't re-implement it in the page, and don't add your own `openGraph`/`twitter`: Next replaces them whole, which would drop BPM's `og:url` and titles). Detail query: `*[_type == "caseStudy" && slug.current == $slug][0]{ title, ..., seo{ ... } }`. Slugs query: `*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }`. Presentation: add `{ route: '/our-projects/:slug', filter: '_type == "caseStudy" && slug.current == $slug' }` to `mainDocuments`. If the empty-params case breaks the build (Next requires at least one param for some output modes), tell Jordan rather than inventing a placeholder slug.
+
+## Blog (`npm run add-blog`)
+
+Opt-in and Standard (a blog is not a Custom item). `npm run add-blog` builds it from the Dynamic route pattern above plus `new-page --collection` and `new-section`; run it once the build plan lists a blog, then let `/schema` fill the real fields from the design. What it leaves for you to read:
+
+- **Types:** `blogPage` (singleton: `title`, a `hero { heading, subheading }` group, SEO), `blogPost` (`title`, `slug`, `publishedAt`, `excerpt`, `mainImage` with alt, `category` reference, `body` = `richTextField`, SEO), `category` (`title`, `slug`). Extend these files; keep the field names the queries read.
+- **List query** (`FETCH_BLOG_PAGE_QUERY`) is compound: `{ page, blogPosts, categories }`. The page destructures `hero` from `data?.page` and passes `blogPosts` and `categories` as their own props: `<PostList blogPosts={blogPosts} categories={categories} />`.
+- **Detail query** (`FETCH_BLOG_POST_QUERY`) projects `body[]{ ${PORTABLE_TEXT_FRAGMENT} }`; the post page renders it with `<PortableText value={body} />` under the hero, and passes `itemImage: 'mainImage'` to BPM.
+- **Section components** (`components/sections/Blog/Hero`, `PostList`, `BlogSlug/Hero`) are `new-section` stubs: `/section` builds them from the Figma frames. Extra groups the design shows (a CTA band, a newsletter strip) are new groups on `blogPage`.
+- **Seed:** `docs/seed/blog-posts.json` and `blog-categories.json` are stubs with `_todo` notes (no copy). Seed categories before posts if a post sets its `category` reference, and add `docs/seed/blog.json` for the page itself (`npm run seed -- --init blog`).

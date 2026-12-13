@@ -29,6 +29,7 @@
 		"new-page": "node scripts/new-page.mjs",
 		"remove-page": "node scripts/remove-page.mjs",
 		"new-section": "node scripts/new-section.mjs",
+		"add-blog": "node scripts/add-blog.mjs",
 		"check": "node scripts/check.mjs",
 		"report": "node scripts/report.mjs",
 		"review-context": "node scripts/review-context.mjs",

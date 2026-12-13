@@ -18,6 +18,12 @@
 //
 //   npm run new-page -- "blog/[slug]" --type blogPost
 //
+// --collection <type> makes a collection with no route of its own (a blog's
+// categories): the same stub, registered in index.js and structure.js, nothing
+// else. --title is its sidebar title.
+//
+//   npm run new-page -- --collection category --title Categories
+//
 //   npm run new-page -- agendas-minutes
 //   npm run new-page -- agendas-minutes --title "Agendas & Minutes" --icon Documents
 //   npm run new-page -- home --dry-run
@@ -28,7 +34,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, c, step, ok, warn, info, fail } from './lib/args.mjs';
+import { parseArgs, guardStarter, c, step, ok, warn, info, fail } from './lib/args.mjs';
 import { readText, writeText, insertAfterLast, insertBeforeFirst } from './lib/text.mjs';
 import { slugify, pageType, pageRoute, pageTitle, pageQueryName, toPascal, toTitle } from './lib/names.mjs';
 import { collectionQueryNames, schemaDefining, DYNAMIC_ROUTE_RE, COLLECTION_STUB_MARKER, dynamicRouteParent, presentationRoute } from './lib/routes.mjs';
@@ -39,16 +45,18 @@ const P = (rel) => path.join(ROOT, rel);
 const args = parseArgs(process.argv.slice(2));
 const DRY = !!args['dry-run'];
 const raw = String(args._[0] || '').replace(/^\/+|\/+$/g, '');
+const collectionOnly = args.collection && args.collection !== true ? String(args.collection) : '';
 const isDynamic = raw.includes('[');
 const slug = isDynamic ? raw : slugify(raw);
-if (!slug) fail('Usage: npm run new-page -- <slug> [--title "..."] [--icon IconName]\n  npm run new-page -- "<parent>/[slug]" --type <collectionType>');
+if (!slug && !collectionOnly) fail('Usage: npm run new-page -- <slug> [--title "..."] [--icon IconName]\n  npm run new-page -- "<parent>/[slug]" --type <collectionType>\n  npm run new-page -- --collection <type> [--title "..."]');
 
-guardStarter();
+guardStarter(ROOT, 'new-page', args);
 
 const pending = []; // [label, fn] applied at the end unless --dry-run
 const arg = (name) => (args[name] && args[name] !== true ? String(args[name]) : '');
 
-if (isDynamic) planDynamicRoute();
+if (collectionOnly) planCollection();
+else if (isDynamic) planDynamicRoute();
 else planPage();
 
 // ── Apply ────────────────────────────────────────────────────────────────
@@ -114,6 +122,28 @@ function planDynamicRoute() {
 	createFile(`data/queries/${type}/${names.slugs}.js`, slugsQueryStub(type, names.slugs));
 	createFile(`app/(site)/${slug}/page.js`, dynamicPageStub({ type, parent, names }));
 	registerMainDocument(type, parent);
+}
+
+// A collection with no route: the stub, registered. Leaves an existing schema alone.
+function planCollection() {
+	const type = collectionOnly;
+	if (!/^[a-z][a-zA-Z0-9]*$/.test(type) || /Page$/.test(type)) {
+		fail(`--collection takes the document type, camelCase and singular, not ending in "Page": e.g. --collection category`);
+	}
+	const title = arg('title') || toTitle(type.replace(/([a-z0-9])([A-Z])/g, '$1-$2')) + 's';
+	const itemTitle = toTitle(type.replace(/([a-z0-9])([A-Z])/g, '$1-$2'));
+	const icon = resolveIcon(arg('icon') || 'Documents');
+
+	step('new-page', `${c.bold(type)}  ${c.dim(`collection, no route · ${icon}Icon`)}`);
+
+	const defined = schemaDefining(ROOT, type);
+	if (defined) {
+		info(`${type} is already defined in ${defined}, leaving the schema and sidebar to it`);
+		return;
+	}
+	createFile(`sanity/schemaTypes/${type}.js`, collectionSchemaStub(type, itemTitle));
+	registerCollectionBarrel(type);
+	registerCollectionStructure(type, title, icon);
 }
 
 function createFile(rel, contents) {
@@ -406,14 +436,6 @@ export const revalidate = 10;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────
-function guardStarter() {
-	try {
-		const pkg = JSON.parse(readFileSync(P('package.json'), 'utf8'));
-		if (pkg.name === 'latz-starter') fail('new-page is for client projects. This is the starter.');
-	} catch (e) {
-		if (/starter/.test(e.message)) throw e;
-	}
-}
 
 // Return the icon name if it exists in the installed @sanity/icons, else fall
 // back to Document (then Cog), warning. Icon name has no "Icon" suffix here.

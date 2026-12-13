@@ -68,7 +68,7 @@ the real one): `npm run seed`, `npm run insights-db`, `npm run email-domain`; st
   The only exception is a release build on Jordan's explicit instruction
   (`docs/decisions/0010`). `/theme`, `/schema`, `/section`, `/retro` and the
   file-writing scripts (`npm run theme`, `new-page`, `new-section`,
-  `remove-page`, `seed`) refuse to run here.
+  `remove-page`, `add-blog`, `seed`) refuse to run here.
 - **Output formats (decision 0030):** markdown for what Claude reads, HTML for people, JSON as the only source (scripts render the views; edit the JSON, never a generated view); never read an HTML file as input. Schemas, validator, render scripts: `docs/conventions/output-formats.md`.
 - **Keep `HANDBOOK.html` current.** When a skill, script, hook, permission or
   flow step changes, update `HANDBOOK.html` in the same change. (`npm run bump`

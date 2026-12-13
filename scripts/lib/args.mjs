@@ -5,6 +5,9 @@
 //   parseArgs(['home', 'landing-hero', '--dry-run'])
 //   → { _: ['home', 'landing-hero'], 'dry-run': true }
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 export function parseArgs(argv) {
 	const args = { _: [] };
 	for (let i = 0; i < argv.length; i++) {
@@ -42,3 +45,19 @@ export const fail = (msg) => {
 	console.error(`\n${c.red('✗')} ${msg}\n`);
 	process.exit(1);
 };
+
+// The scaffolding scripts (new-page, new-section, remove-page, add-blog) are for
+// client projects. In the starter they refuse, unless the flag --allow-starter is
+// given: that is for rehearsing a script in the starter (spec 16 P14), after
+// which the files it wrote are deleted and the files it edited restored by name.
+// Put the flag last: parseArgs gives a flag the word after it.
+export function guardStarter(root, name, args) {
+	if (args['allow-starter']) return;
+	let pkg = {};
+	try {
+		pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+	} catch {
+		return;
+	}
+	if (pkg.name === 'latz-starter') fail(`${name} is for client projects. This is the starter.`);
+}

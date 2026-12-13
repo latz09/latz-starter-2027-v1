@@ -19,7 +19,7 @@
 import { readFileSync, existsSync, rmSync, rmdirSync, readdirSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, c, step, ok, warn, info, fail } from './lib/args.mjs';
+import { parseArgs, guardStarter, c, step, ok, warn, info, fail } from './lib/args.mjs';
 import { readText, writeText } from './lib/text.mjs';
 import { slugify, pageType, toPascal, pageQueryName } from './lib/names.mjs';
 import { findPage, pageFolderName, collectionQueryNames, dynamicRouteParent, presentationRoute, COLLECTION_STUB_MARKER, collectionTypeOf } from './lib/routes.mjs';
@@ -32,7 +32,7 @@ const DRY = !!args['dry-run'];
 const raw = String(args._[0] || '').replace(/^\/+|\/+$/g, '');
 if (!raw) fail('Usage: npm run remove-page -- <slug | "parent/[slug]"> [--dry-run]');
 
-guardStarter();
+guardStarter(ROOT, 'remove-page', args);
 
 const found = findPage(ROOT, raw);
 const dynamic = found?.key.endsWith('/[slug]') || raw.endsWith('/[slug]') ? (found?.key ?? raw) : null;
@@ -176,13 +176,4 @@ function editPresentation(type) {
 			.filter((l) => !new RegExp(`type: '${type}'`).test(l))
 			.join('\n'),
 	);
-}
-
-function guardStarter() {
-	try {
-		const pkg = JSON.parse(readFileSync(P('package.json'), 'utf8'));
-		if (pkg.name === 'latz-starter') fail('remove-page is for client projects. This is the starter.');
-	} catch (e) {
-		if (/starter/.test(e.message)) throw e;
-	}
 }

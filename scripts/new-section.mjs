@@ -26,7 +26,7 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, c, step, ok, warn, info, fail } from './lib/args.mjs';
+import { parseArgs, guardStarter, c, step, ok, warn, info, fail } from './lib/args.mjs';
 import { readText, writeText, insertAfterLast, insertBeforeFirst } from './lib/text.mjs';
 import { slugify, pageFileKey, sectionGroup, sectionComponent, RESERVED_SECTIONS } from './lib/names.mjs';
 import { findPage, pageFolderName } from './lib/routes.mjs';
@@ -41,7 +41,7 @@ const args = parseArgs(process.argv.slice(2));
 const DRY = !!args['dry-run'];
 const pending = []; // [label, fn] applied at the end unless --dry-run
 
-guardStarter();
+guardStarter(ROOT, 'new-section', args);
 
 if (args.shared) shared();
 else section();
@@ -260,13 +260,4 @@ const ${Comp} = () => {
 
 export default ${Comp};
 `;
-}
-
-function guardStarter() {
-	try {
-		const pkg = JSON.parse(readFileSync(P('package.json'), 'utf8'));
-		if (pkg.name === 'latz-starter') fail('new-section is for client projects. This is the starter.');
-	} catch (e) {
-		if (/starter/.test(e.message)) throw e;
-	}
 }

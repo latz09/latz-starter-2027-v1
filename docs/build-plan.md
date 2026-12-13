@@ -23,6 +23,7 @@ What the starter already covers. Tick what this site uses, add the pages.
 - [ ] Client Insights (first-party tracking, journeys in Neon at launch)
 - [ ] SEO (SEO Settings, per-page SEO, sitemap)
 - [ ] Legal pages (privacy policy, ...)
+- [ ] Blog (opt-in, still Standard: `npm run add-blog` adds posts, categories, /blog and /blog/[slug]; list blog and blog/[slug] under pages above)
 
 ## Custom items
 
